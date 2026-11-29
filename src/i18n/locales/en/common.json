@@ -42,7 +42,8 @@
     "aiReport": "AI Compatibility",
     "history": "Past Answers",
     "settings": "Notifications & Account",
-    "authCallback": "Signing in"
+    "authCallback": "Signing in",
+    "quizDemo": "Demo Swipe"
   },
   "directions": {
     "UP": "Swipe Up",
@@ -215,13 +216,15 @@
     "status": {
       "unanswered": "Unanswered",
       "waitingPartner": "Waiting on partner",
-      "bothCompleted": "Both done"
+      "bothCompleted": "Both done",
+      "demo": "Try Demo"
     },
     "quizButton": {
       "start_one": "Start Today's Quiz ({{count}} Q)",
       "start_other": "Start Today's Quiz ({{count}} Qs)",
       "waiting": "Waiting for Partner",
-      "result": "View Results ({{percentage}}% Match)"
+      "result": "View Results ({{percentage}}% Match)",
+      "demo": "Try Demo Swipe"
     },
     "supabaseLocalNotice": "Running in local preview mode (Supabase is not configured). Set .env.local to enable sync.",
     "editNameChip": "Name",
@@ -328,7 +331,9 @@
       "copyBtn": "Copy & Send Code",
       "reissueBtn": "Issue New Code",
       "issueBtn": "Issue Code (5 min)"
-    }
+    },
+    "retryConnect": "Reconnect",
+    "demoCardSubtitle": "Try 3 sample questions before pairing"
   },
   "quiz": {
     "loadingPast": "Loading past questions...",
@@ -343,7 +348,17 @@
     "pastCompletedTitle": "Past Quiz Completed!",
     "pastCompletedBody": "Your answers for {{date}} are saved! Once {{partnerName}} answers too, your match rate will appear in History.",
     "pastBadge": "Missed Quiz ({{date}})",
-    "stepProgress": "Question {{current}} of {{total}}"
+    "stepProgress": "Question {{current}} of {{total}}",
+    "demoBadge": "Demo mode (answers are not saved)",
+    "demoResult": {
+      "badge": "Demo Result Preview",
+      "subtitle": "Sample Match Rate",
+      "desc": "Once paired, real answers stay locked until you both finish, unlocking your match rate and conversation starters (demo answers are not saved).",
+      "breakdownTitle": "Sample Answer Comparison",
+      "samplePartner": "Partner (Sample)",
+      "createPairBtn": "Create a Pair & Start",
+      "retryBtn": "Try Again"
+    }
   },
   "waiting": {
     "progressDone": "Completed",
@@ -554,7 +569,9 @@
       "testScheduledTitle": "Test Scheduled",
       "testScheduledBody": "A test notification will arrive in about 3 seconds.",
       "testErrorTitle": "Test Error",
-      "testErrorBody": "Failed to send test notification."
+      "testErrorBody": "Failed to send test notification.",
+      "badgeOff": "OFF",
+      "toggleLabel": "Enable daily reminder"
     },
     "push": {
       "title": "Partner Activity Push",
@@ -572,7 +589,9 @@
       "statusWeb": "Push notifications are unavailable in web browsers",
       "statusSimulator": "Unavailable on simulators/emulators (physical device only)",
       "statusDenied": "Permission denied (enable in device settings)",
-      "statusUnregistered": "Not registered"
+      "statusUnregistered": "Not registered",
+      "badgeRegistered": "Active",
+      "badgeUnregistered": "Not set"
     },
     "account": {
       "title": "Account Backup & Transfer",
@@ -767,6 +786,12 @@
       "cause1Takeaway": "In the future, agreeing early on a simple signal like \"Busy today, will text tonight\" helps both sides feel safe.",
       "myStrengthForNextLove": "Your sincerity in trying to understand differences and your willingness to talk things through are wonderful strengths.",
       "gentleNextStep": "There's no rush to figure everything out today. Rest at your own pace—this experience will guide you toward calmer, kinder love."
+    },
+    "styles": {
+      "sync": "In-Sync Duo",
+      "harmony": "Balanced Duo",
+      "complementary": "Complementary Duo",
+      "discovery": "Discovery Duo"
     }
   }
 }

@@ -45,6 +45,7 @@ interface RcModule {
   configure: (config: { apiKey: string; appUserID?: string | null }) => void;
   logIn: (appUserID: string) => Promise<unknown>;
   logOut?: () => Promise<unknown>;
+  getCustomerInfo?: () => Promise<RcCustomerInfo | unknown>;
   getOfferings: () => Promise<{
     current?: {
       annual?: RcPackage | null;
@@ -169,6 +170,34 @@ export function getDefaultBillingOfferingPrices(): BillingOfferingPrices {
   };
 }
 
+async function ensureRevenueCatConfigured(rc: RcModule, userId: string): Promise<void> {
+  const apiKey = getRevenueCatApiKey();
+  if (!configuredUserId) {
+    rc.configure({ apiKey, appUserID: userId });
+    configuredUserId = userId;
+  } else if (configuredUserId !== userId) {
+    await rc.logIn(userId);
+    configuredUserId = userId;
+  }
+}
+
+/**
+ * 端末の Google Play / App Store (RevenueCat SDK) 側で有効な定期購入が存在するか確認する
+ * （サーバー側への Webhook 到着遅延時の自動再同期トリガーに使用）
+ */
+export async function checkStoreActiveEntitlement(userId: string): Promise<boolean> {
+  if (!userId) return false;
+  const { rc } = getNativePurchasesModule();
+  if (!rc || typeof rc.getCustomerInfo !== 'function') return false;
+  try {
+    await ensureRevenueCatConfigured(rc, userId);
+    const info = await rc.getCustomerInfo();
+    return hasAnyActiveEntitlement(info);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 開発ビルド／本番ビルド上で RevenueCat SDK を初期化し、ストア価格情報を取得する
  */
@@ -180,15 +209,8 @@ export async function initializeBilling(userId: string): Promise<BillingOffering
     return { ...fallback, unavailableReason };
   }
 
-  const apiKey = getRevenueCatApiKey();
   try {
-    if (!configuredUserId) {
-      rc.configure({ apiKey, appUserID: userId });
-      configuredUserId = userId;
-    } else if (configuredUserId !== userId) {
-      await rc.logIn(userId);
-      configuredUserId = userId;
-    }
+    await ensureRevenueCatConfigured(rc, userId);
 
     const offerings = await rc.getOfferings();
     const current = offerings?.current;
@@ -251,7 +273,13 @@ export async function resetBillingSession(): Promise<void> {
 
 export async function purchaseSubscriptionPlan(
   plan: 'monthly' | 'yearly'
-): Promise<{ ok: boolean; hasActiveEntitlement?: boolean; cancelled?: boolean; error?: string }> {
+): Promise<{
+  ok: boolean;
+  hasActiveEntitlement?: boolean;
+  cancelled?: boolean;
+  alreadySubscribed?: boolean;
+  error?: string;
+}> {
   const { rc, unavailableReason } = getNativePurchasesModule();
   if (!rc) {
     return { ok: false, error: unavailableReason ?? i18n.t('errors.billing.cannotPurchaseHere') };
@@ -272,14 +300,27 @@ export async function purchaseSubscriptionPlan(
       hasActiveEntitlement: hasAnyActiveEntitlement(result?.customerInfo),
     };
   } catch (err) {
-    const rcErr = err as { userCancelled?: boolean; code?: string; message?: string };
-    if (rcErr?.userCancelled || rcErr?.code === '1') {
+    const rcErr = err as { userCancelled?: boolean; code?: string | number; message?: string };
+    const codeStr = String(rcErr?.code ?? '');
+    if (rcErr?.userCancelled || codeStr === '1') {
       return { ok: false, cancelled: true };
+    }
+    const msg = rcErr?.message ?? '';
+    const isAlreadyOwned =
+      codeStr === '6' ||
+      codeStr.toUpperCase().includes('ALREADY') ||
+      /already.*(own|purchas|subscrib)|すでに.*定期購入|購入済み/i.test(msg);
+    if (isAlreadyOwned) {
+      return {
+        ok: false,
+        alreadySubscribed: true,
+        error: msg || i18n.t('errors.billing.unknownError'),
+      };
     }
     return {
       ok: false,
       error: i18n.t('errors.billing.purchaseFailed', {
-        detail: rcErr?.message ?? i18n.t('errors.billing.unknownError'),
+        detail: msg || i18n.t('errors.billing.unknownError'),
       }),
     };
   }

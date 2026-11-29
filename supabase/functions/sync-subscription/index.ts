@@ -1,11 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+const RENEWAL_GRACE_BUFFER_MS = 10 * 60 * 1000;
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -52,10 +54,153 @@ interface RcSubscriberResponse {
   };
 }
 
+interface SingleUserSyncResult {
+  ok: boolean;
+  isPremium: boolean;
+  status: string;
+  productId?: string | null;
+  expiresAt?: string | null;
+  willRenew?: boolean;
+  error?: string;
+  statusCode?: number;
+}
+
+async function syncOneUserFromRevenueCat(
+  admin: SupabaseClient,
+  rcKey: string,
+  targetUid: string
+): Promise<SingleUserSyncResult> {
+  const res = await fetch(
+    `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(targetUid)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${rcKey}`,
+        Accept: "application/json",
+      },
+    }
+  );
+
+  if (!res.ok) {
+    return { ok: false, isPremium: false, status: "api_error", error: "REVENUECAT_API_ERROR", statusCode: res.status };
+  }
+
+  const json = (await res.json()) as RcSubscriberResponse;
+  const entitlements = json?.subscriber?.entitlements ?? {};
+  const subscriptions = json?.subscriber?.subscriptions ?? {};
+  const now = Date.now();
+
+  const orderedEntries: [
+    string,
+    {
+      expires_date?: string | null;
+      product_identifier?: string | null;
+      grace_period_expires_date?: string | null;
+    },
+  ][] = [];
+  if (entitlements.premium) {
+    orderedEntries.push(["premium", entitlements.premium]);
+  }
+  for (const [k, v] of Object.entries(entitlements)) {
+    if (k !== "premium") orderedEntries.push([k, v]);
+  }
+
+  let hasAutoRenewInBuffer = false;
+
+  for (const [entitlementId, ent] of orderedEntries) {
+    const expMs = ent.expires_date ? Date.parse(ent.expires_date) : null;
+    const graceMs = ent.grace_period_expires_date
+      ? Date.parse(ent.grace_period_expires_date)
+      : null;
+    const effectiveExpMs =
+      graceMs !== null && !Number.isNaN(graceMs) && (expMs === null || graceMs > expMs)
+        ? graceMs
+        : expMs;
+
+    const prodId = ent.product_identifier ?? null;
+    const subMeta = prodId ? subscriptions[prodId] : undefined;
+    const inGrace = Boolean(subMeta?.billing_issues_detected_at);
+    const willRenew = !subMeta?.unsubscribe_detected_at;
+
+    const isStrictlyActive =
+      effectiveExpMs === null || Number.isNaN(effectiveExpMs) || effectiveExpMs > now;
+    const isWithinRenewalBuffer =
+      !isStrictlyActive &&
+      willRenew &&
+      effectiveExpMs !== null &&
+      !Number.isNaN(effectiveExpMs) &&
+      effectiveExpMs + RENEWAL_GRACE_BUFFER_MS > now;
+
+    if (isStrictlyActive || isWithinRenewalBuffer) {
+      if (isWithinRenewalBuffer) {
+        hasAutoRenewInBuffer = true;
+      }
+      const status = inGrace ? "grace_period" : "active";
+      const expiresAt =
+        effectiveExpMs !== null && !Number.isNaN(effectiveExpMs)
+          ? new Date(effectiveExpMs).toISOString()
+          : ent.expires_date ?? null;
+
+      const { error: upsertErr } = await admin.from("user_subscriptions").upsert(
+        {
+          user_id: targetUid,
+          entitlement_id: entitlementId,
+          product_id: prodId,
+          store: subMeta?.store ?? "PLAY_STORE",
+          status,
+          expires_at: expiresAt,
+          will_renew: willRenew,
+          revenuecat_app_user_id: targetUid,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+
+      if (upsertErr) {
+        return { ok: false, isPremium: false, status: "db_error", error: "DB_UPSERT_FAILED" };
+      }
+
+      return {
+        ok: true,
+        isPremium: true,
+        status,
+        productId: prodId,
+        expiresAt,
+        willRenew,
+      };
+    }
+  }
+
+  // 有効な Entitlement が RevenueCat 上に見つからない場合、猶予期間外のみ失効更新
+  if (!hasAutoRenewInBuffer) {
+    const { data: existing } = await admin
+      .from("user_subscriptions")
+      .select("user_id, revenuecat_app_user_id")
+      .eq("user_id", targetUid)
+      .maybeSingle();
+
+    if (existing?.revenuecat_app_user_id) {
+      await admin
+        .from("user_subscriptions")
+        .update({
+          status: "expired",
+          will_renew: false,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", targetUid);
+    }
+  }
+
+  return {
+    ok: true,
+    isPremium: false,
+    status: "inactive",
+  };
+}
+
 /**
- * 購入直後・復元直後に RevenueCat REST API へ直接問い合わせて
+ * 購入直後・復元直後・自動更新遅延時に RevenueCat REST API へ直接問い合わせて
  * Supabase の public.user_subscriptions を即時同期する Edge Function
- * （Webhook の到着遅延で課金直後にロック画面が残るのを防止する）
+ * （本人およびペア共有相手の課金状態も同期し、Webhook遅延による一時ロックを防止する）
  */
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -101,117 +246,73 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const res = await fetch(
-      `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`,
-      {
-        headers: {
-          Authorization: `Bearer ${rcKey}`,
-          Accept: "application/json",
-        },
-      }
-    );
-
-    if (!res.ok) {
+    const selfRes = await syncOneUserFromRevenueCat(admin, rcKey, uid);
+    if (!selfRes.ok) {
       return jsonResponse(
-        { ok: false, synced: false, error: "REVENUECAT_API_ERROR", statusCode: res.status },
-        502
+        {
+          ok: false,
+          synced: false,
+          error: selfRes.error ?? "REVENUECAT_API_ERROR",
+          statusCode: selfRes.statusCode,
+        },
+        selfRes.error === "DB_UPSERT_FAILED" ? 500 : 502
       );
     }
 
-    const json = (await res.json()) as RcSubscriberResponse;
-    const entitlements = json?.subscriber?.entitlements ?? {};
-    const subscriptions = json?.subscriber?.subscriptions ?? {};
-    const now = Date.now();
-
-    const orderedEntries: [
-      string,
-      {
-        expires_date?: string | null;
-        product_identifier?: string | null;
-        grace_period_expires_date?: string | null;
-      },
-    ][] = [];
-    if (entitlements.premium) {
-      orderedEntries.push(["premium", entitlements.premium]);
-    }
-    for (const [k, v] of Object.entries(entitlements)) {
-      if (k !== "premium") orderedEntries.push([k, v]);
+    if (selfRes.isPremium) {
+      return jsonResponse({
+        ok: true,
+        synced: true,
+        isPremium: true,
+        paidByPartner: false,
+        status: selfRes.status,
+        productId: selfRes.productId ?? null,
+        expiresAt: selfRes.expiresAt ?? null,
+        willRenew: Boolean(selfRes.willRenew),
+      });
     }
 
-    for (const [entitlementId, ent] of orderedEntries) {
-      const expMs = ent.expires_date ? Date.parse(ent.expires_date) : null;
-      const graceMs = ent.grace_period_expires_date
-        ? Date.parse(ent.grace_period_expires_date)
-        : null;
-      const effectiveExpMs =
-        graceMs !== null && !Number.isNaN(graceMs) && (expMs === null || graceMs > expMs)
-          ? graceMs
-          : expMs;
-
-      if (effectiveExpMs === null || Number.isNaN(effectiveExpMs) || effectiveExpMs > now) {
-        const prodId = ent.product_identifier ?? null;
-        const subMeta = prodId ? subscriptions[prodId] : undefined;
-        const inGrace = Boolean(subMeta?.billing_issues_detected_at);
-        const willRenew = !subMeta?.unsubscribe_detected_at;
-        const status = inGrace ? "grace_period" : "active";
-        const expiresAt =
-          effectiveExpMs !== null && !Number.isNaN(effectiveExpMs)
-            ? new Date(effectiveExpMs).toISOString()
-            : ent.expires_date ?? null;
-
-        const { error: upsertErr } = await admin.from("user_subscriptions").upsert(
-          {
-            user_id: uid,
-            entitlement_id: entitlementId,
-            product_id: prodId,
-            store: subMeta?.store ?? "PLAY_STORE",
-            status,
-            expires_at: expiresAt,
-            will_renew: willRenew,
-            revenuecat_app_user_id: uid,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id" }
-        );
-
-        if (upsertErr) {
-          return jsonResponse({ ok: false, synced: false, error: "DB_UPSERT_FAILED" }, 500);
-        }
-
-        return jsonResponse({
-          ok: true,
-          synced: true,
-          isPremium: true,
-          status,
-          productId: prodId,
-          expiresAt,
-          willRenew,
-        });
-      }
-    }
-
-    // 有効な Entitlement が RevenueCat 上に見つからない場合、RevenueCat 管理行のみ失効更新
-    const { data: existing } = await admin
-      .from("user_subscriptions")
-      .select("user_id, revenuecat_app_user_id")
+    // 本人が未契約でも、ペア共有相手側が更新済みの可能性があるためパートナー分も確認
+    const { data: myMember } = await admin
+      .from("pair_members")
+      .select("pair_id")
       .eq("user_id", uid)
       .maybeSingle();
 
-    if (existing?.revenuecat_app_user_id) {
-      await admin
-        .from("user_subscriptions")
-        .update({
-          status: "expired",
-          will_renew: false,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", uid);
+    if (myMember?.pair_id) {
+      const { data: partnerMember } = await admin
+        .from("pair_members")
+        .select("user_id")
+        .eq("pair_id", myMember.pair_id)
+        .neq("user_id", uid)
+        .maybeSingle();
+
+      if (partnerMember?.user_id) {
+        const partnerRes = await syncOneUserFromRevenueCat(
+          admin,
+          rcKey,
+          partnerMember.user_id as string
+        );
+        if (partnerRes.ok && partnerRes.isPremium) {
+          return jsonResponse({
+            ok: true,
+            synced: true,
+            isPremium: true,
+            paidByPartner: true,
+            status: partnerRes.status,
+            productId: partnerRes.productId ?? null,
+            expiresAt: partnerRes.expiresAt ?? null,
+            willRenew: Boolean(partnerRes.willRenew),
+          });
+        }
+      }
     }
 
     return jsonResponse({
       ok: true,
       synced: true,
       isPremium: false,
+      paidByPartner: false,
       status: "inactive",
     });
   } catch {

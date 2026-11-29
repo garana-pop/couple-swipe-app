@@ -14,6 +14,7 @@ import {
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { AnswerCalendarModal } from '../components/AnswerCalendarModal';
@@ -27,6 +28,7 @@ import { DayQuizData, Question, SwipeDirection } from '../types';
 
 export default function ResultScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
   const rawDate = Array.isArray(dateParam) ? dateParam[0] : dateParam;
@@ -255,7 +257,17 @@ export default function ResultScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingBottom: 40 + insets.bottom,
+          paddingLeft: 18 + insets.left,
+          paddingRight: 18 + insets.right,
+        },
+      ]}
+    >
       <Stack.Screen options={{ title: screenTitle }} />
 
       {/* 一致率メインサークル */}
@@ -567,7 +579,15 @@ export default function ResultScreen() {
         animationType="fade"
         onRequestClose={() => setIsShareModalVisible(false)}
       >
-        <View style={styles.shareModalOverlay}>
+        <View
+          style={[
+            styles.shareModalOverlay,
+            {
+              paddingTop: Math.max(insets.top + 12, 20),
+              paddingBottom: Math.max(insets.bottom + 12, 20),
+            },
+          ]}
+        >
           <Pressable
             style={styles.shareModalBackdrop}
             onPress={() => setIsShareModalVisible(false)}

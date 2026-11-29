@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { COLORS, SHADOWS } from '../constants/theme';
 
@@ -19,6 +20,7 @@ interface TutorialModalProps {
 
 export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -188,7 +190,17 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
       animationType="fade"
       onRequestClose={handleFinish}
     >
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          {
+            paddingTop: Math.max(insets.top + 12, 18),
+            paddingBottom: Math.max(insets.bottom + 12, 18),
+            paddingLeft: Math.max(insets.left + 12, 18),
+            paddingRight: Math.max(insets.right + 12, 18),
+          },
+        ]}
+      >
         <View
           style={[
             styles.container,

@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
@@ -100,6 +101,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
   onOpenPremium,
 }) => {
   const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const weekStartsOn = useMemo(() => getDeviceFirstWeekday(locale), [locale]);
   const weekdayLabels = useMemo(
@@ -494,7 +496,17 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          {
+            paddingTop: Math.max(insets.top + 12, 16),
+            paddingBottom: Math.max(insets.bottom + 12, 16),
+            paddingLeft: Math.max(insets.left + 12, 16),
+            paddingRight: Math.max(insets.right + 12, 16),
+          },
+        ]}
+      >
         <Pressable style={styles.backdrop} onPress={onClose} />
 
         <View style={[styles.sheet, SHADOWS.cardFloating]}>

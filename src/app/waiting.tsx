@@ -10,12 +10,14 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { COLORS, SHADOWS } from '../constants/theme';
 
 export default function WaitingScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const {
     partnerName,
     myName,
@@ -77,7 +79,17 @@ export default function WaitingScreen() {
       : t('waiting.progressPending');
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingBottom: 40 + insets.bottom,
+          paddingLeft: 24 + insets.left,
+          paddingRight: 24 + insets.right,
+        },
+      ]}
+    >
       <View style={styles.lockIconContainer}>
         <Animated.View
           style={[

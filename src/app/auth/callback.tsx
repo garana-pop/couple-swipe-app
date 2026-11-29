@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { completeAuthFromUrl } from '../../lib/auth';
 import { COLORS } from '../../constants/theme';
@@ -30,10 +31,10 @@ export default function AuthCallbackScreen() {
   }, [url]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ActivityIndicator size="large" color={COLORS.primary} />
       <Text style={styles.text}>{t('authCallback.completing')}</Text>
-    </View>
+    </SafeAreaView>
   );
 }
 

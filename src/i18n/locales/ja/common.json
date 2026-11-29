@@ -37,7 +37,8 @@
     "aiReport": "AI相性レポート",
     "history": "過去の回答比較",
     "settings": "通知・アカウント設定",
-    "authCallback": "認証中"
+    "authCallback": "認証中",
+    "quizDemo": "お試しスワイプ体験"
   },
   "directions": {
     "UP": "上へスワイプ",
@@ -207,12 +208,14 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "相手の回答待ち",
-      "bothCompleted": "双方回答完了"
+      "bothCompleted": "双方回答完了",
+      "demo": "お試し体験"
     },
     "quizButton": {
       "start_other": "今日の質問へ進む（{{count}}問）",
       "waiting": "相手の回答待ち（待機画面へ）",
-      "result": "結果を見る（一致率 {{percentage}}%）"
+      "result": "結果を見る（一致率 {{percentage}}%）",
+      "demo": "まずはお試しスワイプ"
     },
     "supabaseLocalNotice": "Supabase 未設定のためローカル表示モードです。.env.local に接続情報を設定すると同期が有効になります。",
     "editNameChip": "名前",
@@ -315,7 +318,9 @@
       "copyBtn": "コードをコピーして送る",
       "reissueBtn": "コードを再発行",
       "issueBtn": "発行する（5分）"
-    }
+    },
+    "retryConnect": "再接続する",
+    "demoCardSubtitle": "ペア作成前に3問の操作感を体験できます"
   },
   "quiz": {
     "loadingPast": "過去の質問を読み込んでいます...",
@@ -330,7 +335,17 @@
     "pastCompletedTitle": "過去のお題に回答しました",
     "pastCompletedBody": "{{date}}のお題への回答を記録しました！{{partnerName}}さんもこの日に回答すると、結果と一致率が履歴に表示されます。",
     "pastBadge": "過去の未回答お題（{{date}}）",
-    "stepProgress": "第 {{current}} 問 / 全 {{total}} 問"
+    "stepProgress": "第 {{current}} 問 / 全 {{total}} 問",
+    "demoBadge": "お試し体験（回答は保存されません）",
+    "demoResult": {
+      "badge": "お試し体験のプレビュー",
+      "subtitle": "サンプルパートナーとの一致率",
+      "desc": "ペア連携すると、2人が答え終えたタイミングで本当の結果と会話のきっかけが開きます（この体験の回答は保存されません）。",
+      "breakdownTitle": "サンプル結果の見え方",
+      "samplePartner": "パートナー（例）",
+      "createPairBtn": "ペアを作成してはじめる",
+      "retryBtn": "もう1回試す"
+    }
   },
   "waiting": {
     "progressDone": "回答完了",
@@ -518,7 +533,9 @@
       "testScheduledTitle": "テスト通知を予約しました",
       "testScheduledBody": "約3秒後に通知が届きます。",
       "testErrorTitle": "テスト通知エラー",
-      "testErrorBody": "通知の送信に失敗しました。"
+      "testErrorBody": "通知の送信に失敗しました。",
+      "badgeOff": "OFF",
+      "toggleLabel": "毎日の通知を有効にする"
     },
     "push": {
       "title": "パートナーの回答通知",
@@ -536,7 +553,9 @@
       "statusWeb": "Web ブラウザではプッシュ通知を利用できません",
       "statusSimulator": "シミュレータ／エミュレータでは利用できません（実機のみ）",
       "statusDenied": "通知が拒否されています（端末の設定から許可してください）",
-      "statusUnregistered": "未登録"
+      "statusUnregistered": "未登録",
+      "badgeRegistered": "登録済み",
+      "badgeUnregistered": "未登録"
     },
     "account": {
       "title": "アカウント保護・機種変更",
@@ -728,6 +747,12 @@
       "cause1Takeaway": "次の恋では「忙しいときは一言だけ送るね」など、お互いが安心できるリズムを早い段階で軽く共有しておくと心地よく続けられます。",
       "myStrengthForNextLove": "相手との違いを丁寧に受け止めようとする誠実さと、話し合いを大切にする温かさがあなたの素敵な強みです。",
       "gentleNextStep": "今は無理に答えを急がず、深呼吸して自分のペースを取り戻してください。この経験はきっと、もっと穏やかで安心できるご縁につながっていきます。"
+    },
+    "styles": {
+      "sync": "シンクロ型",
+      "harmony": "調和バランス型",
+      "complementary": "補い合い型",
+      "discovery": "発見・刺激型"
     }
   }
 }

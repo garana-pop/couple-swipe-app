@@ -37,7 +37,8 @@
     "aiReport": "AI 契合度報告",
     "history": "過去回答比較",
     "settings": "通知與帳號設定",
-    "authCallback": "驗證中"
+    "authCallback": "驗證中",
+    "quizDemo": "體驗滑動問答"
   },
   "directions": {
     "UP": "向上滑動",
@@ -207,12 +208,14 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "等待對方回答",
-      "bothCompleted": "雙方已完成"
+      "bothCompleted": "雙方已完成",
+      "demo": "體驗模式"
     },
     "quizButton": {
       "start_other": "開始回答今日問題（{{count}} 題）",
       "waiting": "等待伴侶回答（前往等待畫面）",
-      "result": "查看默契結果（默契率 {{percentage}}%）"
+      "result": "查看默契結果（默契率 {{percentage}}%）",
+      "demo": "先體驗滑動問答"
     },
     "supabaseLocalNotice": "因尚未設定 Supabase，目前為本機預覽模式。於 .env.local 填入連線資訊後即可啟用同步。",
     "editNameChip": "暱稱",
@@ -315,7 +318,9 @@
       "copyBtn": "複製並傳送代碼",
       "reissueBtn": "重新產生代碼",
       "issueBtn": "產生代碼（5 分鐘）"
-    }
+    },
+    "retryConnect": "重新連線",
+    "demoCardSubtitle": "配對前可先體驗 3 道範例題"
   },
   "quiz": {
     "loadingPast": "正在載入過去的問題...",
@@ -330,7 +335,17 @@
     "pastCompletedTitle": "已完成補答！",
     "pastCompletedBody": "已記錄你在 {{date}} 的回答！等 {{partnerName}} 也完成這天的題目後，歷史紀錄就會顯示結果與默契率。",
     "pastBadge": "補答過去題目（{{date}}）",
-    "stepProgress": "第 {{current}} 題 / 共 {{total}} 題"
+    "stepProgress": "第 {{current}} 題 / 共 {{total}} 題",
+    "demoBadge": "體驗模式（不會儲存回答）",
+    "demoResult": {
+      "badge": "體驗結果預覽",
+      "subtitle": "與範例伴侶的契合度",
+      "desc": "配對後，雙方都完成作答才會解鎖真實結果與聊天話題（本次體驗回答不會被儲存）。",
+      "breakdownTitle": "範例對比結果",
+      "samplePartner": "伴侶（範例）",
+      "createPairBtn": "建立配對並開始",
+      "retryBtn": "再試一次"
+    }
   },
   "waiting": {
     "progressDone": "已完成",
@@ -518,7 +533,9 @@
       "testScheduledTitle": "已預約測試通知",
       "testScheduledBody": "約 3 秒後將會收到測試通知。",
       "testErrorTitle": "測試通知錯誤",
-      "testErrorBody": "發送測試通知失敗。"
+      "testErrorBody": "發送測試通知失敗。",
+      "badgeOff": "關閉",
+      "toggleLabel": "開啟每日提醒"
     },
     "push": {
       "title": "伴侶回答通知",
@@ -536,7 +553,9 @@
       "statusWeb": "網頁瀏覽器不支援推播通知",
       "statusSimulator": "模擬器不支援推播通知（僅限實體裝置）",
       "statusDenied": "通知權限已拒絕（請至裝置設定開啟）",
-      "statusUnregistered": "尚未註冊"
+      "statusUnregistered": "尚未註冊",
+      "badgeRegistered": "已開啟",
+      "badgeUnregistered": "未開啟"
     },
     "account": {
       "title": "帳號保護與換機移轉",
@@ -728,6 +747,12 @@
       "cause1Takeaway": "在未來的感情裡，可以在初期輕鬆約定彼此都安心的小默契，例如「忙的時候傳一句話報平安」，就能讓關係走得更舒服長久。",
       "myStrengthForNextLove": "願意細心理解彼此差異的真誠，以及重視溝通對話的溫暖，正是你最難能可貴的魅力。",
       "gentleNextStep": "現在不必急著找到所有答案，深呼吸一下，慢慢找回屬於自己的步調。這段經歷一定會引領你遇見更安穩、更溫柔的緣分。"
+    },
+    "styles": {
+      "sync": "默契同頻型",
+      "harmony": "和諧平衡型",
+      "complementary": "互補成長型",
+      "discovery": "新鮮探索型"
     }
   }
 }

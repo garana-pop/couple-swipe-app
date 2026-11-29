@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { COLORS, SHADOWS } from '../constants/theme';
@@ -19,6 +20,8 @@ import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 import { sendTestLocalNotification } from '../lib/notifications';
+
+type SettingsSectionKey = 'reminder' | 'push' | 'account' | 'legal';
 
 const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: '08:00', hour: 8, minute: 0 },
@@ -30,6 +33,7 @@ const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const legalUrls = getLegalUrls(locale);
   const storeName = getStoreName();
@@ -47,9 +51,22 @@ export default function SettingsScreen() {
     signInWithGoogle,
   } = useApp();
 
+  const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
+    reminder: false,
+    push: false,
+    account: false,
+    legal: false,
+  });
   const [reminderBusy, setReminderBusy] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+
+  const toggleSection = (key: SettingsSectionKey) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
 
   const handleToggleReminder = async (nextValue: boolean) => {
     setReminderBusy(true);
@@ -204,274 +221,410 @@ export default function SettingsScreen() {
     }
   };
 
+  const isPushRegistered = pushStatus?.status === 'registered';
+  const reminderTimeText = formatTimeHHMM(dailyReminder.hour, dailyReminder.minute);
   const subscriptionsLabel =
     Platform.OS === 'ios' ? t('links.subscriptionsIos') : t('links.subscriptionsAndroid');
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      {/* 毎日のローカル通知 */}
-      <View style={[styles.card, SHADOWS.card]}>
-        <View style={styles.cardHeaderRow}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingBottom: 40 + insets.bottom,
+          paddingLeft: 18 + insets.left,
+          paddingRight: 18 + insets.right,
+        },
+      ]}
+    >
+      {/* 1. 毎日のローカル通知 */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.reminder }}
+          onPress={() => toggleSection('reminder')}
+        >
           <View style={styles.cardHeaderLeft}>
             <View style={[styles.iconBox, { backgroundColor: '#FDF1EC' }]}>
               <Ionicons name="notifications-outline" size={20} color={COLORS.primary} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.reminder.title')}</Text>
-              <Text style={styles.cardSubtitle}>{t('settings.reminder.subtitle')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.reminder.subtitle')}
+              </Text>
             </View>
           </View>
-          <Switch
-            value={dailyReminder.enabled}
-            onValueChange={handleToggleReminder}
-            disabled={reminderBusy || Platform.OS === 'web'}
-            trackColor={{ false: COLORS.border, true: '#E6A08A' }}
-            thumbColor={dailyReminder.enabled ? COLORS.primary : '#FFFFFF'}
-          />
-        </View>
-
-        <Text style={styles.descText}>{t('settings.reminder.desc')}</Text>
-
-        <View style={styles.timeBox}>
-          <Text style={styles.timeBoxLabel}>{t('settings.reminder.timeLabel')}</Text>
-          <View style={styles.timeStepperRow}>
-            <TouchableOpacity
-              style={styles.stepBtn}
-              disabled={reminderBusy || Platform.OS === 'web'}
-              onPress={() => handleStepTime(-30)}
+          <View style={styles.headerRightGroup}>
+            <View
+              style={[
+                styles.statusBadge,
+                dailyReminder.enabled ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+              ]}
             >
-              <Ionicons name="remove" size={18} color={COLORS.primaryDark} />
-            </TouchableOpacity>
-            <Text style={styles.timeValue}>
-              {formatTimeHHMM(dailyReminder.hour, dailyReminder.minute)}
-            </Text>
-            <TouchableOpacity
-              style={styles.stepBtn}
-              disabled={reminderBusy || Platform.OS === 'web'}
-              onPress={() => handleStepTime(30)}
-            >
-              <Ionicons name="add" size={18} color={COLORS.primaryDark} />
-            </TouchableOpacity>
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  dailyReminder.enabled
+                    ? styles.statusBadgeTextPositive
+                    : styles.statusBadgeTextNeutral,
+                ]}
+                numberOfLines={1}
+              >
+                {dailyReminder.enabled ? reminderTimeText : t('settings.reminder.badgeOff')}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.reminder ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
           </View>
+        </TouchableOpacity>
 
-          <View style={styles.presetRow}>
-            {TIME_PRESETS.map((preset) => {
-              const selected =
-                dailyReminder.hour === preset.hour && dailyReminder.minute === preset.minute;
-              return (
+        {expandedSections.reminder && (
+          <View style={styles.accordionBody}>
+            <View style={styles.toggleRow}>
+              <Text style={styles.toggleRowLabel}>{t('settings.reminder.toggleLabel')}</Text>
+              <Switch
+                value={dailyReminder.enabled}
+                onValueChange={handleToggleReminder}
+                disabled={reminderBusy || Platform.OS === 'web'}
+                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
+                thumbColor={dailyReminder.enabled ? COLORS.primary : '#FFFFFF'}
+              />
+            </View>
+
+            <Text style={styles.descText}>{t('settings.reminder.desc')}</Text>
+
+            <View style={styles.timeBox}>
+              <Text style={styles.timeBoxLabel}>{t('settings.reminder.timeLabel')}</Text>
+              <View style={styles.timeStepperRow}>
                 <TouchableOpacity
-                  key={preset.label}
-                  style={[styles.presetChip, selected && styles.presetChipActive]}
+                  style={styles.stepBtn}
                   disabled={reminderBusy || Platform.OS === 'web'}
-                  onPress={() => void handleChangeTime(preset.hour, preset.minute)}
+                  onPress={() => handleStepTime(-30)}
                 >
-                  <Text style={[styles.presetChipText, selected && styles.presetChipTextActive]}>
-                    {preset.label}
-                  </Text>
+                  <Ionicons name="remove" size={18} color={COLORS.primaryDark} />
                 </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+                <Text style={styles.timeValue}>{reminderTimeText}</Text>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  disabled={reminderBusy || Platform.OS === 'web'}
+                  onPress={() => handleStepTime(30)}
+                >
+                  <Ionicons name="add" size={18} color={COLORS.primaryDark} />
+                </TouchableOpacity>
+              </View>
 
-        <TouchableOpacity
-          style={styles.secondaryBtn}
-          disabled={reminderBusy || Platform.OS === 'web'}
-          onPress={handleTestLocalNotification}
-        >
-          {reminderBusy ? (
-            <ActivityIndicator size="small" color={COLORS.primaryDark} />
-          ) : (
-            <Ionicons name="paper-plane-outline" size={16} color={COLORS.primaryDark} />
-          )}
-          <Text style={styles.secondaryBtnText}>{t('settings.reminder.testBtn')}</Text>
-        </TouchableOpacity>
+              <View style={styles.presetRow}>
+                {TIME_PRESETS.map((preset) => {
+                  const selected =
+                    dailyReminder.hour === preset.hour && dailyReminder.minute === preset.minute;
+                  return (
+                    <TouchableOpacity
+                      key={preset.label}
+                      style={[styles.presetChip, selected && styles.presetChipActive]}
+                      disabled={reminderBusy || Platform.OS === 'web'}
+                      onPress={() => void handleChangeTime(preset.hour, preset.minute)}
+                    >
+                      <Text style={[styles.presetChipText, selected && styles.presetChipTextActive]}>
+                        {preset.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              disabled={reminderBusy || Platform.OS === 'web'}
+              onPress={handleTestLocalNotification}
+            >
+              {reminderBusy ? (
+                <ActivityIndicator size="small" color={COLORS.primaryDark} />
+              ) : (
+                <Ionicons name="paper-plane-outline" size={16} color={COLORS.primaryDark} />
+              )}
+              <Text style={styles.secondaryBtnText}>{t('settings.reminder.testBtn')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
-      {/* パートナー回答プッシュ通知 */}
-      <View style={[styles.card, SHADOWS.card]}>
-        <View style={styles.cardHeaderLeft}>
-          <View style={[styles.iconBox, { backgroundColor: '#F0F5F9' }]}>
-            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#4D779E" />
-          </View>
-          <View style={styles.cardHeaderTexts}>
-            <Text style={styles.cardTitle}>{t('settings.push.title')}</Text>
-            <Text style={styles.cardSubtitle}>{t('settings.push.subtitle')}</Text>
-          </View>
-        </View>
-
-        <Text style={styles.descText}>{t('settings.push.desc')}</Text>
-
-        <View style={styles.statusBox}>
-          <Ionicons
-            name={pushStatus?.status === 'registered' ? 'checkmark-circle' : 'information-circle-outline'}
-            size={16}
-            color={pushStatus?.status === 'registered' ? '#4A7C59' : COLORS.textMuted}
-          />
-          <Text style={styles.statusBoxText}>{renderPushStatusText()}</Text>
-        </View>
-
+      {/* 2. パートナー回答プッシュ通知 */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
         <TouchableOpacity
-          style={styles.secondaryBtn}
-          disabled={pushBusy || !isSupabaseReady || Platform.OS === 'web'}
-          onPress={handleRegisterPush}
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.push }}
+          onPress={() => toggleSection('push')}
         >
-          {pushBusy ? (
-            <ActivityIndicator size="small" color={COLORS.primaryDark} />
-          ) : (
-            <Ionicons name="refresh-outline" size={16} color={COLORS.primaryDark} />
-          )}
-          <Text style={styles.secondaryBtnText}>{t('settings.push.registerBtn')}</Text>
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: '#F0F5F9' }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color="#4D779E" />
+            </View>
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.push.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.push.subtitle')}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <View
+              style={[
+                styles.statusBadge,
+                isPushRegistered ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  isPushRegistered
+                    ? styles.statusBadgeTextPositive
+                    : styles.statusBadgeTextNeutral,
+                ]}
+                numberOfLines={1}
+              >
+                {isPushRegistered
+                  ? t('settings.push.badgeRegistered')
+                  : t('settings.push.badgeUnregistered')}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.push ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </View>
         </TouchableOpacity>
+
+        {expandedSections.push && (
+          <View style={styles.accordionBody}>
+            <Text style={styles.descText}>{t('settings.push.desc')}</Text>
+
+            <View style={styles.statusBox}>
+              <Ionicons
+                name={isPushRegistered ? 'checkmark-circle' : 'information-circle-outline'}
+                size={16}
+                color={isPushRegistered ? '#4A7C59' : COLORS.textMuted}
+              />
+              <Text style={styles.statusBoxText}>{renderPushStatusText()}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              disabled={pushBusy || !isSupabaseReady || Platform.OS === 'web'}
+              onPress={handleRegisterPush}
+            >
+              {pushBusy ? (
+                <ActivityIndicator size="small" color={COLORS.primaryDark} />
+              ) : (
+                <Ionicons name="refresh-outline" size={16} color={COLORS.primaryDark} />
+              )}
+              <Text style={styles.secondaryBtnText}>{t('settings.push.registerBtn')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
-      {/* アカウント保護・機種変更引き継ぎ */}
-      <View style={[styles.card, SHADOWS.card]}>
-        <View style={styles.cardHeaderRow}>
+      {/* 3. アカウント保護・機種変更引き継ぎ */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.account }}
+          onPress={() => toggleSection('account')}
+        >
           <View style={styles.cardHeaderLeft}>
             <View style={[styles.iconBox, { backgroundColor: '#F2F7F4' }]}>
               <Ionicons name="shield-checkmark-outline" size={20} color="#4A7C59" />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.account.title')}</Text>
-              <Text style={styles.cardSubtitle}>{t('settings.account.subtitle')}</Text>
-            </View>
-          </View>
-          <View
-            style={[
-              styles.authBadge,
-              accountAuth.isAnonymous ? styles.authBadgeAnon : styles.authBadgeLinked,
-            ]}
-          >
-            <Text
-              style={[
-                styles.authBadgeText,
-                accountAuth.isAnonymous ? styles.authBadgeTextAnon : styles.authBadgeTextLinked,
-              ]}
-              numberOfLines={1}
-            >
-              {accountAuth.isAnonymous
-                ? t('settings.account.badgeAnon')
-                : t('settings.account.badgeLinked')}
-            </Text>
-          </View>
-        </View>
-
-        {!accountAuth.isAnonymous ? (
-          <View style={styles.linkedInfoBox}>
-            <Ionicons name="logo-google" size={18} color="#4A7C59" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.linkedTitle}>{t('settings.account.linkedTitle')}</Text>
-              {accountAuth.email ? (
-                <Text style={styles.linkedEmail}>{accountAuth.email}</Text>
-              ) : null}
-              <Text style={styles.linkedHint}>{t('settings.account.linkedHint')}</Text>
-            </View>
-          </View>
-        ) : (
-          <>
-            <Text style={styles.descText}>{t('settings.account.anonDesc')}</Text>
-
-            <TouchableOpacity
-              style={styles.googlePrimaryBtn}
-              activeOpacity={0.85}
-              disabled={authBusy || !isSupabaseReady}
-              onPress={handleLinkGoogle}
-            >
-              {authBusy ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <>
-                  <Ionicons name="logo-google" size={17} color="#FFFFFF" />
-                  <Text style={styles.googlePrimaryBtnText}>{t('settings.account.linkBtn')}</Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.googleSecondaryBtn}
-              activeOpacity={0.8}
-              disabled={authBusy || !isSupabaseReady}
-              onPress={handleSignInWithGoogle}
-            >
-              <Ionicons name="log-in-outline" size={17} color={COLORS.primaryDark} />
-              <Text style={styles.googleSecondaryBtnText}>
-                {t('settings.account.restoreBtn')}
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.account.subtitle')}
               </Text>
-            </TouchableOpacity>
-          </>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <View
+              style={[
+                styles.statusBadge,
+                accountAuth.isAnonymous ? styles.statusBadgeWarn : styles.statusBadgePositive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  accountAuth.isAnonymous
+                    ? styles.statusBadgeTextWarn
+                    : styles.statusBadgeTextPositive,
+                ]}
+                numberOfLines={1}
+              >
+                {accountAuth.isAnonymous
+                  ? t('settings.account.badgeAnon')
+                  : t('settings.account.badgeLinked')}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.account ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {expandedSections.account && (
+          <View style={styles.accordionBody}>
+            {!accountAuth.isAnonymous ? (
+              <View style={styles.linkedInfoBox}>
+                <Ionicons name="logo-google" size={18} color="#4A7C59" />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.linkedTitle}>{t('settings.account.linkedTitle')}</Text>
+                  {accountAuth.email ? (
+                    <Text style={styles.linkedEmail}>{accountAuth.email}</Text>
+                  ) : null}
+                  <Text style={styles.linkedHint}>{t('settings.account.linkedHint')}</Text>
+                </View>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.descText}>{t('settings.account.anonDesc')}</Text>
+
+                <TouchableOpacity
+                  style={styles.googlePrimaryBtn}
+                  activeOpacity={0.85}
+                  disabled={authBusy || !isSupabaseReady}
+                  onPress={handleLinkGoogle}
+                >
+                  {authBusy ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-google" size={17} color="#FFFFFF" />
+                      <Text style={styles.googlePrimaryBtnText}>
+                        {t('settings.account.linkBtn')}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.googleSecondaryBtn}
+                  activeOpacity={0.8}
+                  disabled={authBusy || !isSupabaseReady}
+                  onPress={handleSignInWithGoogle}
+                >
+                  <Ionicons name="log-in-outline" size={17} color={COLORS.primaryDark} />
+                  <Text style={styles.googleSecondaryBtnText}>
+                    {t('settings.account.restoreBtn')}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
         )}
       </View>
 
-      {/* 規約・プライバシーポリシー・解約案内 */}
-      <View style={[styles.card, SHADOWS.card]}>
-        <View style={styles.cardHeaderLeft}>
-          <View style={[styles.iconBox, { backgroundColor: '#F5EFE8' }]}>
-            <Ionicons name="document-text-outline" size={20} color={COLORS.primaryDark} />
-          </View>
-          <View style={styles.cardHeaderTexts}>
-            <Text style={styles.cardTitle}>{t('settings.legal.title')}</Text>
-            <Text style={styles.cardSubtitle}>{t('settings.legal.subtitle')}</Text>
-          </View>
-        </View>
-
-        <View style={styles.legalLinksList}>
-          <TouchableOpacity
-            style={styles.legalRow}
-            activeOpacity={0.75}
-            onPress={() =>
-              void openExternalLink(legalUrls.privacyPolicy, t('links.privacyPolicy'))
-            }
-          >
-            <View style={styles.legalRowLeft}>
-              <Ionicons name="shield-outline" size={17} color={COLORS.primaryDark} />
-              <Text style={styles.legalRowText}>{t('settings.legal.privacy')}</Text>
+      {/* 4. 規約・プライバシーポリシー・解約案内 */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.legal }}
+          onPress={() => toggleSection('legal')}
+        >
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: '#F5EFE8' }]}>
+              <Ionicons name="document-text-outline" size={20} color={COLORS.primaryDark} />
             </View>
-            <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.legalRow}
-            activeOpacity={0.75}
-            onPress={() =>
-              void openExternalLink(legalUrls.termsOfService, t('links.termsOfService'))
-            }
-          >
-            <View style={styles.legalRowLeft}>
-              <Ionicons name="reader-outline" size={17} color={COLORS.primaryDark} />
-              <Text style={styles.legalRowText}>{t('settings.legal.terms')}</Text>
-            </View>
-            <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.legalRow}
-            activeOpacity={0.75}
-            onPress={() => void openExternalLink(legalUrls.subscriptions, subscriptionsLabel)}
-          >
-            <View style={styles.legalRowLeft}>
-              <Ionicons name="card-outline" size={17} color={COLORS.primaryDark} />
-              <Text style={styles.legalRowText}>
-                {t('settings.legal.subscriptions', { storeName })}
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.legal.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.legal.subtitle')}
               </Text>
             </View>
-            <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
-          </TouchableOpacity>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <Ionicons
+              name={expandedSections.legal ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </View>
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.legalRow, styles.legalRowLast]}
-            activeOpacity={0.75}
-            onPress={() =>
-              void openExternalLink(legalUrls.accountDeletion, t('links.accountDeletion'))
-            }
-          >
-            <View style={styles.legalRowLeft}>
-              <Ionicons name="person-remove-outline" size={17} color={COLORS.primaryDark} />
-              <Text style={styles.legalRowText}>{t('settings.legal.accountDeletion')}</Text>
+        {expandedSections.legal && (
+          <View style={styles.accordionBody}>
+            <View style={styles.legalLinksList}>
+              <TouchableOpacity
+                style={styles.legalRow}
+                activeOpacity={0.75}
+                onPress={() =>
+                  void openExternalLink(legalUrls.privacyPolicy, t('links.privacyPolicy'))
+                }
+              >
+                <View style={styles.legalRowLeft}>
+                  <Ionicons name="shield-outline" size={17} color={COLORS.primaryDark} />
+                  <Text style={styles.legalRowText}>{t('settings.legal.privacy')}</Text>
+                </View>
+                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.legalRow}
+                activeOpacity={0.75}
+                onPress={() =>
+                  void openExternalLink(legalUrls.termsOfService, t('links.termsOfService'))
+                }
+              >
+                <View style={styles.legalRowLeft}>
+                  <Ionicons name="reader-outline" size={17} color={COLORS.primaryDark} />
+                  <Text style={styles.legalRowText}>{t('settings.legal.terms')}</Text>
+                </View>
+                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.legalRow}
+                activeOpacity={0.75}
+                onPress={() => void openExternalLink(legalUrls.subscriptions, subscriptionsLabel)}
+              >
+                <View style={styles.legalRowLeft}>
+                  <Ionicons name="card-outline" size={17} color={COLORS.primaryDark} />
+                  <Text style={styles.legalRowText}>
+                    {t('settings.legal.subscriptions', { storeName })}
+                  </Text>
+                </View>
+                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.legalRow, styles.legalRowLast]}
+                activeOpacity={0.75}
+                onPress={() =>
+                  void openExternalLink(legalUrls.accountDeletion, t('links.accountDeletion'))
+                }
+              >
+                <View style={styles.legalRowLeft}>
+                  <Ionicons name="person-remove-outline" size={17} color={COLORS.primaryDark} />
+                  <Text style={styles.legalRowText}>{t('settings.legal.accountDeletion')}</Text>
+                </View>
+                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+              </TouchableOpacity>
             </View>
-            <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
-          </TouchableOpacity>
-        </View>
+          </View>
+        )}
       </View>
 
       <TouchableOpacity
@@ -497,26 +650,59 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: COLORS.card,
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 16,
+    borderRadius: 18,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
+    overflow: 'hidden',
   },
-  cardHeaderRow: {
+  accordionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 10,
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
   },
   cardHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 11,
     flex: 1,
     minWidth: 0,
-    marginBottom: 8,
+  },
+  headerRightGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
+  accordionBody: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 16,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    backgroundColor: COLORS.surface,
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  toggleRowLabel: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.text,
+    lineHeight: 19,
   },
   iconBox: {
     width: 38,
@@ -531,16 +717,45 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '800',
     color: COLORS.text,
-    lineHeight: 21,
+    lineHeight: 20,
   },
   cardSubtitle: {
     fontSize: 11,
     color: COLORS.textMuted,
     marginTop: 1,
     lineHeight: 16,
+  },
+  statusBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 9,
+    flexShrink: 0,
+  },
+  statusBadgePositive: {
+    backgroundColor: '#F0F6F2',
+  },
+  statusBadgeWarn: {
+    backgroundColor: '#FDF3E7',
+  },
+  statusBadgeNeutral: {
+    backgroundColor: COLORS.surface,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    lineHeight: 15,
+  },
+  statusBadgeTextPositive: {
+    color: '#4A7C59',
+  },
+  statusBadgeTextWarn: {
+    color: '#C97A2B',
+  },
+  statusBadgeTextNeutral: {
+    color: COLORS.textMuted,
   },
   descText: {
     fontSize: 12.5,
@@ -651,29 +866,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'center',
     lineHeight: 19,
-  },
-  authBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
-    flexShrink: 0,
-  },
-  authBadgeAnon: {
-    backgroundColor: '#FDF3E7',
-  },
-  authBadgeLinked: {
-    backgroundColor: '#F0F6F2',
-  },
-  authBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    lineHeight: 16,
-  },
-  authBadgeTextAnon: {
-    color: '#C97A2B',
-  },
-  authBadgeTextLinked: {
-    color: '#4A7C59',
   },
   linkedInfoBox: {
     flexDirection: 'row',
@@ -787,6 +979,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: COLORS.border,
     gap: 6,
+    marginTop: 6,
   },
   backButtonText: {
     fontSize: 14,

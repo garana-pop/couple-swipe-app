@@ -1,40 +1,168 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSyncDeviceLocale } from '../i18n';
-import { AppContextProvider } from '../context/AppContext';
+import { AppContextProvider, useApp } from '../context/AppContext';
 import { COLORS } from '../constants/theme';
+
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function NativeNotificationHandler() {
+  const lastResponse = Notifications.useLastNotificationResponse();
+  const rootNavigationState = useRootNavigationState();
+  const {
+    isInitialized,
+    isSupabaseReady,
+    hasPair,
+    isMyCompleted,
+    isPartnerCompleted,
+    todayDate,
+    syncLatestState,
+  } = useApp();
+
+  const handledIdsRef = useRef<Set<string>>(new Set());
+  const coldStartHandledRef = useRef(false);
+  const mountedRef = useRef(true);
+  const latestStateRef = useRef({
+    isSupabaseReady,
+    hasPair,
+    isMyCompleted,
+    isPartnerCompleted,
+    todayDate,
+  });
+
+  useEffect(() => {
+    latestStateRef.current = {
+      isSupabaseReady,
+      hasPair,
+      isMyCompleted,
+      isPartnerCompleted,
+      todayDate,
+    };
+  }, [isSupabaseReady, hasPair, isMyCompleted, isPartnerCompleted, todayDate]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const isNavReady = Boolean(rootNavigationState?.key);
+
+  useEffect(() => {
+    if (isInitialized && isNavReady && lastResponse === null) {
+      coldStartHandledRef.current = true;
+    }
+  }, [isInitialized, isNavReady, lastResponse]);
+
+  useEffect(() => {
+    if (!lastResponse || !isNavReady || !isInitialized) return;
+    if (lastResponse.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+
+    const identifier = lastResponse.notification.request.identifier;
+    if (handledIdsRef.current.has(identifier)) return;
+    handledIdsRef.current.add(identifier);
+
+    const data = lastResponse.notification.request.content.data as
+      | { screen?: unknown; quizDate?: unknown }
+      | undefined;
+    const screen = typeof data?.screen === 'string' ? data.screen : 'home';
+    const quizDate =
+      typeof data?.quizDate === 'string' && ISO_DATE_REGEX.test(data.quizDate)
+        ? data.quizDate
+        : undefined;
+
+    try {
+      Notifications.clearLastNotificationResponse();
+    } catch {
+      // 既にクリア済みの場合は無視
+    }
+
+    const isColdStart = !coldStartHandledRef.current;
+    coldStartHandledRef.current = true;
+
+    void (async () => {
+      let current = { ...latestStateRef.current };
+
+      if (!isColdStart && current.isSupabaseReady) {
+        const synced = await syncLatestState({ silent: true });
+        if (!mountedRef.current) return;
+        current = {
+          isSupabaseReady: current.isSupabaseReady,
+          hasPair: synced.hasPair,
+          isMyCompleted: synced.isMyCompleted,
+          isPartnerCompleted: synced.isPartnerCompleted,
+          todayDate: synced.todayDate,
+        };
+      }
+
+      if (!mountedRef.current) return;
+
+      if (screen === 'result') {
+        if (quizDate && quizDate !== current.todayDate && current.hasPair) {
+          router.push({ pathname: '/result', params: { date: quizDate } });
+        } else if (current.hasPair && current.isMyCompleted && current.isPartnerCompleted) {
+          router.push('/result');
+        } else if (current.hasPair && current.isMyCompleted) {
+          router.push('/waiting');
+        } else if (current.hasPair) {
+          router.push('/quiz');
+        } else {
+          router.replace('/');
+        }
+        return;
+      }
+
+      if (screen === 'quiz') {
+        if (!current.hasPair) {
+          router.replace('/');
+        } else if (!current.isMyCompleted) {
+          router.push('/quiz');
+        } else if (current.isPartnerCompleted) {
+          router.push('/result');
+        } else {
+          router.push('/waiting');
+        }
+        return;
+      }
+
+      if (screen === 'waiting') {
+        if (!current.hasPair) {
+          router.replace('/');
+        } else if (current.isMyCompleted && current.isPartnerCompleted) {
+          router.push('/result');
+        } else if (current.isMyCompleted) {
+          router.push('/waiting');
+        } else {
+          router.push('/quiz');
+        }
+        return;
+      }
+
+      if (screen === 'history') {
+        if (current.hasPair) {
+          router.push('/history');
+        } else {
+          router.replace('/');
+        }
+        return;
+      }
+
+      router.replace('/');
+    })();
+  }, [lastResponse, isNavReady, isInitialized, syncLatestState]);
+
+  return null;
+}
 
 export default function RootLayout() {
   useSyncDeviceLocale();
   const { t } = useTranslation();
-
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-
-    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      const screen = response.notification.request.content.data?.screen;
-      if (screen === 'result') {
-        router.push('/result');
-      } else if (screen === 'quiz') {
-        router.push('/quiz');
-      } else if (screen === 'waiting') {
-        router.push('/waiting');
-      } else if (screen === 'history') {
-        router.push('/history');
-      } else {
-        router.replace('/');
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
 
   const stack = (
     <Stack
@@ -115,6 +243,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppContextProvider>
+        {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
         <StatusBar style="dark" />
         {Platform.OS === 'web' ? (
           <View style={styles.webOuter}>

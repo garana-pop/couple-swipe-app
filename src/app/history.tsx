@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { AnswerCalendarModal } from '../components/AnswerCalendarModal';
@@ -15,6 +16,7 @@ import { COLORS, SHADOWS } from '../constants/theme';
 
 export default function HistoryScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { openCalendar } = useLocalSearchParams<{ openCalendar?: string }>();
   const {
     questions,
@@ -126,7 +128,17 @@ export default function HistoryScreen() {
         }}
       />
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.contentContainer,
+          {
+            paddingBottom: 40 + insets.bottom,
+            paddingLeft: 18 + insets.left,
+            paddingRight: 18 + insets.right,
+          },
+        ]}
+      >
         <View style={styles.headerSection}>
           <Text style={styles.headerTitle}>{t('history.headerTitle')}</Text>
           <Text style={styles.headerDesc}>{t('history.headerDesc')}</Text>

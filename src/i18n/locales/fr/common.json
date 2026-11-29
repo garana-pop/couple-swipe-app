@@ -42,7 +42,8 @@
     "aiReport": "Compatibilité IA",
     "history": "Réponses passées",
     "settings": "Notifications & compte",
-    "authCallback": "Connexion..."
+    "authCallback": "Connexion...",
+    "quizDemo": "Essai de swipe"
   },
   "directions": {
     "UP": "Glisser en haut",
@@ -215,13 +216,15 @@
     "status": {
       "unanswered": "À faire",
       "waitingPartner": "En attente",
-      "bothCompleted": "Terminé"
+      "bothCompleted": "Terminé",
+      "demo": "Essai"
     },
     "quizButton": {
       "start_one": "Lancer le quiz du jour ({{count}} Q)",
       "start_other": "Lancer le quiz du jour ({{count}} Q)",
       "waiting": "En attente du partenaire",
-      "result": "Résultats ({{percentage}} % de match)"
+      "result": "Résultats ({{percentage}} % de match)",
+      "demo": "Essayer le swipe"
     },
     "supabaseLocalNotice": "Mode aperçu local actif (Supabase non configuré). Configure .env.local pour activer la synchro.",
     "editNameChip": "Nom",
@@ -328,7 +331,9 @@
       "copyBtn": "Copier et envoyer le code",
       "reissueBtn": "Générer un nouveau code",
       "issueBtn": "Générer un code (5 min)"
-    }
+    },
+    "retryConnect": "Se reconnecter",
+    "demoCardSubtitle": "Essayez 3 questions avant de vous appairer"
   },
   "quiz": {
     "loadingPast": "Chargement des questions passées...",
@@ -343,7 +348,17 @@
     "pastCompletedTitle": "Quiz passé terminé !",
     "pastCompletedBody": "Tes réponses du {{date}} sont enregistrées ! Dès que {{partnerName}} aura répondu aussi, votre taux de match s'affichera dans l'historique.",
     "pastBadge": "Quiz manqué ({{date}})",
-    "stepProgress": "Question {{current}} sur {{total}}"
+    "stepProgress": "Question {{current}} sur {{total}}",
+    "demoBadge": "Mode essai (réponses non enregistrées)",
+    "demoResult": {
+      "badge": "Aperçu du résultat",
+      "subtitle": "Taux de compatibilité (exemple)",
+      "desc": "Une fois appairés, vos vraies réponses restent secrètes jusqu'à ce que vous ayez tous les deux fini, puis révèlent vos résultats et sujets de discussion (cet essai n'est pas enregistré).",
+      "breakdownTitle": "Exemple de comparaison",
+      "samplePartner": "Partenaire (ex.)",
+      "createPairBtn": "Créer un duo et commencer",
+      "retryBtn": "Réessayer"
+    }
   },
   "waiting": {
     "progressDone": "Terminé",
@@ -554,7 +569,9 @@
       "testScheduledTitle": "Test programmé",
       "testScheduledBody": "Une notification de test arrivera dans environ 3 secondes.",
       "testErrorTitle": "Erreur de test",
-      "testErrorBody": "Impossible d'envoyer la notification de test."
+      "testErrorBody": "Impossible d'envoyer la notification de test.",
+      "badgeOff": "OFF",
+      "toggleLabel": "Activer le rappel quotidien"
     },
     "push": {
       "title": "Alertes activité partenaire",
@@ -572,7 +589,9 @@
       "statusWeb": "Notifications push indisponibles sur navigateur web",
       "statusSimulator": "Indisponible sur simulateur/émulateur (appareil réel requis)",
       "statusDenied": "Autorisation refusée (à activer dans les réglages)",
-      "statusUnregistered": "Non activé"
+      "statusUnregistered": "Non activé",
+      "badgeRegistered": "Activé",
+      "badgeUnregistered": "Inactif"
     },
     "account": {
       "title": "Sauvegarde & transfert",
@@ -767,6 +786,12 @@
       "cause1Takeaway": "À l'avenir, convenir tôt d'un petit signal simple comme « Journée chargée, je t'écris ce soir » aide chacun à se sentir serein.",
       "myStrengthForNextLove": "Ta sincérité pour comprendre les différences et ton envie de dialoguer sont de magnifiques qualités.",
       "gentleNextStep": "Rien ne presse aujourd'hui. Repose-toi à ton rythme : cette expérience te guidera vers une relation encore plus apaisée."
+    },
+    "styles": {
+      "sync": "Duo synchro",
+      "harmony": "Duo harmonieux",
+      "complementary": "Duo complémentaire",
+      "discovery": "Duo découverte"
     }
   }
 }

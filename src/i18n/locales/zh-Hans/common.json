@@ -37,7 +37,8 @@
     "aiReport": "AI 契合度报告",
     "history": "往期回答对比",
     "settings": "通知与账号设置",
-    "authCallback": "登录验证中"
+    "authCallback": "登录验证中",
+    "quizDemo": "体验滑动问答"
   },
   "directions": {
     "UP": "向上滑动",
@@ -207,12 +208,14 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "等待对方回答",
-      "bothCompleted": "双方已完成"
+      "bothCompleted": "双方已完成",
+      "demo": "体验模式"
     },
     "quizButton": {
       "start_other": "开始今日问答（{{count}} 题）",
       "waiting": "等待对方回答（进入等待页）",
-      "result": "查看结果（默契度 {{percentage}}%）"
+      "result": "查看结果（默契度 {{percentage}}%）",
+      "demo": "先体验滑动问答"
     },
     "supabaseLocalNotice": "尚未配置 Supabase，当前为本地预览模式。在 .env.local 中配置连接信息即可开启云端同步。",
     "editNameChip": "昵称",
@@ -315,7 +318,9 @@
       "copyBtn": "复制并发送代码",
       "reissueBtn": "重新生成代码",
       "issueBtn": "生成代码（5 分钟）"
-    }
+    },
+    "retryConnect": "重新连接",
+    "demoCardSubtitle": "配对前可先体验 3 道示例题"
   },
   "quiz": {
     "loadingPast": "正在加载往期题目...",
@@ -330,7 +335,17 @@
     "pastCompletedTitle": "往期补答完成",
     "pastCompletedBody": "已记录你在 {{date}} 的回答！当 {{partnerName}} 也完成这天的题目后，历史记录中将显示结果和默契度。",
     "pastBadge": "往期补答（{{date}}）",
-    "stepProgress": "第 {{current}} 题 / 共 {{total}} 题"
+    "stepProgress": "第 {{current}} 题 / 共 {{total}} 题",
+    "demoBadge": "体验模式（不会保存回答）",
+    "demoResult": {
+      "badge": "体验结果预览",
+      "subtitle": "与示例伴侣的契合度",
+      "desc": "配对后，双方都完成作答才会解锁真实结果与聊天话题（本次体验回答不会被保存）。",
+      "breakdownTitle": "示例对比结果",
+      "samplePartner": "伴侣（示例）",
+      "createPairBtn": "创建配对并开始",
+      "retryBtn": "再试一次"
+    }
   },
   "waiting": {
     "progressDone": "已完成",
@@ -518,7 +533,9 @@
       "testScheduledTitle": "已预约测试通知",
       "testScheduledBody": "约 3 秒后将收到通知。",
       "testErrorTitle": "测试通知失败",
-      "testErrorBody": "发送测试通知失败。"
+      "testErrorBody": "发送测试通知失败。",
+      "badgeOff": "关闭",
+      "toggleLabel": "开启每日提醒"
     },
     "push": {
       "title": "伴侣答题通知",
@@ -536,7 +553,9 @@
       "statusWeb": "网页浏览器暂不支持推送通知",
       "statusSimulator": "模拟器不支持推送通知（仅限真机）",
       "statusDenied": "通知权限已被拒绝（请在系统设置中开启）",
-      "statusUnregistered": "未注册"
+      "statusUnregistered": "未注册",
+      "badgeRegistered": "已开启",
+      "badgeUnregistered": "未开启"
     },
     "account": {
       "title": "账号保护与换机备份",
@@ -728,6 +747,12 @@
       "cause1Takeaway": "在未来的关系里，不妨早些约定一个轻松的暗号，比如“今天很忙，晚上聊”，让彼此都能感到安心。",
       "myStrengthForNextLove": "愿意认真倾听差异的真诚，以及始终重视沟通的温柔，正是你在感情里非常动人的闪光点。",
       "gentleNextStep": "现在不必急着给自己答案，先深呼吸、找回属于自己的步调。这段经历一定会引领你走向更安稳、更温柔的缘分。"
+    },
+    "styles": {
+      "sync": "默契同频型",
+      "harmony": "和谐平衡型",
+      "complementary": "互补成长型",
+      "discovery": "新鲜探索型"
     }
   }
 }

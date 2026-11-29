@@ -37,7 +37,8 @@
     "aiReport": "AI 궁합 리포트",
     "history": "지난 답변 비교",
     "settings": "알림 · 계정 설정",
-    "authCallback": "인증 중"
+    "authCallback": "인증 중",
+    "quizDemo": "체험 스와이프"
   },
   "directions": {
     "UP": "위로 스와이프",
@@ -207,12 +208,14 @@
     "status": {
       "unanswered": "미답변",
       "waitingPartner": "파트너 답변 대기",
-      "bothCompleted": "둘 다 답변 완료"
+      "bothCompleted": "둘 다 답변 완료",
+      "demo": "체험 모드"
     },
     "quizButton": {
       "start_other": "오늘의 질문 답하기 ({{count}}문항)",
       "waiting": "파트너 답변 대기 중 (대기 화면)",
-      "result": "결과 보기 (일치율 {{percentage}}%)"
+      "result": "결과 보기 (일치율 {{percentage}}%)",
+      "demo": "먼저 스와이프 체험하기"
     },
     "supabaseLocalNotice": "Supabase가 설정되지 않아 로컬 미리보기 모드예요. .env.local에 연결 정보를 입력하면 동기화가 켜져요.",
     "editNameChip": "이름",
@@ -315,7 +318,9 @@
       "copyBtn": "코드 복사해서 보내기",
       "reissueBtn": "코드 다시 발급",
       "issueBtn": "발급하기 (5분)"
-    }
+    },
+    "retryConnect": "다시 연결하기",
+    "demoCardSubtitle": "페어 연결 전에 3가지 질문으로 체험해 보세요"
   },
   "quiz": {
     "loadingPast": "지난 질문을 불러오고 있어요...",
@@ -330,7 +335,17 @@
     "pastCompletedTitle": "지난 질문에 답변했어요",
     "pastCompletedBody": "{{date}} 질문의 답변을 기록했어요! {{partnerName}}님도 이 날짜에 답하면 기록에서 결과와 일치율을 확인할 수 있어요.",
     "pastBadge": "놓친 지난 질문 ({{date}})",
-    "stepProgress": "{{current}} / {{total}} 문항"
+    "stepProgress": "{{current}} / {{total}} 문항",
+    "demoBadge": "체험 모드 (답변은 저장되지 않습니다)",
+    "demoResult": {
+      "badge": "체험 결과 미리보기",
+      "subtitle": "샘플 파트너와의 일치율",
+      "desc": "파트너와 페어를 연결하면 두 사람 모두 답변을 마친 뒤에 실제 결과와 대화 주제가 열립니다 (체험 답변은 저장되지 않습니다).",
+      "breakdownTitle": "샘플 결과 미리보기",
+      "samplePartner": "파트너 (예시)",
+      "createPairBtn": "페어 만들고 시작하기",
+      "retryBtn": "다시 체험하기"
+    }
   },
   "waiting": {
     "progressDone": "답변 완료",
@@ -518,7 +533,9 @@
       "testScheduledTitle": "테스트 알림을 예약했어요",
       "testScheduledBody": "약 3초 뒤에 알림이 도착해요.",
       "testErrorTitle": "테스트 알림 오류",
-      "testErrorBody": "알림 전송에 실패했어요."
+      "testErrorBody": "알림 전송에 실패했어요.",
+      "badgeOff": "OFF",
+      "toggleLabel": "매일 알림 켜기"
     },
     "push": {
       "title": "파트너 답변 알림",
@@ -536,7 +553,9 @@
       "statusWeb": "웹 브라우저에서는 푸시 알림을 사용할 수 없어요",
       "statusSimulator": "시뮬레이터 · 에뮬레이터에서는 미지원 (실제 기기 전용)",
       "statusDenied": "알림 권한 거부됨 (기기 설정에서 허용해 주세요)",
-      "statusUnregistered": "미등록"
+      "statusUnregistered": "미등록",
+      "badgeRegistered": "등록됨",
+      "badgeUnregistered": "미등록"
     },
     "account": {
       "title": "계정 보호 · 기기 변경",
@@ -728,6 +747,12 @@
       "cause1Takeaway": "다음 사랑에서는 '바쁠 땐 짧게 한마디만 보낼게'처럼 서로 안심할 수 있는 리듬을 초반에 가볍게 맞춰 두면 훨씬 편안하게 이어갈 수 있어요.",
       "myStrengthForNextLove": "상대와의 차이를 성실하게 이해하려는 진심과 대화를 소중히 여기는 따뜻함이 당신의 큰 강점이에요.",
       "gentleNextStep": "지금은 억지로 답을 서두르지 말고, 깊게 숨 쉬며 내 속도를 되찾아 보세요. 이 경험은 분명 더 평온하고 든든한 인연으로 이어질 거예요."
+    },
+    "styles": {
+      "sync": "싱크로형",
+      "harmony": "조화 밸런스형",
+      "complementary": "상호보완형",
+      "discovery": "발견·자극형"
     }
   }
 }

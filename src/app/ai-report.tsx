@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { COLORS, SHADOWS } from '../constants/theme';
@@ -19,6 +20,7 @@ import { showAlert } from '../lib/alert';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 import {
   BillingOfferingPrices,
+  checkStoreActiveEntitlement,
   fetchPairAllAiReports,
   fetchPairEntitlement,
   generateServerAiReport,
@@ -38,8 +40,49 @@ import type {
   PairEntitlement,
 } from '../types';
 
+type RelationshipStyleKey = 'sync' | 'harmony' | 'complementary' | 'discovery';
+
+function getRelationshipStyleMeta(score: number): {
+  key: RelationshipStyleKey;
+  color: string;
+  bg: string;
+  icon: keyof typeof Ionicons.glyphMap;
+} {
+  if (score >= 80) {
+    return {
+      key: 'sync',
+      color: '#4A7C59',
+      bg: '#EFF6F1',
+      icon: 'sparkles',
+    };
+  }
+  if (score >= 60) {
+    return {
+      key: 'harmony',
+      color: COLORS.primaryDark,
+      bg: '#FDF1EC',
+      icon: 'heart-outline',
+    };
+  }
+  if (score >= 40) {
+    return {
+      key: 'complementary',
+      color: '#9E6B24',
+      bg: '#FBF3E4',
+      icon: 'extension-puzzle-outline',
+    };
+  }
+  return {
+    key: 'discovery',
+    color: '#4D779E',
+    bg: '#EFF5F9',
+    icon: 'compass-outline',
+  };
+}
+
 export default function AiReportScreen() {
   const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const legalUrls = getLegalUrls(locale);
   const storeName = getStoreName();
@@ -217,15 +260,36 @@ export default function AiReportScreen() {
   );
 
   const refreshEntitlementAndBilling = useCallback(async () => {
-    const [ent, offer] = await Promise.all([
+    const [initialEnt, offer] = await Promise.all([
       isSupabaseReady ? fetchPairEntitlement() : Promise.resolve(null),
       userId ? initializeBilling(userId) : Promise.resolve(getDefaultBillingOfferingPrices()),
     ]);
-    await applyEntitlement(ent);
     if (offer) {
       setOffering(offer);
     }
-  }, [isSupabaseReady, userId, applyEntitlement]);
+
+    let finalEnt = initialEnt;
+    // DB上が非プレミアムでも、ストア側で契約中または自動更新遅延の可能性がある場合は即時サーバー同期を試行
+    if (isSupabaseReady && userId && !initialEnt?.isPremium) {
+      const storeActive = await checkStoreActiveEntitlement(userId);
+      const shouldSyncServer =
+        storeActive ||
+        initialEnt?.status === 'active' ||
+        initialEnt?.status === 'grace_period' ||
+        Boolean(initialEnt?.willRenew);
+      if (shouldSyncServer) {
+        const syncedEnt = await syncAndFetchPairEntitlement(storeActive);
+        if (syncedEnt) {
+          finalEnt = syncedEnt;
+        }
+      }
+    }
+
+    await applyEntitlement(finalEnt);
+    if (finalEnt?.isPremium && !initialEnt?.isPremium) {
+      void fetchHistory();
+    }
+  }, [isSupabaseReady, userId, applyEntitlement, fetchHistory]);
 
   useEffect(() => {
     let active = true;
@@ -357,6 +421,22 @@ export default function AiReportScreen() {
     try {
       const res = await purchaseSubscriptionPlan(selectedPlan);
       if (res.cancelled) return;
+      if (res.alreadySubscribed) {
+        // すでにストア側で定期購入中の場合は自動で復元・サーバー同期してプレミアムを解放
+        await restoreSubscriptionPurchases();
+        const restoredEnt = await syncAndFetchPairEntitlement(true);
+        await applyEntitlement(restoredEnt);
+        if (restoredEnt?.isPremium) {
+          void fetchHistory();
+          showAlert(t('aiReport.alerts.restoredTitle'), t('aiReport.alerts.restoredBody'));
+        } else {
+          showAlert(
+            t('aiReport.alerts.restorePendingTitle'),
+            t('aiReport.alerts.restorePendingBody')
+          );
+        }
+        return;
+      }
       if (!res.ok) {
         showAlert(
           t('aiReport.alerts.purchaseErrorTitle'),
@@ -442,7 +522,9 @@ export default function AiReportScreen() {
     </View>
   );
 
-  const renderReportCards = () => (
+  const renderReportCards = () => {
+    const styleMeta = getRelationshipStyleMeta(displayReport.overallScore);
+    return (
     <>
       <View
         style={[styles.card, SHADOWS.card]}
@@ -455,11 +537,27 @@ export default function AiReportScreen() {
             <Ionicons name="analytics" size={19} color={COLORS.primary} />
             <Text style={styles.cardTitle}>{t('aiReport.reportCard.title')}</Text>
           </View>
-          <View style={styles.scoreBadge}>
-            <Text style={styles.scoreBadgeText} numberOfLines={1}>
+          <View
+            style={[
+              styles.scoreBadge,
+              !isShowingSample && { backgroundColor: styleMeta.bg },
+            ]}
+          >
+            {!isShowingSample && (
+              <Ionicons name={styleMeta.icon} size={12} color={styleMeta.color} />
+            )}
+            <Text
+              style={[
+                styles.scoreBadgeText,
+                !isShowingSample && { color: styleMeta.color },
+              ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.82}
+            >
               {isShowingSample
                 ? t('aiReport.reportCard.sampleBadge')
-                : t('aiReport.reportCard.scoreBadge', { score: displayReport.overallScore })}
+                : t(`aiReport.styles.${styleMeta.key}`)}
             </Text>
           </View>
         </View>
@@ -537,7 +635,8 @@ export default function AiReportScreen() {
         ) : null}
       </View>
     </>
-  );
+    );
+  };
 
   const selectedPriceLabel =
     selectedPlan === 'yearly' ? offering.yearlyPriceLabel : offering.monthlyPriceLabel;
@@ -546,7 +645,14 @@ export default function AiReportScreen() {
     <ScrollView
       ref={scrollViewRef}
       style={styles.container}
-      contentContainerStyle={styles.contentContainer}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingBottom: 40 + insets.bottom,
+          paddingLeft: 18 + insets.left,
+          paddingRight: 18 + insets.right,
+        },
+      ]}
     >
       {loadingEntitlement ? (
         <View style={[styles.card, SHADOWS.card, styles.loadingBox]}>
@@ -827,10 +933,7 @@ export default function AiReportScreen() {
           >
             {reportHistory.map((item, idx) => {
               const isSelected = activeReportRecord?.id === item.id;
-              const prevItem = reportHistory[idx + 1];
-              const delta = prevItem
-                ? item.report.overallScore - prevItem.report.overallScore
-                : null;
+              const itemStyleMeta = getRelationshipStyleMeta(item.report.overallScore);
 
               return (
                 <TouchableOpacity
@@ -865,26 +968,30 @@ export default function AiReportScreen() {
                     </View>
                   </View>
 
-                  <View style={styles.archiveScoreRow}>
-                    <Text style={[styles.archiveScore, isSelected && styles.archiveScoreActive]}>
-                      {item.report.overallScore}
-                      <Text style={styles.archiveScoreUnit}>
-                        {t('aiReport.archive.scoreUnit')}
-                      </Text>
+                  <View style={styles.archiveStyleRow}>
+                    <View
+                      style={[
+                        styles.archiveStyleIconBadge,
+                        { backgroundColor: itemStyleMeta.bg },
+                      ]}
+                    >
+                      <Ionicons
+                        name={itemStyleMeta.icon}
+                        size={13}
+                        color={itemStyleMeta.color}
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.archiveStyleLabel,
+                        { color: isSelected ? itemStyleMeta.color : COLORS.text },
+                      ]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.82}
+                    >
+                      {t(`aiReport.styles.${itemStyleMeta.key}`)}
                     </Text>
-                    {delta !== null && (
-                      <Text
-                        style={[
-                          styles.archiveDelta,
-                          {
-                            color:
-                              delta > 0 ? '#4A7C59' : delta < 0 ? '#C85338' : COLORS.textMuted,
-                          },
-                        ]}
-                      >
-                        {delta > 0 ? `▲+${delta}` : delta < 0 ? `▼${delta}` : '±0'}
-                      </Text>
-                    )}
                   </View>
 
                   <Text style={styles.archiveMeta}>
@@ -1269,10 +1376,14 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   scoreBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: COLORS.primaryLight,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 4.5,
     borderRadius: 10,
+    maxWidth: '46%',
     flexShrink: 0,
   },
   scoreBadgeText: {
@@ -1280,6 +1391,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.primaryDark,
     lineHeight: 16,
+    flexShrink: 1,
   },
   coupleTypes: {
     flexDirection: 'row',
@@ -1740,27 +1852,27 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#FFFFFF',
   },
-  archiveScoreRow: {
+  archiveStyleRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     gap: 6,
-    marginBottom: 3,
+    marginBottom: 5,
+    marginTop: 2,
   },
-  archiveScore: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: COLORS.text,
+  archiveStyleIconBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
-  archiveScoreActive: {
-    color: COLORS.primaryDark,
-  },
-  archiveScoreUnit: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  archiveDelta: {
-    fontSize: 11,
+  archiveStyleLabel: {
+    flex: 1,
+    fontSize: 14,
     fontWeight: '800',
+    color: COLORS.text,
+    lineHeight: 20,
   },
   archiveMeta: {
     fontSize: 10.5,

@@ -15,6 +15,7 @@ import { router, Stack } from 'expo-router';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { KotaeaiLogo } from '../components/KotaeaiLogo';
@@ -27,6 +28,7 @@ import { getStoreName } from '../lib/links';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const storeName = getStoreName();
 
@@ -75,6 +77,19 @@ export default function HomeScreen() {
   const [issuingRelink, setIssuingRelink] = useState(false);
   const [relinkCopied, setRelinkCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [retryingConnect, setRetryingConnect] = useState(false);
+
+  const isDemoMode = isInitialized && isSupabaseReady && !hasPair;
+
+  const handleRetryConnect = async () => {
+    if (retryingConnect) return;
+    setRetryingConnect(true);
+    try {
+      await refreshState();
+    } finally {
+      setRetryingConnect(false);
+    }
+  };
 
   useEffect(() => {
     if (!isRelinkModalOpen || !relinkExpiresAt) return;
@@ -222,8 +237,9 @@ export default function HomeScreen() {
   };
 
   const handleQuizAction = () => {
-    if (isSupabaseReady && !hasPair) {
-      showAlert(t('home.alerts.pairRequiredTitle'), t('home.alerts.pairRequiredBody'));
+    if (!isInitialized) return;
+    if (isDemoMode) {
+      router.push({ pathname: '/quiz', params: { demo: '1' } });
       return;
     }
     if (!isMyCompleted) {
@@ -236,6 +252,9 @@ export default function HomeScreen() {
   };
 
   const getQuizButtonText = () => {
+    if (isDemoMode) {
+      return t('home.quizButton.demo');
+    }
     if (!isMyCompleted) {
       return t('home.quizButton.start', { count: questions.length });
     } else if (!isPartnerCompleted) {
@@ -246,6 +265,9 @@ export default function HomeScreen() {
   };
 
   const getStatusBadge = () => {
+    if (isDemoMode) {
+      return { text: t('home.status.demo'), bg: COLORS.primaryLight, color: COLORS.primaryDark };
+    }
     if (!isMyCompleted) {
       return { text: t('home.status.unanswered'), bg: '#FDF3E7', color: '#C97A2B' };
     } else if (!isPartnerCompleted) {
@@ -265,7 +287,9 @@ export default function HomeScreen() {
             {t('home.todayQuestionsTitle', { count: questions.length })}
           </Text>
           <Text style={styles.actionDate}>
-            {t('home.todayTopicDate', { date: formatIsoShortDate(todayDate, locale) })}
+            {isDemoMode
+              ? t('home.demoCardSubtitle')
+              : t('home.todayTopicDate', { date: formatIsoShortDate(todayDate, locale) })}
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
@@ -297,7 +321,15 @@ export default function HomeScreen() {
         onPress={handleQuizAction}
       >
         <Ionicons
-          name={!isMyCompleted ? 'play' : !isPartnerCompleted ? 'lock-closed' : 'sparkles'}
+          name={
+            isDemoMode
+              ? 'sparkles'
+              : !isMyCompleted
+                ? 'play'
+                : !isPartnerCompleted
+                  ? 'lock-closed'
+                  : 'sparkles'
+          }
           size={18}
           color="#FFFFFF"
         />
@@ -331,7 +363,14 @@ export default function HomeScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={[
+          styles.contentContainer,
+          {
+            paddingBottom: 40 + insets.bottom,
+            paddingLeft: 18 + insets.left,
+            paddingRight: 18 + insets.right,
+          },
+        ]}
         refreshControl={
           <RefreshControl refreshing={isLoading} onRefresh={refreshState} tintColor={COLORS.primary} />
         }
@@ -344,9 +383,24 @@ export default function HomeScreen() {
         )}
 
         {authError && (
-          <View style={[styles.noticeBanner, { backgroundColor: '#FDECEC', borderColor: '#F5C2C2' }]}>
-            <Ionicons name="alert-circle-outline" size={18} color="#B84A39" />
-            <Text style={[styles.noticeBannerText, { color: '#B84A39' }]}>{authError}</Text>
+          <View style={styles.authErrorBanner}>
+            <View style={styles.authErrorRow}>
+              <Ionicons name="alert-circle-outline" size={18} color="#B84A39" />
+              <Text style={[styles.noticeBannerText, { color: '#B84A39' }]}>{authError}</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.retryConnectBtn}
+              activeOpacity={0.8}
+              disabled={retryingConnect || isLoading}
+              onPress={() => void handleRetryConnect()}
+            >
+              {retryingConnect || isLoading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Ionicons name="refresh-outline" size={15} color="#FFFFFF" />
+              )}
+              <Text style={styles.retryConnectBtnText}>{t('home.retryConnect')}</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -690,7 +744,16 @@ export default function HomeScreen() {
         <View style={styles.modalOverlay}>
           <Pressable style={styles.backdrop} onPress={() => setIsMenuOpen(false)} />
 
-          <View style={[styles.menuDrawer, SHADOWS.cardFloating]}>
+          <View
+            style={[
+              styles.menuDrawer,
+              SHADOWS.cardFloating,
+              {
+                paddingTop: Math.max(insets.top + 14, 50),
+                paddingBottom: Math.max(insets.bottom + 16, 28),
+              },
+            ]}
+          >
             <View style={styles.drawerHeader}>
               <Text style={styles.drawerTitle}>{t('home.menu.title')}</Text>
               <TouchableOpacity
@@ -884,7 +947,15 @@ export default function HomeScreen() {
           if (!leavingPair) setIsLeaveModalOpen(false);
         }}
       >
-        <View style={styles.confirmOverlay}>
+        <View
+          style={[
+            styles.confirmOverlay,
+            {
+              paddingTop: Math.max(insets.top + 12, 20),
+              paddingBottom: Math.max(insets.bottom + 12, 20),
+            },
+          ]}
+        >
           <Pressable
             style={styles.backdrop}
             onPress={() => {
@@ -951,7 +1022,15 @@ export default function HomeScreen() {
           if (!issuingRelink) setIsRelinkModalOpen(false);
         }}
       >
-        <View style={styles.confirmOverlay}>
+        <View
+          style={[
+            styles.confirmOverlay,
+            {
+              paddingTop: Math.max(insets.top + 12, 20),
+              paddingBottom: Math.max(insets.bottom + 12, 20),
+            },
+          ]}
+        >
           <Pressable
             style={styles.backdrop}
             onPress={() => {
@@ -1273,6 +1352,37 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     marginBottom: 14,
+  },
+  authErrorBanner: {
+    backgroundColor: '#FDECEC',
+    borderWidth: 1,
+    borderColor: '#F5C2C2',
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 14,
+    gap: 10,
+  },
+  authErrorRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  retryConnectBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#B84A39',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  retryConnectBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700',
+    lineHeight: 18,
   },
   noticeBannerText: {
     flex: 1,
