@@ -428,7 +428,7 @@
       "copiedBody": "可直接粘贴到聊天或社交平台分享。",
       "errorTitle": "分享失败",
       "errorBody": "无法打开系统分享面板。",
-      "textHeader": "💕 {{brand}}（{{date}}）",
+      "textHeader": "✦ {{brand}}（{{date}}）",
       "textRate": "{{me}} & {{partner}} 的默契度达到 {{percentage}}%（{{matched}}/{{total}} 题一致）！",
       "textStreak_other": "🔥 已连续打卡 {{count}} 天",
       "textHashtags": "#{{brand}} #情侣默契测试"

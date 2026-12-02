@@ -428,7 +428,7 @@
       "copiedBody": "นำไปวางในแชตหรือแอปโซเชียลเพื่อแชร์ได้เลย",
       "errorTitle": "แชร์ไม่สำเร็จ",
       "errorBody": "ไม่สามารถเปิดหน้าต่างแชร์ได้",
-      "textHeader": "💕 {{brand}} ({{date}})",
+      "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} & {{partner}} ใจตรงกัน {{percentage}}% (ตรงกัน {{matched}}/{{total}} ข้อ)!",
       "textStreak_other": "🔥 ต่อเนื่อง {{count}} วัน",
       "textHashtags": "#{{brand}} #ควิซคู่รัก"

@@ -428,7 +428,7 @@
       "copiedBody": "可直接貼到社群媒體或聊天室分享。",
       "errorTitle": "分享失敗",
       "errorBody": "無法開啟分享選單。",
-      "textHeader": "💕 {{brand}}（{{date}}）",
+      "textHeader": "✦ {{brand}}（{{date}}）",
       "textRate": "{{me}} & {{partner}} 的今日默契率 {{percentage}}%（{{matched}}/{{total}} 題一致）！",
       "textStreak_other": "🔥 已連續 {{count}} 天達陣",
       "textHashtags": "#{{brand}} #情侶默契測驗"

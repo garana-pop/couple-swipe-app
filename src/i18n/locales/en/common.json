@@ -448,7 +448,7 @@
       "copiedBody": "Paste it into your favorite chat or social app to share.",
       "errorTitle": "Share Error",
       "errorBody": "Could not open the share sheet.",
-      "textHeader": "💕 {{brand}} ({{date}})",
+      "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} & {{partner}} scored {{percentage}}% ({{matched}}/{{total}} matched)!",
       "textStreak_one": "🔥 {{count}} day streak",
       "textStreak_other": "🔥 {{count}} day streak",

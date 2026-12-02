@@ -61,7 +61,7 @@ function getRelationshipStyleMeta(score: number): {
       key: 'harmony',
       color: COLORS.primaryDark,
       bg: '#FDF1EC',
-      icon: 'heart-outline',
+      icon: 'leaf-outline',
     };
   }
   if (score >= 40) {
@@ -1066,7 +1066,7 @@ export default function AiReportScreen() {
           activeOpacity={0.75}
           onPress={() => setReflectionExpandedOverride(!isReflectionOpen)}
         >
-          <Ionicons name="heart-half-outline" size={15} color="#7C6A77" />
+          <Ionicons name="book-outline" size={15} color="#7C6A77" />
           <Text style={styles.reflectionToggleText}>{t('aiReport.reflection.toggle')}</Text>
           <Ionicons
             name={isReflectionOpen ? 'chevron-up' : 'chevron-down'}
@@ -1164,7 +1164,7 @@ export default function AiReportScreen() {
 
                   <View style={styles.warmMessageBox}>
                     <View style={styles.warmMessageHeader}>
-                      <Ionicons name="heart-outline" size={15} color="#8E5D6D" />
+                      <Ionicons name="sunny-outline" size={15} color="#8E5D6D" />
                       <Text style={styles.warmMessageLabel}>
                         {t('aiReport.reflection.warmMessageLabel')}
                       </Text>

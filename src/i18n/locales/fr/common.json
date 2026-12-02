@@ -448,7 +448,7 @@
       "copiedBody": "Colle-le dans ton appli de messagerie ou sur tes réseaux pour le partager.",
       "errorTitle": "Erreur de partage",
       "errorBody": "Impossible d'ouvrir le menu de partage.",
-      "textHeader": "💕 {{brand}} ({{date}})",
+      "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} & {{partner}} ont fait {{percentage}} % de match ({{matched}}/{{total}} en commun) !",
       "textStreak_one": "🔥 {{count}} jour de suite",
       "textStreak_other": "🔥 {{count}} jours de suite",

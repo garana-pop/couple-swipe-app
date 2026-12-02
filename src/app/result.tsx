@@ -599,14 +599,14 @@ export default function ResultScreen() {
                 <View style={styles.shareCardBody}>
                   <View style={styles.shareCardTopRow}>
                     <View style={styles.shareBrandPill}>
-                      <Ionicons name="heart" size={11} color={COLORS.secondary} />
+                      <Ionicons name="layers-outline" size={11} color={COLORS.secondary} />
                       <Text style={styles.shareBrandText}>{APP_SHORT_NAME}</Text>
                     </View>
                     <Text style={styles.shareDateText}>{shortTargetDate}</Text>
                   </View>
 
                   <Text style={styles.sharePairNames} numberOfLines={1}>
-                    {myName}  ♥  {partnerName}
+                    {myName}  &  {partnerName}
                   </Text>
 
                   <View style={styles.shareRing}>

@@ -326,7 +326,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
 
           {partnerCount > 0 ? (
             <View style={styles.partnerHighlightBox}>
-              <Ionicons name="heart" size={14} color="#D97559" />
+              <Ionicons name="person-circle-outline" size={15} color="#D97559" />
               <Text style={styles.partnerHighlightText}>
                 {isPairPremium
                   ? t('calendar.pastUnanswered.partnerDonePremium', {
@@ -672,7 +672,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                         )}
                         {status === 'past_unanswered_partner_done' && (
                           <View style={styles.miniIconsPair}>
-                            <Ionicons name="heart" size={9} color="#D97559" />
+                            <Ionicons name="person-circle-outline" size={10} color="#D97559" />
                             {!isPairPremium && (
                               <Ionicons name="lock-closed" size={9} color="#9E6B24" />
                             )}

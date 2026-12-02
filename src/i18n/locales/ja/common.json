@@ -428,7 +428,7 @@
       "copiedBody": "SNS やメッセージアプリにそのまま貼り付けて共有できます。",
       "errorTitle": "シェアエラー",
       "errorBody": "共有シートを開けませんでした。",
-      "textHeader": "💕 {{brand}}（{{date}}）",
+      "textHeader": "✦ {{brand}}（{{date}}）",
       "textRate": "{{me}} & {{partner}} の一致率は {{percentage}}%（{{matched}}/{{total}}問一致）！",
       "textStreak_other": "🔥 連続 {{count}}日達成中",
       "textHashtags": "#{{brand}} #カップル診断"

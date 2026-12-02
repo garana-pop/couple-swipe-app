@@ -488,7 +488,7 @@
       "copiedBody": "Вставьте его в мессенджер или соцсеть, чтобы поделиться.",
       "errorTitle": "Ошибка отправки",
       "errorBody": "Не удалось открыть меню «Поделиться».",
-      "textHeader": "💕 {{brand}} ({{date}})",
+      "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} и {{partner}}: совпадение {{percentage}}% ({{matched}} из {{total}})!",
       "textStreak_one": "🔥 {{count}} день подряд",
       "textStreak_few": "🔥 {{count}} дня подряд",

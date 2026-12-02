@@ -428,7 +428,7 @@
       "copiedBody": "SNS나 메신저에 그대로 붙여 넣어 공유해 보세요.",
       "errorTitle": "공유 오류",
       "errorBody": "공유 창을 열지 못했어요.",
-      "textHeader": "💕 {{brand}} ({{date}})",
+      "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} & {{partner}} 일치율 {{percentage}}% ({{matched}}/{{total}}문항 일치)!",
       "textStreak_other": "🔥 {{count}}일 연속 달성 중",
       "textHashtags": "#{{brand}} #커플궁합"

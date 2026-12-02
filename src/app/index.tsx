@@ -266,14 +266,14 @@ export default function HomeScreen() {
 
   const getStatusBadge = () => {
     if (isDemoMode) {
-      return { text: t('home.status.demo'), bg: COLORS.primaryLight, color: COLORS.primaryDark };
+      return { text: t('home.status.demo'), bg: COLORS.background, color: COLORS.textMuted };
     }
     if (!isMyCompleted) {
-      return { text: t('home.status.unanswered'), bg: '#FDF3E7', color: '#C97A2B' };
+      return { text: t('home.status.unanswered'), bg: COLORS.surface, color: COLORS.text };
     } else if (!isPartnerCompleted) {
-      return { text: t('home.status.waitingPartner'), bg: '#EFF5F9', color: '#4D779E' };
+      return { text: t('home.status.waitingPartner'), bg: COLORS.background, color: COLORS.textMuted };
     } else {
-      return { text: t('home.status.bothCompleted'), bg: '#F0F6F2', color: '#4A7C59' };
+      return { text: t('home.status.bothCompleted'), bg: COLORS.surface, color: COLORS.text };
     }
   };
 
@@ -411,11 +411,20 @@ export default function HomeScreen() {
               <View style={styles.compactPairBarMain}>
                 <View style={styles.compactPairIdentity}>
                   <View style={styles.compactAvatars}>
-                    <View style={[styles.compactAvatarCircle, { backgroundColor: '#FDF0EC' }]}>
+                    <View
+                      style={[
+                        styles.compactAvatarCircle,
+                        styles.compactAvatarCirclePrimary,
+                      ]}
+                    >
                       <Text style={styles.compactAvatarInitial}>{myName.slice(0, 1)}</Text>
                     </View>
-                    <Ionicons name="heart" size={13} color={COLORS.primary} />
-                    <View style={[styles.compactAvatarCircle, { backgroundColor: '#F0F5F9' }]}>
+                    <View
+                      style={[
+                        styles.compactAvatarCircle,
+                        styles.compactAvatarCirclePartner,
+                      ]}
+                    >
                       <Text style={styles.compactAvatarInitial}>{partnerName.slice(0, 1)}</Text>
                     </View>
                   </View>
@@ -576,7 +585,7 @@ export default function HomeScreen() {
             {/* ウェルカムバナー */}
             <View style={styles.heroSection}>
               <View style={styles.heroBadge}>
-                <Ionicons name="heart" size={13} color={COLORS.primary} />
+                <Ionicons name="layers-outline" size={13} color={COLORS.primary} />
                 <Text style={styles.heroBadgeText}>{t('home.hero.badge')}</Text>
               </View>
               <Text style={styles.heroSubtitle}>{t('home.hero.subtitle')}</Text>
@@ -767,7 +776,7 @@ export default function HomeScreen() {
 
             <ScrollView style={styles.drawerContent} showsVerticalScrollIndicator={false}>
               <View style={styles.drawerUserBanner}>
-                <Ionicons name="heart" size={16} color={COLORS.primary} />
+                <Ionicons name="layers-outline" size={16} color={COLORS.primary} />
                 <Text style={styles.drawerUserText} numberOfLines={2}>
                   {isPairConnected
                     ? `${myName} & ${partnerName}`
@@ -785,8 +794,8 @@ export default function HomeScreen() {
                   router.push('/history');
                 }}
               >
-                <View style={[styles.menuItemIconBox, { backgroundColor: '#F0F5F9' }]}>
-                  <Ionicons name="git-compare-outline" size={20} color="#4D779E" />
+                <View style={styles.menuItemIconBox}>
+                  <Ionicons name="git-compare-outline" size={20} color="#5C504A" />
                 </View>
                 <View style={styles.menuItemTextBox}>
                   <Text style={styles.menuItemTitle}>{t('home.menu.historyTitle')}</Text>
@@ -810,8 +819,8 @@ export default function HomeScreen() {
                   router.push('/ai-report');
                 }}
               >
-                <View style={[styles.menuItemIconBox, { backgroundColor: '#FDF1EC' }]}>
-                  <Ionicons name="analytics-outline" size={20} color={COLORS.primary} />
+                <View style={styles.menuItemIconBox}>
+                  <Ionicons name="analytics-outline" size={20} color="#5C504A" />
                 </View>
                 <View style={styles.menuItemTextBox}>
                   <Text style={styles.menuItemTitle}>{t('home.menu.aiTitle')}</Text>
@@ -828,8 +837,8 @@ export default function HomeScreen() {
                   router.push('/settings');
                 }}
               >
-                <View style={[styles.menuItemIconBox, { backgroundColor: '#FDF3E7' }]}>
-                  <Ionicons name="notifications-outline" size={20} color="#C97A2B" />
+                <View style={styles.menuItemIconBox}>
+                  <Ionicons name="notifications-outline" size={20} color="#5C504A" />
                 </View>
                 <View style={styles.menuItemTextBox}>
                   <Text style={styles.menuItemTitle}>{t('home.menu.settingsTitle')}</Text>
@@ -850,8 +859,8 @@ export default function HomeScreen() {
                   showTutorial();
                 }}
               >
-                <View style={[styles.menuItemIconBox, { backgroundColor: '#F2F7F4' }]}>
-                  <Ionicons name="help-circle-outline" size={20} color="#4A7C59" />
+                <View style={styles.menuItemIconBox}>
+                  <Ionicons name="help-circle-outline" size={20} color="#5C504A" />
                 </View>
                 <View style={styles.menuItemTextBox}>
                   <Text style={styles.menuItemTitle}>{t('home.menu.tutorialTitle')}</Text>
@@ -866,8 +875,8 @@ export default function HomeScreen() {
                   activeOpacity={0.7}
                   onPress={handleOpenRelinkModal}
                 >
-                  <View style={[styles.menuItemIconBox, { backgroundColor: '#F5ECE3' }]}>
-                    <Ionicons name="key-outline" size={20} color={COLORS.primaryDark} />
+                  <View style={styles.menuItemIconBox}>
+                    <Ionicons name="key-outline" size={20} color="#5C504A" />
                   </View>
                   <View style={styles.menuItemTextBox}>
                     <Text style={styles.menuItemTitle}>{t('home.menu.relinkTitle')}</Text>
@@ -881,8 +890,8 @@ export default function HomeScreen() {
                   activeOpacity={0.7}
                   onPress={handleCopyCode}
                 >
-                  <View style={[styles.menuItemIconBox, { backgroundColor: '#F5ECE3' }]}>
-                    <Ionicons name="share-social-outline" size={20} color={COLORS.textMuted} />
+                  <View style={styles.menuItemIconBox}>
+                    <Ionicons name="share-social-outline" size={20} color="#5C504A" />
                   </View>
                   <View style={styles.menuItemTextBox}>
                     <Text style={styles.menuItemTitle}>{t('home.menu.shareCodeTitle')}</Text>
@@ -976,7 +985,7 @@ export default function HomeScreen() {
                 disabled={leavingPair}
                 onPress={handleOpenReflectionBeforeLeave}
               >
-                <Ionicons name="heart-half-outline" size={16} color="#6F5A6B" />
+                <Ionicons name="book-outline" size={16} color="#6F5A6B" />
                 <Text style={styles.reflectionGuideBtnText}>
                   {t('home.leaveModal.reflectionGuide')}
                 </Text>
@@ -1242,17 +1251,25 @@ const styles = StyleSheet.create({
   compactAvatars: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     flexShrink: 0,
   },
   compactAvatarCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderWidth: 2,
+    borderColor: COLORS.card,
+  },
+  compactAvatarCirclePrimary: {
+    backgroundColor: '#F4DDD2',
+    zIndex: 2,
+  },
+  compactAvatarCirclePartner: {
+    backgroundColor: COLORS.surface,
+    marginLeft: -7,
+    zIndex: 1,
   },
   compactAvatarInitial: {
     fontSize: 11,
@@ -1605,6 +1622,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     maxWidth: '48%',
     flexShrink: 0,
   },
@@ -1733,6 +1752,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

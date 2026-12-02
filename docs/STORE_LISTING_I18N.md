@@ -46,16 +46,17 @@ Kotaeai（コタエアイ）
 1日3問、答え合わせで深まるふたりの距離。回答カレンダーで記録を残し、プレミアムなら過去の未回答日への遡り回答やAI相性診断も楽しめます。
 ```
 
-### 詳しい説明（1134 / 4,000文字）
+### 詳しい説明（1231 / 4,000文字）
 ```text
 「相手の気持ち、意外と知らないかも？」
 Kotaeai（コタエアイ）は、カップルや夫婦が1日3問・4方向スワイプで価値観を答え合う、二人だけの毎日診断アプリです。
+「やっぱり気が合うね」と笑い合ったり、「えっ、そっち派だったの？」と意外な一面に気づいたり——毎日の30秒が、ふたりの会話のきっかけになるかもしれません。
 
 ■ 特徴 1：1日3問、30秒で直感4択スワイプ
 「休日の過ごし方」「お金や家事の感覚」「連絡ペース」「将来のこと」など、普段は改まって聞きづらいテーマを毎日3問お届け。上下左右にスワイプするだけで気軽に本音を答えられます。
 
 ■ 特徴 2：お互いが答え終わるまで秘密（後出し防止ロック）
-片方が回答しただけでは、相手の答えは見られません。二人とも回答を終えた瞬間にロックが解除され、一致率とそれぞれの回答がひらきます。会話のきっかけ一言付きで、その日の話題にもぴったりです。
+片方が回答しただけでは、相手の答えは見られません。二人とも回答を終えた瞬間にロックが解除され、一致率とそれぞれの回答がひらきます。答えが一致しても違っていても、会話のきっかけ一言付きでそのままその日の話題にしやすい設計です。
 
 ■ 特徴 3：回答カレンダー＆変化が見える振り返りタイムライン
 ・回答済み・未回答の日がひと目でわかる「回答カレンダー」と、連続ストリーク・自身の未回答日数・カテゴリ別一致率グラフで二人の歩みを可視化
@@ -115,16 +116,17 @@ Kotaeai
 3 daily couple questions via 4-way swipe. Unlock answers together & AI insights.
 ```
 
-### 詳しい説明（2344 / 4,000文字）
+### 詳しい説明（2557 / 4,000文字）
 ```text
 How well do you really know your partner?
 Kotaeai is a daily couples quiz app where you and your partner answer 3 thoughtful questions a day with an effortless 4-way swipe.
+Laugh when you pick the same answer, or discover a surprising side of each other when you don't — 30 seconds a day might just spark your next great conversation.
 
 ■ Feature 1: 3 Daily Questions in 30 Seconds
 Explore topics that rarely come up in everyday small talk — weekends, chores, money, communication pace, affection, and future plans. Simply swipe up, down, left, or right to share your honest take.
 
 ■ Feature 2: Answers Stay Locked Until You Both Finish
-Neither of you can peek before answering. The moment both partners complete the 3 questions, your match rate and side-by-side answers unlock with a conversation starter tailored to the topic.
+Neither of you can peek before answering. The moment both partners complete the 3 questions, your match rate and side-by-side answers unlock. Whether your answers match or differ, a tailored conversation starter makes it easy to keep talking.
 
 ■ Feature 3: Answer Calendar & Relationship Timeline
 • Track streaks, missed days, and category match rates on a clean Answer Calendar.
@@ -184,16 +186,17 @@ Kotaeai
 3 questions couple/jour par swipe. Réponses débloquées à deux et bilan IA.
 ```
 
-### 詳しい説明（2332 / 4,000文字）
+### 詳しい説明（2607 / 4,000文字）
 ```text
 Connaissez-vous vraiment les pensées de votre partenaire ?
 Kotaeai est l'application de quiz quotidien pour couples : 3 questions par jour à répondre en 30 secondes d'un simple swipe dans 4 directions.
+Rire ensemble quand vos réponses coïncident, ou découvrir une facette inattendue quand elles divergent : ces 30 secondes par jour pourraient bien devenir le point de départ de belles conversations.
 
 ■ 1. Trois questions par jour, 4 choix par swipe
 Week-end idéal, partage des tâches, budget, rythme des messages, projets d'avenir… Explorez facilement des sujets essentiels en glissant simplement vers le haut, le bas, la gauche ou la droite.
 
 ■ 2. Réponses secrètes jusqu'à ce que vous ayez fini tous les deux
-Impossible de tricher avant de répondre : les résultats et votre taux de compatibilité se débloquent au moment où vous avez terminé tous les deux, accompagnés d'une amorce de discussion.
+Impossible de tricher avant de répondre : les résultats et votre taux de compatibilité se débloquent au moment où vous avez terminé tous les deux. Que vos réponses se rejoignent ou diffèrent, une amorce de discussion vous aide à prolonger naturellement l'échange.
 
 ■ 3. Calendrier de réponses & suivi de votre duo
 • Suivez votre série de jours, vos jours manqués et votre compatibilité par catégorie sur le calendrier.
@@ -253,16 +256,17 @@ Kotaeai
 하루 3문항 4방향 스와이프 커플 질문. 둘 다 답해야 공개되는 결과와 AI 궁합 리포트까지!
 ```
 
-### 詳しい説明（1166 / 4,000文字）
+### 詳しい説明（1287 / 4,000文字）
 ```text
 “연인의 속마음, 의외로 잘 모를지도 몰라요.”
 Kotaeai는 연인·부부가 하루 3문항을 4방향 스와이프로 답하며 서로의 가치관을 알아가는 커플 전용 데일리 퀴즈 앱입니다.
+같은 답에 웃음이 터지기도 하고, “어, 이런 생각이었어?” 하며 의외의 모습을 발견하기도 해요. 매일 30초의 작은 답 맞추기가 두 사람의 새로운 대화 계기가 될지도 몰라요.
 
 ■ 특징 1: 하루 3문항, 30초 직관 4방향 스와이프
 주말 보내는 법, 집안일과 소비 기준, 연락 빈도, 미래 계획까지 — 평소 꺼내기 어려웠던 주제를 매일 3개씩 만나보세요. 상하좌우 스와이프만으로 부담 없이 솔직한 마음을 고를 수 있어요.
 
 ■ 특징 2: 둘 다 답하기 전까지 비밀 (스포일러 방지 잠금)
-한 명만 답했을 때는 상대의 답이 보이지 않습니다. 두 사람 모두 답변을 마치는 순간 잠금이 풀리며 일치율과 서로의 선택이 나란히 열립니다. 대화 주제 추천과 함께 자연스럽게 이야기를 이어가 보세요.
+한 명만 답했을 때는 상대의 답이 보이지 않습니다. 두 사람 모두 답변을 마치는 순간 잠금이 풀리며 일치율과 서로의 선택이 나란히 열립니다. 답이 같아도 달라도, 함께 제공되는 한마디 대화 주제로 그날의 이야기를 자연스럽게 이어가 보세요.
 
 ■ 특징 3: 답변 캘린더 & 변화가 보이는 기록
 • 답변 완료/미답변 날짜가 한눈에 들어오는 캘린더와 연속 기록, 카테고리별 일치율 그래프 제공
@@ -322,16 +326,17 @@ Kotaeai
 3 вопроса в день для пар свайпом в 4 стороны. Ответы открываются вдвоём + ИИ.
 ```
 
-### 詳しい説明（1857 / 4,000文字）
+### 詳しい説明（2084 / 4,000文字）
 ```text
 Насколько хорошо вы знаете мысли своего партнёра?
 Kotaeai — ежедневный квиз для пар: 3 вопроса в день и удобный выбор ответа свайпом в 4 стороны всего за 30 секунд.
+Улыбнуться, когда ответы совпали, или удивиться, открыв партнёра с новой стороны — возможно, именно эти 30 секунд в день станут поводом для тёплого разговора.
 
 ■ 1. Три вопроса в день за 30 секунд
 Выходные, быт, финансы, ритм общения, забота и планы на будущее — обсуждайте важные темы легко, просто свайпая карточку вверх, вниз, влево или вправо.
 
 ■ 2. Ответы скрыты, пока не ответят оба
-Подсмотреть заранее нельзя: процент совпадения и ответы друг друга открываются одновременно, как только оба партнёра завершат 3 вопроса, вместе с поводом для разговора.
+Подсмотреть заранее нельзя: процент совпадения и ответы друг друга открываются одновременно, как только оба партнёра завершат 3 вопроса. Совпадут ответы или разойдутся — короткая подсказка для беседы поможет легко продолжить обсуждение.
 
 ■ 3. Календарь ответов и история изменений
 • Наглядный календарь, серия дней, пропущенные даты и совпадение по категориям.
@@ -391,16 +396,17 @@ Kotaeai
 คำถามคู่รักวันละ 3 ข้อ ปัด 4 ทิศทาง ปลดล็อกเมื่อตอบครบทั้งคู่ พร้อมรายงาน AI
 ```
 
-### 詳しい説明（1917 / 4,000文字）
+### 詳しい説明（2134 / 4,000文字）
 ```text
 คุณรู้จักใจอีกฝ่ายดีแค่ไหน?
 Kotaeai คือแอปคำถามคู่รักรายวัน วันละ 3 ข้อ ให้คุณกับคนรักตอบใจตรงกันง่ายๆ ด้วยการปัด 4 ทิศทางภายใน 30 วินาที
+ยิ้มไปด้วยกันเมื่อตอบตรงใจ หรือค้นพบมุมใหม่ๆ ที่คาดไม่ถึงเมื่อคำตอบต่างกัน — เวลาเพียงวันละ 30 วินาทีอาจกลายเป็นจุดเริ่มต้นของบทสนทนาดีๆ ระหว่างคุณสองคน
 
 ■ จุดเด่นที่ 1: วันละ 3 ข้อ ปัด 4 ทิศทางใน 30 วินาที
 ครอบคลุมเรื่องวันหยุด งานบ้าน การเงิน จังหวะการคุย และอนาคต — หัวข้อที่ปกติไม่ค่อยได้ถามกันตรงๆ แค่ปัดขึ้น ลง ซ้าย หรือขวาเพื่อเลือกคำตอบที่ใช่
 
 ■ จุดเด่นที่ 2: เก็บเป็นความลับจนกว่าจะตอบครบทั้งคู่
-ไม่มีแอบดูคำตอบก่อน เมื่อทั้งสองฝ่ายตอบครบทั้ง 3 ข้อ ระบบจะปลดล็อกเปอร์เซ็นต์ความเข้ากันได้และคำตอบของทั้งคู่ทันที พร้อมหัวข้อชวนคุยประจำวัน
+ไม่มีแอบดูคำตอบก่อน เมื่อทั้งสองฝ่ายตอบครบทั้ง 3 ข้อ ระบบจะปลดล็อกเปอร์เซ็นต์ความเข้ากันได้และคำตอบของทั้งคู่ทันที ไม่ว่าคำตอบจะตรงกันหรือต่างกัน ก็มีหัวข้อชวนคุยสั้นๆ ให้ต่อยอดเป็นเรื่องคุยกันต่อได้ง่ายๆ
 
 ■ จุดเด่นที่ 3: ปฏิทินคำตอบและบันทึกความเปลี่ยนแปลง
 • ดูวันที่ตอบแล้วและวันที่พลาดได้ในปฏิทิน พร้อมสถิติต่อเนื่องและความเข้ากันได้ตามหมวดหมู่
@@ -460,16 +466,17 @@ Kotaeai
 每天3题四向滑动情侣问答。双方答完同步解锁答案，还有答题日历与AI契合度报告。
 ```
 
-### 詳しい説明（772 / 4,000文字）
+### 詳しい説明（848 / 4,000文字）
 ```text
 “TA的真实想法，其实你了解多少？”
 Kotaeai 是一款专为情侣与伴侣打造的每日问答应用，每天 3 道题、四方向轻松滑动，30 秒读懂彼此的价值观与默契。
+选到同一个答案时会心一笑，答案不同时发出“原来你是这样想的！”的惊喜——每天 30 秒，也许就能成为你们开启对话的小契机。
 
 ■ 亮点 1：每天 3 题，30 秒直觉四向滑动
 涵盖周末安排、家务消费、联系节奏、亲密表达与未来规划等平时不好开口的话题。只需上下左右轻轻一滑，就能自然表达真实想法。
 
 ■ 亮点 2：双方答完前严格保密（防剧透锁定）
-只有一方作答时无法偷看对方答案。两人全部完成的那一刻同步解锁契合度与双人答案对比，并附带贴心聊天话题，轻松开启今日对话。
+只有一方作答时无法偷看对方答案。两人全部完成的那一刻同步解锁契合度与双人答案对比。无论答案一致还是不同，都附带一句聊天小引子，轻松延展出今天的对话。
 
 ■ 亮点 3：答题日历与成长记录
 • 清晰呈现已答与未答日期的「答题日历」，搭配连续打卡、未答天数与分类契合度图表。
@@ -529,16 +536,17 @@ Kotaeai
 每天3題四向滑動情侶問答。雙方答完同步解鎖答案，還有答題日曆與AI契合報告。
 ```
 
-### 詳しい説明（781 / 4,000文字）
+### 詳しい説明（857 / 4,000文字）
 ```text
 「對方的真實想法，其實你了解多少？」
 Kotaeai 是專為情侶與伴侶打造的每日問答 App，每天 3 道題、四方向直覺滑動，30 秒輕鬆了解彼此的價值觀與默契。
+選到相同答案時會心一笑，意見不同時發現「原來你是這一派！」的意外一面——每天 30 秒，也許就能成為兩人開啟對話的小契機。
 
 ■ 特色 1：每天 3 題，30 秒直覺四向滑動
 涵蓋假日安排、家事與消費觀、聯絡節奏、相處方式與未來規劃等平時較少聊到的主題，只要上下左右滑動就能輕鬆表達真心話。
 
 ■ 特色 2：雙方完成前全程保密（防雷鎖定）
-只有一方作答時無法偷看對方答案；當兩人都完成 3 道題的瞬間，系統會同步解鎖契合度與雙人答案對比，並附上貼心聊天引子，讓每天都有好話題。
+只有一方作答時無法偷看對方答案；當兩人都完成 3 道題的瞬間，系統會同步解鎖契合度與雙人答案對比。無論答案一致或不同，都會附上貼心聊天引子，輕鬆延伸成今天的好話題。
 
 ■ 特色 3：答題日曆與成長回顧
 • 一眼掌握已答與未答日期的「答題日曆」，搭配連續天數、未答天數與分類默契率圖表。
