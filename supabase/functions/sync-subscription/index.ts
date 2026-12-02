@@ -8,6 +8,44 @@ const CORS_HEADERS = {
 };
 
 const RENEWAL_GRACE_BUFFER_MS = 10 * 60 * 1000;
+const RATE_WINDOW_MS = 60 * 1000;
+const MAX_SYNCS_PER_WINDOW = 4; // 購入直後リトライ（2回）は許容しつつ悪意ある連打をブロック
+
+// Edge Isolate 内スライドウィンドウによる軽量レート制御（RevenueCat REST API 枯渇 DoS 防止）
+const recentSyncHits = new Map<string, number[]>();
+
+function isRateLimited(uid: string): boolean {
+  const now = Date.now();
+  const prev = (recentSyncHits.get(uid) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (prev.length >= MAX_SYNCS_PER_WINDOW) {
+    recentSyncHits.set(uid, prev);
+    return true;
+  }
+  prev.push(now);
+  recentSyncHits.set(uid, prev);
+  if (recentSyncHits.size > 5000) {
+    for (const [key, list] of recentSyncHits.entries()) {
+      const alive = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (alive.length === 0) recentSyncHits.delete(key);
+      else recentSyncHits.set(key, alive);
+    }
+  }
+  return false;
+}
+
+function isDbRowActive(row: {
+  status?: string | null;
+  expires_at?: string | null;
+  will_renew?: boolean | null;
+} | null): boolean {
+  if (!row) return false;
+  if (row.status !== "active" && row.status !== "grace_period") return false;
+  if (!row.expires_at) return true;
+  const expMs = Date.parse(row.expires_at);
+  if (Number.isNaN(expMs)) return true;
+  const now = Date.now();
+  return expMs > now || (Boolean(row.will_renew) && expMs + RENEWAL_GRACE_BUFFER_MS > now);
+}
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -235,6 +273,52 @@ Deno.serve(async (req: Request) => {
   }
 
   const uid = user.id;
+
+  // [M-3] 連打による RevenueCat REST API レート制限枯渇を防止（超過時は DB の最新キャッシュを返却）
+  if (isRateLimited(uid)) {
+    const { data: myMember } = await admin
+      .from("pair_members")
+      .select("pair_id")
+      .eq("user_id", uid)
+      .maybeSingle();
+
+    const targetIds = [uid];
+    if (myMember?.pair_id) {
+      const { data: partnerMember } = await admin
+        .from("pair_members")
+        .select("user_id")
+        .eq("pair_id", myMember.pair_id)
+        .neq("user_id", uid)
+        .maybeSingle();
+      if (partnerMember?.user_id) {
+        targetIds.push(partnerMember.user_id as string);
+      }
+    }
+
+    const { data: cachedSubs } = await admin
+      .from("user_subscriptions")
+      .select("user_id, status, product_id, expires_at, will_renew")
+      .in("user_id", targetIds);
+
+    const selfRow = (cachedSubs ?? []).find((s) => s.user_id === uid) ?? null;
+    const partnerRow = (cachedSubs ?? []).find((s) => s.user_id !== uid) ?? null;
+    const selfActive = isDbRowActive(selfRow);
+    const partnerActive = !selfActive && isDbRowActive(partnerRow);
+    const activeRow = selfActive ? selfRow : partnerActive ? partnerRow : null;
+
+    return jsonResponse({
+      ok: true,
+      synced: false,
+      throttled: true,
+      isPremium: Boolean(activeRow),
+      paidByPartner: partnerActive,
+      status: activeRow?.status ?? "inactive",
+      productId: activeRow?.product_id ?? null,
+      expiresAt: activeRow?.expires_at ?? null,
+      willRenew: Boolean(activeRow?.will_renew),
+    });
+  }
+
   const rcKey = (Deno.env.get("REVENUECAT_SECRET_API_KEY") ?? "").trim();
   if (!rcKey) {
     // Secret API Key 未設定時はエラーにせず Webhook 到着待ちへフォールバックさせる

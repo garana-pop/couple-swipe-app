@@ -36,7 +36,9 @@ function timingSafeEqual(a: string, b: string): boolean {
 }
 
 interface RevenueCatEvent {
+  id?: string;
   type?: string;
+  event_timestamp_ms?: number | null;
   app_user_id?: string;
   original_app_user_id?: string;
   aliases?: string[];
@@ -344,22 +346,57 @@ Deno.serve(async (req: Request) => {
     event.entitlement_id ||
     "premium";
 
-  const { error } = await admin.from("user_subscriptions").upsert(
-    {
-      user_id: userId,
-      entitlement_id: entitlementId,
-      product_id: event.product_id ?? null,
-      store: event.store ?? "PLAY_STORE",
-      status,
-      expires_at: expiresAt,
-      will_renew: willRenew,
-      revenuecat_app_user_id: event.app_user_id ?? userId,
-      updated_at: new Date().toISOString(),
-    },
+  const eventTsMs =
+    typeof event.event_timestamp_ms === "number" && Number.isFinite(event.event_timestamp_ms)
+      ? Math.trunc(event.event_timestamp_ms)
+      : null;
+
+  // [H-4] 遅延リトライされた古いイベントによる最新状態の上書き（解約後の誤復活等）を防止
+  if (eventTsMs !== null) {
+    const existingRes = await admin
+      .from("user_subscriptions")
+      .select("last_event_timestamp_ms")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (!existingRes.error && existingRes.data) {
+      const prevTs = Number(existingRes.data.last_event_timestamp_ms ?? 0);
+      if (prevTs > 0 && eventTsMs < prevTs) {
+        return jsonResponse({ ok: true, ignored: "stale_event", userId, eventType });
+      }
+    }
+  }
+
+  const basePayload = {
+    user_id: userId,
+    entitlement_id: entitlementId,
+    product_id: event.product_id ?? null,
+    store: event.store ?? "PLAY_STORE",
+    status,
+    expires_at: expiresAt,
+    will_renew: willRenew,
+    revenuecat_app_user_id: event.app_user_id ?? userId,
+    updated_at: new Date().toISOString(),
+  };
+
+  let { error } = await admin.from("user_subscriptions").upsert(
+    eventTsMs !== null ? { ...basePayload, last_event_timestamp_ms: eventTsMs } : basePayload,
     { onConflict: "user_id" }
   );
 
+  // マイグレーション適用前 DB との後方互換フォールバック（last_event_timestamp_ms 未存在時）
+  if (error && eventTsMs !== null && error.message?.includes("last_event_timestamp_ms")) {
+    const fallbackRes = await admin
+      .from("user_subscriptions")
+      .upsert(basePayload, { onConflict: "user_id" });
+    error = fallbackRes.error;
+  }
+
   if (error) {
+    // すでに退会済みのユーザー（auth.users FK 不一致）は 200 で正常終了させ不要リトライを防止
+    if (error.code === "23503") {
+      return jsonResponse({ ok: true, ignored: "unknown_user", userId, eventType });
+    }
     return jsonResponse({ error: "Database upsert failed", detail: error.message }, 500);
   }
 

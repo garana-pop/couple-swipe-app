@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -7,13 +7,29 @@ import {
   Animated,
   ScrollView,
   ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Platform,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { COLORS, SHADOWS } from '../constants/theme';
+
+const POLL_FAST_MS = 5_000; // 最初の 30 秒: 5 秒間隔
+const POLL_MEDIUM_MS = 10_000; // 30 秒〜2 分: 10 秒間隔
+const POLL_SLOW_MS = 20_000; // 2 分以降: 20 秒間隔
+const POLL_MAX_ERROR_MS = 60_000; // エラー時の最大バックオフ: 60 秒
+
+function computeNextPollDelay(elapsedMs: number, consecutiveErrors: number): number {
+  const base =
+    elapsedMs < 30_000 ? POLL_FAST_MS : elapsedMs < 120_000 ? POLL_MEDIUM_MS : POLL_SLOW_MS;
+  if (consecutiveErrors <= 0) return base;
+  const multiplier = Math.min(2 ** consecutiveErrors, 8);
+  return Math.min(base * multiplier, POLL_MAX_ERROR_MS);
+}
 
 export default function WaitingScreen() {
   const { t } = useTranslation();
@@ -31,6 +47,8 @@ export default function WaitingScreen() {
 
   const [pulseAnim] = useState(() => new Animated.Value(1));
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const pollStartedAtRef = useRef<number>(0);
+  const consecutiveErrorsRef = useRef<number>(0);
 
   useEffect(() => {
     Animated.loop(
@@ -49,19 +67,74 @@ export default function WaitingScreen() {
     ).start();
   }, [pulseAnim]);
 
-  useEffect(() => {
-    if (!isSupabaseReady || isPartnerCompleted) return;
+  // 画面フォーカス中かつフォアグラウンド時のみ段階的バックオフでポーリング（バックグラウンド浪費・DB CPU 負荷防止）
+  useFocusEffect(
+    useCallback(() => {
+      if (!isSupabaseReady || isPartnerCompleted) return undefined;
 
-    void refreshDayStatus();
-    const timer = setInterval(() => {
-      void refreshDayStatus();
-    }, 5000);
+      let cancelled = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      let currentAppState: AppStateStatus =
+        (AppState.currentState as AppStateStatus | null | undefined) ?? 'active';
 
-    return () => clearInterval(timer);
-  }, [isSupabaseReady, isPartnerCompleted, refreshDayStatus]);
+      const clearTimer = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+
+      const scheduleNext = () => {
+        clearTimer();
+        if (cancelled) return;
+        if (Platform.OS !== 'web' && currentAppState !== 'active') return;
+        const elapsed = Date.now() - pollStartedAtRef.current;
+        const delay = computeNextPollDelay(elapsed, consecutiveErrorsRef.current);
+        timer = setTimeout(() => {
+          void runPoll();
+        }, delay);
+      };
+
+      const runPoll = async () => {
+        if (cancelled) return;
+        if (Platform.OS !== 'web' && currentAppState !== 'active') return;
+        const ok = await refreshDayStatus();
+        if (cancelled) return;
+        consecutiveErrorsRef.current = ok ? 0 : consecutiveErrorsRef.current + 1;
+        scheduleNext();
+      };
+
+      pollStartedAtRef.current = Date.now();
+      consecutiveErrorsRef.current = 0;
+      void runPoll();
+
+      const appStateSub =
+        Platform.OS === 'web'
+          ? null
+          : AppState.addEventListener('change', (nextState) => {
+              const prevState = currentAppState;
+              currentAppState = nextState;
+              if (nextState !== 'active') {
+                clearTimer();
+              } else if (prevState !== 'active') {
+                pollStartedAtRef.current = Date.now();
+                consecutiveErrorsRef.current = 0;
+                void runPoll();
+              }
+            });
+
+      return () => {
+        cancelled = true;
+        clearTimer();
+        appStateSub?.remove();
+      };
+    }, [isSupabaseReady, isPartnerCompleted, refreshDayStatus])
+  );
 
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
+    pollStartedAtRef.current = Date.now();
+    consecutiveErrorsRef.current = 0;
     try {
       await refreshDayStatus();
     } finally {

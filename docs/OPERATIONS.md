@@ -127,6 +127,15 @@ from public.pairs;
 ### Pro プラン移行の判断基準
 - 上記の **注意ライン（70%）** を継続的に超え始めたとき
 - 有料ユーザー（AI 相性レポート課金）の月間売上が Pro プラン費用（$25/月）を上回り、自動日次バックアップや無停止運用を優先したいとき
+- **Pro プラン移行後の注意**: Supabase Pro には自動日次バックアップが含まれるため、Egress 節約のため GitHub Actions の週次 `pg_dump`（`.github/workflows/supabase-backup.yml`）は必要に応じて停止または月次へ頻度を下げてください。
+
+### 外部サービスの安全ガード（赤字・不正利用防止）
+1. **Google AI Studio / GCP 予算上限**: `GEMINI_API_KEY` に紐づく請求アカウントに月間予算アラート・上限を設定してください。
+2. **Expo Push Enhanced Security**: Expo ダッシュボードで有効化し、Supabase Edge Functions Secrets に `EXPO_ACCESS_TOKEN` を設定してください。
+3. **Firebase API キー制限**: Google Cloud Console で `google-services.json` の API キーに対し Android パッケージ名（`com.garanapop.coupleswipeapp`）＋リリース署名 SHA-1 の制限を設定してください。
+4. **マイグレーション / Edge Functions 反映手順**:
+   - SQL マイグレーション適用: `supabase/migrations/20261202000000_security_hardening.sql` → `20261202000001_scale_query_optimization.sql` の順に適用
+   - Edge Functions デプロイ: `generate-ai-report`, `revenuecat-webhook`, `sync-subscription`, `notify-partner-answered` を `supabase/config.toml` に従って再デプロイ
 
 ---
 

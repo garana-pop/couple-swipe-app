@@ -1,0 +1,25 @@
+# Supabase プロジェクト構成管理（Auth リダイレクト先 / Edge Functions verify_jwt）
+# 注意: generate-ai-report / notify-partner-answered / sync-subscription は関数内部で
+# admin.auth.getUser(token) により厳密に JWT を検証しています。
+# Supabase 新 Publishable Key (sb_publishable_...) + ES256 JWT 環境でも安定動作させるため
+# verify_jwt 設定を明示管理します。
+
+[auth]
+site_url = "https://garana-pop.github.io/couple-swipe-app/"
+additional_redirect_urls = [
+  "couple-swipe-app://auth/callback",
+  "https://garana-pop.github.io/couple-swipe-app/account-deletion.html",
+  "https://garana-pop.github.io/couple-swipe-app/en/account-deletion.html",
+]
+
+[functions.revenuecat-webhook]
+verify_jwt = false
+
+[functions.generate-ai-report]
+verify_jwt = false
+
+[functions.notify-partner-answered]
+verify_jwt = false
+
+[functions.sync-subscription]
+verify_jwt = false

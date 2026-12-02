@@ -49,3 +49,6 @@ firebase-service-account*.json
 # Build artifacts
 *.aab
 *.apk
+
+# Supabase CLI local link cache
+supabase/.temp/

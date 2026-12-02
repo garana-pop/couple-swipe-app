@@ -89,8 +89,10 @@ export interface RefreshSnapshot {
   todayDate: string;
 }
 
-const FOREGROUND_REFRESH_COOLDOWN_MS = 4000;
-const PREMIUM_RECONCILE_COOLDOWN_MS = 30000;
+const FOREGROUND_REFRESH_COOLDOWN_MS = 30_000; // フォアグラウンド復帰同期のクールダウン（30秒・日付変更/復旧時は即時）
+const HISTORY_FRESH_TTL_MS = 5 * 60 * 1000; // 履歴・カレンダーのフレッシュ有効期間（5分）
+const HISTORY_FOCUS_COOLDOWN_MS = 30_000; // 履歴画面フォーカス時の重複取得防止（30秒）
+const PREMIUM_RECONCILE_COOLDOWN_MS = 5 * 60 * 1000; // 非プレミアム時のストア再照合クールダウン（5分）
 
 function getLocalCalendarDateKey(): string {
   const now = new Date();
@@ -159,9 +161,9 @@ interface AppContextType {
   linkGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; redirecting?: boolean; error?: string }>;
   signInWithGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; redirecting?: boolean; error?: string }>;
   refreshState: () => Promise<void>;
-  syncLatestState: (options?: { silent?: boolean }) => Promise<RefreshSnapshot>;
-  refreshDayStatus: () => Promise<void>;
-  fetchHistory: () => Promise<void>;
+  syncLatestState: (options?: { silent?: boolean; forceFull?: boolean }) => Promise<RefreshSnapshot>;
+  refreshDayStatus: () => Promise<boolean>;
+  fetchHistory: (options?: { force?: boolean }) => Promise<void>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   completeTutorial: () => void;
   showTutorial: () => void;
@@ -320,6 +322,23 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const lastRefreshAtRef = useRef<number>(0);
   const lastRefreshLocalDateRef = useRef<string>(getLocalCalendarDateKey());
   const lastPremiumReconcileAtRef = useRef<number>(0);
+  const lastHistoryFetchedAtRef = useRef<number>(0);
+  const historyDirtyRef = useRef<boolean>(true);
+  const lastLoadedDailyMetaRef = useRef<{
+    pairId: string | null;
+    quizDate: string;
+    isPairConnected: boolean;
+    isPairPremium: boolean;
+    isRevealed: boolean;
+    hasQuestions: boolean;
+  }>({
+    pairId: null,
+    quizDate: '',
+    isPairConnected: false,
+    isPairPremium: false,
+    isRevealed: false,
+    hasQuestions: false,
+  });
   const syncInFlightRef = useRef<Promise<RefreshSnapshot> | null>(null);
   const appStateRef = useRef<AppStateStatus>(
     (AppState.currentState as AppStateStatus | null | undefined) ?? 'active'
@@ -469,10 +488,12 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const loadPairAndDailyData = useCallback(
     async (
-      currentUserId: string
+      currentUserId: string,
+      options?: { forceFull?: boolean }
     ): Promise<{ ok: boolean; error?: string; snapshot?: RefreshSnapshot }> => {
       if (!supabase) return { ok: false, error: 'supabase_not_configured' };
       const activeLocale = getCurrentLocale();
+      const forceFull = Boolean(options?.forceFull);
 
       const { data: pairState, error: pairErr } = await supabase.rpc('get_pair_state');
       if (pairErr || !pairState) {
@@ -519,6 +540,16 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           isPartnerCompleted: false,
           isRevealed: false,
         });
+        lastHistoryFetchedAtRef.current = 0;
+        historyDirtyRef.current = true;
+        lastLoadedDailyMetaRef.current = {
+          pairId: null,
+          quizDate: resolvedTodayDate,
+          isPairConnected: false,
+          isPairPremium: Boolean(pairState.is_premium),
+          isRevealed: false,
+          hasQuestions: false,
+        };
         const snapshot: RefreshSnapshot = {
           ok: true,
           hasPair: false,
@@ -531,181 +562,238 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return { ok: true, snapshot };
       }
 
-      const { data: dailySet, error: dailyErr } = await supabase.rpc('get_or_create_daily_set', {
-        p_question_pool: catalogRef.current.activePoolIds,
-      });
+      const prevMeta = lastLoadedDailyMetaRef.current;
+      const pairConnectedNow = Boolean(pairState.is_pair_connected);
+      const pairPremiumNow = Boolean(pairState.is_premium);
+      const canReuseDailyQuestions =
+        !forceFull &&
+        prevMeta.hasQuestions &&
+        prevMeta.pairId === pairState.pair_id &&
+        prevMeta.quizDate === resolvedTodayDate;
 
-      if (dailyErr || !dailySet) {
-        return { ok: false, error: dailyErr?.message ?? 'get_or_create_daily_set_failed' };
-      }
+      let quizDate = resolvedTodayDate;
+      let hydratedQuestions: Question[] | null = null;
 
-      const qIds: string[] = dailySet.question_ids ?? [];
-      const quizDate: string = dailySet.quiz_date;
-      setTodayDate(quizDate);
+      if (!canReuseDailyQuestions) {
+        const { data: dailySet, error: dailyErr } = await supabase.rpc('get_or_create_daily_set', {
+          p_question_pool: catalogRef.current.activePoolIds,
+        });
 
-      if (qIds.some((id) => !catalogRef.current.questionsById[id])) {
-        await refreshQuestionCatalog({ force: true, fullRefresh: true });
-      }
-
-      const { data: pastRows } = await supabase.rpc('get_past_question_history', {
-        p_question_ids: qIds,
-        p_before_date: quizDate,
-      });
-
-      const pastMap = new Map<
-        string,
-        { quiz_date: string; my_answer: SwipeDirection | null; partner_answer: SwipeDirection | null }
-      >();
-      const pastRecord: Record<
-        string,
-        { quiz_date: string; my_answer: SwipeDirection | null; partner_answer: SwipeDirection | null }
-      > = {};
-      if (Array.isArray(pastRows)) {
-        for (const r of pastRows) {
-          pastMap.set(r.question_id, r);
-          pastRecord[r.question_id] = r;
+        if (dailyErr || !dailySet) {
+          return { ok: false, error: dailyErr?.message ?? 'get_or_create_daily_set_failed' };
         }
+
+        const qIds: string[] = dailySet.question_ids ?? [];
+        quizDate = dailySet.quiz_date;
+        setTodayDate(quizDate);
+
+        if (qIds.some((id) => !catalogRef.current.questionsById[id])) {
+          await refreshQuestionCatalog({ force: true, fullRefresh: true });
+        }
+
+        const { data: pastRows } = await supabase.rpc('get_past_question_history', {
+          p_question_ids: qIds,
+          p_before_date: quizDate,
+        });
+
+        const pastMap = new Map<
+          string,
+          { quiz_date: string; my_answer: SwipeDirection | null; partner_answer: SwipeDirection | null }
+        >();
+        const pastRecord: Record<
+          string,
+          { quiz_date: string; my_answer: SwipeDirection | null; partner_answer: SwipeDirection | null }
+        > = {};
+        if (Array.isArray(pastRows)) {
+          for (const r of pastRows) {
+            pastMap.set(r.question_id, r);
+            pastRecord[r.question_id] = r;
+          }
+        }
+        dailyPastMetaRef.current = { quizDate, pastByQId: pastRecord };
+
+        const questionsById = catalogRef.current.questionsById;
+        const resolvedList: Question[] = qIds
+          .map((id) => {
+            const base = questionsById[id];
+            if (!base) return null;
+            const past = pastMap.get(id);
+            if (!past) return base;
+            const formatted = formatPastDateLabel(past.quiz_date, quizDate, activeLocale);
+            return {
+              ...base,
+              repeatBadge: formatted.badge,
+              pastHistory: {
+                date: formatted.label,
+                myAnswer: past.my_answer ?? undefined,
+                partnerAnswer: past.partner_answer ?? undefined,
+              },
+            } as Question;
+          })
+          .filter((q): q is Question => q !== null);
+
+        hydratedQuestions =
+          resolvedList.length > 0 ? resolvedList : getDefaultTodayQuestions(activeLocale);
+        setQuestions(hydratedQuestions);
       }
-      dailyPastMetaRef.current = { quizDate, pastByQId: pastRecord };
-
-      const questionsById = catalogRef.current.questionsById;
-      const hydratedQuestions: Question[] = qIds
-        .map((id) => {
-          const base = questionsById[id];
-          if (!base) return null;
-          const past = pastMap.get(id);
-          if (!past) return base;
-          const formatted = formatPastDateLabel(past.quiz_date, quizDate, activeLocale);
-          return {
-            ...base,
-            repeatBadge: formatted.badge,
-            pastHistory: {
-              date: formatted.label,
-              myAnswer: past.my_answer ?? undefined,
-              partnerAnswer: past.partner_answer ?? undefined,
-            },
-          } as Question;
-        })
-        .filter((q): q is Question => q !== null);
-
-      setQuestions(
-        hydratedQuestions.length > 0 ? hydratedQuestions : getDefaultTodayQuestions(activeLocale)
-      );
 
       const { data: statusData } = await supabase.rpc('get_day_status', {
         p_quiz_date: quizDate,
       });
 
+      const nextRevealed = Boolean(statusData?.is_revealed);
       if (statusData) {
         setDayStatus({
-          totalQuestions: statusData.total_questions ?? hydratedQuestions.length,
+          totalQuestions: statusData.total_questions ?? (hydratedQuestions?.length ?? 3),
           myAnsweredCount: statusData.my_answered_count ?? 0,
           partnerAnsweredCount: statusData.partner_answered_count ?? 0,
           isMyCompleted: Boolean(statusData.is_my_completed),
           isPartnerCompleted: Boolean(statusData.is_partner_completed),
-          isRevealed: Boolean(statusData.is_revealed),
+          isRevealed: nextRevealed,
         });
       }
 
-      const loadedAnswers = await loadAnswersForDay(pairState.pair_id, quizDate, currentUserId);
+      const shouldFetchAnswers =
+        !canReuseDailyQuestions ||
+        forceFull ||
+        nextRevealed !== prevMeta.isRevealed ||
+        historyDirtyRef.current;
 
-      const effectiveQuestions =
-        hydratedQuestions.length > 0 ? hydratedQuestions : getDefaultTodayQuestions(activeLocale);
+      const loadedAnswers = shouldFetchAnswers
+        ? await loadAnswersForDay(pairState.pair_id, quizDate, currentUserId)
+        : null;
+
       const nextIsMyCompleted =
         Boolean(statusData?.is_my_completed) ||
-        (effectiveQuestions.length > 0 &&
+        (hydratedQuestions !== null &&
+          hydratedQuestions.length > 0 &&
           Boolean(loadedAnswers) &&
-          effectiveQuestions.every((q) => Boolean(loadedAnswers?.mine[q.id])));
+          hydratedQuestions.every((q) => Boolean(loadedAnswers?.mine[q.id])));
       const nextIsPartnerCompleted = Boolean(statusData?.is_partner_completed);
 
-      let [histRes, calRes] = await Promise.all([
-        supabase.rpc('get_pair_history', {
-          p_limit: 60,
-          p_offset: 0,
-        }),
-        supabase.rpc('get_pair_calendar_summary'),
-      ]);
+      const nowMs = Date.now();
+      const pairOrDayChanged =
+        prevMeta.pairId !== pairState.pair_id ||
+        prevMeta.quizDate !== quizDate ||
+        prevMeta.isPairConnected !== pairConnectedNow ||
+        prevMeta.isPairPremium !== pairPremiumNow ||
+        prevMeta.isRevealed !== nextRevealed;
 
-      const calInitialIsPremium =
-        !calRes.error && calRes.data && typeof calRes.data === 'object'
-          ? Boolean((calRes.data as Record<string, unknown>).is_premium)
-          : Boolean(pairState.is_premium);
+      const shouldFetchHistoryAndCalendar =
+        forceFull ||
+        lastHistoryFetchedAtRef.current === 0 ||
+        historyDirtyRef.current ||
+        pairOrDayChanged ||
+        nowMs - lastHistoryFetchedAtRef.current >= HISTORY_FRESH_TTL_MS;
 
-      if (!calInitialIsPremium) {
-        const reconciled = await reconcilePremiumIfNeeded(currentUserId);
-        if (reconciled) {
-          [histRes, calRes] = await Promise.all([
-            supabase.rpc('get_pair_history', {
-              p_limit: 60,
-              p_offset: 0,
-            }),
-            supabase.rpc('get_pair_calendar_summary'),
-          ]);
+      let effectivePremium = pairPremiumNow;
+
+      if (shouldFetchHistoryAndCalendar) {
+        let [histRes, calRes] = await Promise.all([
+          supabase.rpc('get_pair_history', {
+            p_limit: 60,
+            p_offset: 0,
+          }),
+          supabase.rpc('get_pair_calendar_summary'),
+        ]);
+
+        const calInitialIsPremium =
+          !calRes.error && calRes.data && typeof calRes.data === 'object'
+            ? Boolean((calRes.data as Record<string, unknown>).is_premium)
+            : pairPremiumNow;
+
+        if (!calInitialIsPremium) {
+          const reconciled = await reconcilePremiumIfNeeded(currentUserId);
+          if (reconciled) {
+            effectivePremium = true;
+            [histRes, calRes] = await Promise.all([
+              supabase.rpc('get_pair_history', {
+                p_limit: 60,
+                p_offset: 0,
+              }),
+              supabase.rpc('get_pair_calendar_summary'),
+            ]);
+          }
+        }
+
+        if (!calRes.error && calRes.data && typeof calRes.data === 'object') {
+          const cal = calRes.data as Record<string, unknown>;
+          if (typeof cal.pair_start_date === 'string') {
+            setPairStartDate(cal.pair_start_date);
+          }
+          if (typeof cal.is_premium === 'boolean') {
+            effectivePremium = cal.is_premium;
+            setIsPairPremium(cal.is_premium);
+          }
+          setCalendarDays(parseCalendarSummaryMap(cal.days));
+        }
+
+        const histData = histRes.data;
+        const histErr = histRes.error;
+        if (!histErr && Array.isArray(histData)) {
+          const missingHistQuestion = histData.some((day: any) => {
+            const rawAnswers: any[] = Array.isArray(day.answers) ? day.answers : [];
+            return rawAnswers.some((a) => !catalogRef.current.questionsById[a.question_id]);
+          });
+          if (missingHistQuestion) {
+            await refreshQuestionCatalog({ force: true, fullRefresh: true });
+          }
+          const dict = catalogRef.current.questionsById;
+          const mappedHist: HistoryDayItem[] = histData.map((day: any) => {
+            const rawAnswers: any[] = Array.isArray(day.answers) ? day.answers : [];
+            const items = rawAnswers
+              .map((a) => {
+                const q = dict[a.question_id];
+                if (!q) return null;
+                const myAns = a.my_answer as SwipeDirection | undefined;
+                const partnerAns = a.partner_answer as SwipeDirection | undefined;
+                return {
+                  question: q,
+                  myAnswer: myAns,
+                  partnerAnswer: partnerAns,
+                  isMatched: evaluateMatch(q, myAns, partnerAns),
+                };
+              })
+              .filter((item): item is NonNullable<typeof item> => item !== null);
+            return {
+              quizDate: day.quiz_date,
+              totalQuestions: Number(
+                day.total_questions ??
+                  (Array.isArray(day.question_ids) ? day.question_ids.length : items.length)
+              ),
+              myAnsweredCount: Number(day.my_answered_count ?? 0),
+              partnerAnsweredCount: Number(day.partner_answered_count ?? 0),
+              isMyCompleted: Boolean(day.is_my_completed ?? day.is_revealed),
+              isPartnerCompleted: Boolean(day.is_partner_completed ?? day.is_revealed),
+              isRevealed: day.is_revealed !== false,
+              isPremiumUnlocked: Boolean(day.is_premium_unlocked),
+              canAnswerPastDay: Boolean(day.can_answer_past_day),
+              isLockedPastDay: Boolean(day.is_locked_past_day),
+              items,
+            };
+          });
+          setHistoryDays(mappedHist);
+        }
+
+        if (!histErr && !calRes.error) {
+          lastHistoryFetchedAtRef.current = Date.now();
+          historyDirtyRef.current = false;
         }
       }
 
-      if (!calRes.error && calRes.data && typeof calRes.data === 'object') {
-        const cal = calRes.data as Record<string, unknown>;
-        if (typeof cal.pair_start_date === 'string') {
-          setPairStartDate(cal.pair_start_date);
-        }
-        if (typeof cal.is_premium === 'boolean') {
-          setIsPairPremium(cal.is_premium);
-        }
-        setCalendarDays(parseCalendarSummaryMap(cal.days));
-      }
-
-      const histData = histRes.data;
-      const histErr = histRes.error;
-      if (!histErr && Array.isArray(histData)) {
-        const missingHistQuestion = histData.some((day: any) => {
-          const rawAnswers: any[] = Array.isArray(day.answers) ? day.answers : [];
-          return rawAnswers.some((a) => !catalogRef.current.questionsById[a.question_id]);
-        });
-        if (missingHistQuestion) {
-          await refreshQuestionCatalog({ force: true, fullRefresh: true });
-        }
-        const dict = catalogRef.current.questionsById;
-        const mappedHist: HistoryDayItem[] = histData.map((day: any) => {
-          const rawAnswers: any[] = Array.isArray(day.answers) ? day.answers : [];
-          const items = rawAnswers
-            .map((a) => {
-              const q = dict[a.question_id];
-              if (!q) return null;
-              const myAns = a.my_answer as SwipeDirection | undefined;
-              const partnerAns = a.partner_answer as SwipeDirection | undefined;
-              return {
-                question: q,
-                myAnswer: myAns,
-                partnerAnswer: partnerAns,
-                isMatched: evaluateMatch(q, myAns, partnerAns),
-              };
-            })
-            .filter((item): item is NonNullable<typeof item> => item !== null);
-          return {
-            quizDate: day.quiz_date,
-            totalQuestions: Number(
-              day.total_questions ??
-                (Array.isArray(day.question_ids) ? day.question_ids.length : items.length)
-            ),
-            myAnsweredCount: Number(day.my_answered_count ?? 0),
-            partnerAnsweredCount: Number(day.partner_answered_count ?? 0),
-            isMyCompleted: Boolean(day.is_my_completed ?? day.is_revealed),
-            isPartnerCompleted: Boolean(day.is_partner_completed ?? day.is_revealed),
-            isRevealed: day.is_revealed !== false,
-            isPremiumUnlocked: Boolean(day.is_premium_unlocked),
-            canAnswerPastDay: Boolean(day.can_answer_past_day),
-            isLockedPastDay: Boolean(day.is_locked_past_day),
-            items,
-          };
-        });
-        setHistoryDays(mappedHist);
-      }
+      lastLoadedDailyMetaRef.current = {
+        pairId: pairState.pair_id,
+        quizDate,
+        isPairConnected: pairConnectedNow,
+        isPairPremium: effectivePremium,
+        isRevealed: nextRevealed,
+        hasQuestions: true,
+      };
 
       const snapshot: RefreshSnapshot = {
         ok: true,
         hasPair: true,
-        isPairConnected: Boolean(pairState.is_pair_connected),
+        isPairConnected: pairConnectedNow,
         isMyCompleted: nextIsMyCompleted,
         isPartnerCompleted: nextIsPartnerCompleted,
         todayDate: quizDate,
@@ -717,7 +805,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
 
   const syncLatestState = useCallback(
-    async (options?: { silent?: boolean }): Promise<RefreshSnapshot> => {
+    async (options?: { silent?: boolean; forceFull?: boolean }): Promise<RefreshSnapshot> => {
       if (!isSupabaseConfigured || !supabase) {
         return { ...latestSnapshotRef.current, ok: false };
       }
@@ -727,6 +815,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       const silent = Boolean(options?.silent);
+      const forceFull = Boolean(options?.forceFull);
       const task = (async (): Promise<RefreshSnapshot> => {
         if (!silent && mountedRef.current) {
           setIsLoading(true);
@@ -773,7 +862,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             return { ...latestSnapshotRef.current, ok: false };
           }
 
-          const loadRes = await loadPairAndDailyData(activeUserId);
+          const loadRes = await loadPairAndDailyData(activeUserId, { forceFull });
           if (!mountedRef.current) {
             return { ...latestSnapshotRef.current, ok: false };
           }
@@ -852,7 +941,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       try {
-        await syncLatestState({ silent: false });
+        await syncLatestState({ silent: false, forceFull: true });
       } finally {
         if (mountedRef.current) {
           isInitializedRef.current = true;
@@ -906,7 +995,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const needsRecovery = Boolean(authErrorRef.current) || !hasLoadedServerDataRef.current;
 
         if (localDateChanged || cooldownPassed || needsRecovery) {
-          void syncLatestState({ silent: !needsRecovery });
+          void syncLatestState({
+            silent: !needsRecovery,
+            forceFull: localDateChanged || needsRecovery,
+          });
         }
       }
     });
@@ -915,36 +1007,47 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [syncLatestState]);
 
   const refreshState = useCallback(async () => {
-    await syncLatestState({ silent: false });
+    await syncLatestState({ silent: false, forceFull: true });
   }, [syncLatestState]);
 
-  const refreshDayStatus = useCallback(async () => {
-    if (!supabase || !userId) return;
+  const refreshDayStatus = useCallback(async (): Promise<boolean> => {
+    if (!supabase || !userId) return false;
 
-    const { data: statusData } = await supabase.rpc('get_day_status', {
-      p_quiz_date: todayDate,
-    });
+    try {
+      const { data: statusData, error } = await supabase.rpc('get_day_status', {
+        p_quiz_date: todayDate,
+      });
 
-    if (!statusData) return;
+      if (error || !statusData) return false;
 
-    const nextPartnerConnected = Boolean(statusData.partner_connected);
-    if (nextPartnerConnected !== isPairConnected) {
-      await loadPairAndDailyData(userId);
-      return;
-    }
+      const nextPartnerConnected = Boolean(statusData.partner_connected);
+      if (nextPartnerConnected !== isPairConnected) {
+        historyDirtyRef.current = true;
+        await loadPairAndDailyData(userId, { forceFull: true });
+        return true;
+      }
 
-    const nextRevealed = Boolean(statusData.is_revealed);
-    setDayStatus({
-      totalQuestions: statusData.total_questions ?? questions.length,
-      myAnsweredCount: statusData.my_answered_count ?? 0,
-      partnerAnsweredCount: statusData.partner_answered_count ?? 0,
-      isMyCompleted: Boolean(statusData.is_my_completed),
-      isPartnerCompleted: Boolean(statusData.is_partner_completed),
-      isRevealed: nextRevealed,
-    });
+      const nextRevealed = Boolean(statusData.is_revealed);
+      setDayStatus({
+        totalQuestions: statusData.total_questions ?? questions.length,
+        myAnsweredCount: statusData.my_answered_count ?? 0,
+        partnerAnsweredCount: statusData.partner_answered_count ?? 0,
+        isMyCompleted: Boolean(statusData.is_my_completed),
+        isPartnerCompleted: Boolean(statusData.is_partner_completed),
+        isRevealed: nextRevealed,
+      });
 
-    if (nextRevealed && pairId) {
-      await loadAnswersForDay(pairId, todayDate, userId);
+      if (nextRevealed && pairId) {
+        historyDirtyRef.current = true;
+        lastLoadedDailyMetaRef.current = {
+          ...lastLoadedDailyMetaRef.current,
+          isRevealed: true,
+        };
+        await loadAnswersForDay(pairId, todayDate, userId);
+      }
+      return true;
+    } catch {
+      return false;
     }
   }, [userId, todayDate, isPairConnected, questions.length, pairId, loadPairAndDailyData, loadAnswersForDay]);
 
@@ -981,6 +1084,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           };
         }
 
+        historyDirtyRef.current = true;
         await refreshDayStatus();
         const completedAll =
           questions.length > 0 && questions.every((q) => Boolean(nextMyAnswers[q.id]));
@@ -1169,6 +1273,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         };
       }
 
+      historyDirtyRef.current = true;
       if (isFinalQuestion && isPairConnected) {
         void notifyPartnerAnswered(quizDate);
       }
@@ -1247,7 +1352,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           return { ok: false, error: formatJoinError(res.error.message) };
         }
         void syncProfileLocaleAndTimezone(getCurrentLocale());
-        await loadPairAndDailyData(auth.uid);
+        historyDirtyRef.current = true;
+        await loadPairAndDailyData(auth.uid, { forceFull: true });
         return { ok: true };
       } finally {
         setIsLoading(false);
@@ -1282,7 +1388,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           return { ok: false, error: formatJoinError(error.message) };
         }
         void syncProfileLocaleAndTimezone(getCurrentLocale());
-        await loadPairAndDailyData(auth.uid);
+        historyDirtyRef.current = true;
+        await loadPairAndDailyData(auth.uid, { forceFull: true });
         return { ok: true, relinked: Boolean(data?.relinked) };
       } finally {
         setIsLoading(false);
@@ -1332,7 +1439,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (error) {
         return { ok: false, error: i18n.t('errors.leavePairFailed') };
       }
-      await loadPairAndDailyData(auth.uid);
+      historyDirtyRef.current = true;
+      await loadPairAndDailyData(auth.uid, { forceFull: true });
       return { ok: true };
     } finally {
       setIsLoading(false);
@@ -1379,10 +1487,21 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [userId]
   );
 
-  const fetchHistory = useCallback(async () => {
+  const fetchHistory = useCallback(async (options?: { force?: boolean }) => {
     if (!supabase || !userId || !hasPair) {
       setHistoryDays([]);
       setCalendarDays({});
+      lastHistoryFetchedAtRef.current = 0;
+      historyDirtyRef.current = true;
+      return;
+    }
+    const force = Boolean(options?.force);
+    const isFresh =
+      !force &&
+      !historyDirtyRef.current &&
+      lastHistoryFetchedAtRef.current > 0 &&
+      Date.now() - lastHistoryFetchedAtRef.current < HISTORY_FOCUS_COOLDOWN_MS;
+    if (isFresh) {
       return;
     }
     setIsHistoryLoading(true);
@@ -1474,6 +1593,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       });
 
       setHistoryDays(mapped);
+      if (!calRes.error) {
+        lastHistoryFetchedAtRef.current = Date.now();
+        historyDirtyRef.current = false;
+      }
     } finally {
       setIsHistoryLoading(false);
     }
@@ -1503,6 +1626,16 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setCalendarDays({});
       setPairStartDate(null);
       setIsPairPremium(false);
+      lastHistoryFetchedAtRef.current = 0;
+      historyDirtyRef.current = true;
+      lastLoadedDailyMetaRef.current = {
+        pairId: null,
+        quizDate: '',
+        isPairConnected: false,
+        isPairPremium: false,
+        isRevealed: false,
+        hasQuestions: false,
+      };
       const { data: anonData } = await supabase.auth.signInAnonymously();
       setUserId(anonData.user?.id ?? null);
       setAccountAuth(extractAccountAuthInfo(anonData.user));
@@ -1551,7 +1684,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         if (userData.user) {
           setAccountAuth(extractAccountAuthInfo(userData.user));
           setUserId(userData.user.id);
-          await loadPairAndDailyData(userData.user.id);
+          historyDirtyRef.current = true;
+          await loadPairAndDailyData(userData.user.id, { forceFull: true });
         }
       }
       return res;
@@ -1573,7 +1707,9 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           setAccountAuth(extractAccountAuthInfo(userData.user));
           setUserId(userData.user.id);
           setHistoryDays([]);
-          await loadPairAndDailyData(userData.user.id);
+          lastHistoryFetchedAtRef.current = 0;
+          historyDirtyRef.current = true;
+          await loadPairAndDailyData(userData.user.id, { forceFull: true });
           void registerForPushNotificationsAsync().then((pushRes) => {
             setPushStatus(pushRes);
           });
@@ -1645,7 +1781,12 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [questions, myAnswers, partnerAnswers]);
 
   const setPairPremium = useCallback((next: boolean) => {
-    setIsPairPremium(next);
+    setIsPairPremium((prev) => {
+      if (prev !== next) {
+        historyDirtyRef.current = true;
+      }
+      return next;
+    });
   }, []);
 
   const effectiveCalendarDays = useMemo<Record<string, CalendarDaySummary>>(() => {

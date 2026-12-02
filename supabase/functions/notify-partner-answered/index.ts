@@ -386,7 +386,11 @@ Deno.serve(async (req: Request) => {
     ? resolveSupportedLocale(partnerProfile.locale)
     : "ja";
 
-  const rawSenderName = (senderProfile?.display_name ?? "").trim();
+  const rawSenderName = (senderProfile?.display_name ?? "")
+    .replace(/[\u0000-\u001F\u007F]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .slice(0, 20);
   const senderName = PLACEHOLDER_NAMES.has(rawSenderName)
     ? DEFAULT_PARTNER_LABEL[partnerLocale]
     : rawSenderName;
