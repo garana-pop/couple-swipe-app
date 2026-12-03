@@ -19,15 +19,14 @@ import { getCurrentLocale } from '../i18n';
 import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
-import { sendTestLocalNotification } from '../lib/notifications';
 
 type SettingsSectionKey = 'reminder' | 'push' | 'account' | 'legal';
 
 const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
-  { label: '08:00', hour: 8, minute: 0 },
+  { label: '02:00', hour: 2, minute: 0 },
+  { label: '07:00', hour: 7, minute: 0 },
   { label: '12:00', hour: 12, minute: 0 },
-  { label: '19:00', hour: 19, minute: 0 },
-  { label: '21:00', hour: 21, minute: 0 },
+  { label: '18:00', hour: 18, minute: 0 },
   { label: '22:00', hour: 22, minute: 0 },
 ];
 
@@ -43,10 +42,12 @@ export default function SettingsScreen() {
     hasPair,
     accountAuth,
     dailyReminder,
+    partnerNotificationEnabled,
     pushStatus,
     enableDailyReminder,
     disableDailyReminder,
-    registerPushNotifications,
+    enablePartnerNotification,
+    disablePartnerNotification,
     linkGoogle,
     signInWithGoogle,
   } = useApp();
@@ -116,34 +117,19 @@ export default function SettingsScreen() {
     void handleChangeTime(nextHour, nextMinute);
   };
 
-  const handleTestLocalNotification = async () => {
-    setReminderBusy(true);
-    try {
-      const res = await sendTestLocalNotification();
-      if (res.ok) {
-        showAlert(t('settings.reminder.testScheduledTitle'), t('settings.reminder.testScheduledBody'));
-      } else {
-        showAlert(
-          t('settings.reminder.testErrorTitle'),
-          res.error ?? t('settings.reminder.testErrorBody')
-        );
-      }
-    } finally {
-      setReminderBusy(false);
-    }
-  };
-
-  const handleRegisterPush = async () => {
+  const handleTogglePartnerNotification = async (nextValue: boolean) => {
     setPushBusy(true);
     try {
-      const res = await registerPushNotifications();
-      if (res.status === 'registered') {
-        showAlert(t('settings.push.enabledTitle'), t('settings.push.enabledBody'));
+      if (nextValue) {
+        const res = await enablePartnerNotification();
+        if (!res.ok && (res.status === 'permission_denied' || res.status === 'error')) {
+          showAlert(
+            t('settings.push.statusAlertTitle'),
+            res.error ?? t('settings.push.statusAlertFallback')
+          );
+        }
       } else {
-        showAlert(
-          t('settings.push.statusAlertTitle'),
-          res.message ?? t('settings.push.statusAlertFallback')
-        );
+        await disablePartnerNotification();
       }
     } finally {
       setPushBusy(false);
@@ -201,11 +187,11 @@ export default function SettingsScreen() {
     void runSignIn();
   };
 
-  const renderPushStatusText = () => {
-    if (!pushStatus) return t('settings.push.statusUnchecked');
+  const pushNoticeText = (() => {
+    if (!partnerNotificationEnabled || !pushStatus) return null;
     switch (pushStatus.status) {
       case 'registered':
-        return t('settings.push.statusRegistered');
+        return null;
       case 'expo_go_unsupported':
         return t('settings.push.statusExpoGo');
       case 'missing_project_id':
@@ -217,11 +203,10 @@ export default function SettingsScreen() {
       case 'permission_denied':
         return t('settings.push.statusDenied');
       default:
-        return pushStatus.message ?? t('settings.push.statusUnregistered');
+        return pushStatus.message ?? t('settings.push.statusAlertFallback');
     }
-  };
+  })();
 
-  const isPushRegistered = pushStatus?.status === 'registered';
   const reminderTimeText = formatTimeHHMM(dailyReminder.hour, dailyReminder.minute);
   const subscriptionsLabel =
     Platform.OS === 'ios' ? t('links.subscriptionsIos') : t('links.subscriptionsAndroid');
@@ -339,19 +324,6 @@ export default function SettingsScreen() {
                 })}
               </View>
             </View>
-
-            <TouchableOpacity
-              style={styles.secondaryBtn}
-              disabled={reminderBusy || Platform.OS === 'web'}
-              onPress={handleTestLocalNotification}
-            >
-              {reminderBusy ? (
-                <ActivityIndicator size="small" color={COLORS.primaryDark} />
-              ) : (
-                <Ionicons name="paper-plane-outline" size={16} color={COLORS.primaryDark} />
-              )}
-              <Text style={styles.secondaryBtnText}>{t('settings.reminder.testBtn')}</Text>
-            </TouchableOpacity>
           </View>
         )}
       </View>
@@ -380,21 +352,21 @@ export default function SettingsScreen() {
             <View
               style={[
                 styles.statusBadge,
-                isPushRegistered ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+                partnerNotificationEnabled ? styles.statusBadgePositive : styles.statusBadgeNeutral,
               ]}
             >
               <Text
                 style={[
                   styles.statusBadgeText,
-                  isPushRegistered
+                  partnerNotificationEnabled
                     ? styles.statusBadgeTextPositive
                     : styles.statusBadgeTextNeutral,
                 ]}
                 numberOfLines={1}
               >
-                {isPushRegistered
-                  ? t('settings.push.badgeRegistered')
-                  : t('settings.push.badgeUnregistered')}
+                {partnerNotificationEnabled
+                  ? t('settings.push.badgeOn')
+                  : t('settings.push.badgeOff')}
               </Text>
             </View>
             <Ionicons
@@ -407,29 +379,31 @@ export default function SettingsScreen() {
 
         {expandedSections.push && (
           <View style={styles.accordionBody}>
-            <Text style={styles.descText}>{t('settings.push.desc')}</Text>
-
-            <View style={styles.statusBox}>
-              <Ionicons
-                name={isPushRegistered ? 'checkmark-circle' : 'information-circle-outline'}
-                size={16}
-                color={isPushRegistered ? '#4A7C59' : COLORS.textMuted}
+            <View style={styles.toggleRow}>
+              <Text style={styles.toggleRowLabel}>{t('settings.push.toggleLabel')}</Text>
+              <Switch
+                value={partnerNotificationEnabled}
+                onValueChange={handleTogglePartnerNotification}
+                disabled={pushBusy || Platform.OS === 'web'}
+                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
+                thumbColor={partnerNotificationEnabled ? COLORS.primary : '#FFFFFF'}
               />
-              <Text style={styles.statusBoxText}>{renderPushStatusText()}</Text>
             </View>
 
-            <TouchableOpacity
-              style={styles.secondaryBtn}
-              disabled={pushBusy || !isSupabaseReady || Platform.OS === 'web'}
-              onPress={handleRegisterPush}
-            >
-              {pushBusy ? (
-                <ActivityIndicator size="small" color={COLORS.primaryDark} />
-              ) : (
-                <Ionicons name="refresh-outline" size={16} color={COLORS.primaryDark} />
-              )}
-              <Text style={styles.secondaryBtnText}>{t('settings.push.registerBtn')}</Text>
-            </TouchableOpacity>
+            <Text style={[styles.descText, !pushNoticeText && styles.descTextLast]}>
+              {t('settings.push.desc')}
+            </Text>
+
+            {pushNoticeText ? (
+              <View style={[styles.statusBox, styles.statusBoxLast]}>
+                <Ionicons
+                  name="information-circle-outline"
+                  size={16}
+                  color={COLORS.textMuted}
+                />
+                <Text style={styles.statusBoxText}>{pushNoticeText}</Text>
+              </View>
+            ) : null}
           </View>
         )}
       </View>
@@ -763,11 +737,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 14,
   },
+  descTextLast: {
+    marginBottom: 0,
+  },
   timeBox: {
     backgroundColor: COLORS.surface,
     borderRadius: 14,
     padding: 14,
-    marginBottom: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
@@ -841,30 +817,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  statusBoxLast: {
+    marginBottom: 0,
+  },
   statusBoxText: {
     flex: 1,
     fontSize: 12,
     color: COLORS.text,
-    lineHeight: 19,
-  },
-  secondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-  },
-  secondaryBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.primaryDark,
-    flexShrink: 1,
-    textAlign: 'center',
     lineHeight: 19,
   },
   linkedInfoBox: {

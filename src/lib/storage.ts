@@ -7,7 +7,10 @@ const KEYS = {
   EXTRA_QUESTIONS: 'couple_swipe:extra_questions_v1',
   EXTRA_QUESTIONS_SYNC: 'couple_swipe:extra_questions_sync_v1',
   DAILY_REMINDER: 'couple_swipe:daily_reminder_v1',
+  PARTNER_NOTIFICATION_ENABLED: 'couple_swipe:partner_notification_enabled_v1',
 } as const;
+
+export const DEFAULT_PARTNER_NOTIFICATION_ENABLED = true;
 
 export interface DailyReminderSettings {
   enabled: boolean;
@@ -124,6 +127,24 @@ export async function getDailyReminderSettings(): Promise<DailyReminderSettings>
 export async function setDailyReminderSettings(settings: DailyReminderSettings): Promise<void> {
   try {
     await AsyncStorage.setItem(KEYS.DAILY_REMINDER, JSON.stringify(settings));
+  } catch {
+    // ストレージ保存失敗時は無視
+  }
+}
+
+export async function getPartnerNotificationEnabled(): Promise<boolean> {
+  try {
+    const val = await AsyncStorage.getItem(KEYS.PARTNER_NOTIFICATION_ENABLED);
+    if (val === null) return DEFAULT_PARTNER_NOTIFICATION_ENABLED;
+    return val !== 'false';
+  } catch {
+    return DEFAULT_PARTNER_NOTIFICATION_ENABLED;
+  }
+}
+
+export async function setPartnerNotificationEnabled(enabled: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.PARTNER_NOTIFICATION_ENABLED, enabled ? 'true' : 'false');
   } catch {
     // ストレージ保存失敗時は無視
   }

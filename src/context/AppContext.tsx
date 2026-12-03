@@ -39,15 +39,18 @@ import {
 } from '../lib/auth';
 import {
   PushRegistrationResult,
+  PushRegistrationStatus,
   cancelDailyReminder,
   configureNotificationHandler,
   notifyPartnerAnswered,
   refreshNotificationsForLocale,
   registerForPushNotificationsAsync,
   scheduleDailyReminder,
+  unregisterPushNotificationsAsync,
 } from '../lib/notifications';
 import {
   DEFAULT_DAILY_REMINDER,
+  DEFAULT_PARTNER_NOTIFICATION_ENABLED,
   DailyReminderSettings,
   getHasSeenTutorial,
   setHasSeenTutorialStorage,
@@ -55,6 +58,8 @@ import {
   setCachedDisplayName,
   getCachedExtraQuestions,
   getDailyReminderSettings,
+  getPartnerNotificationEnabled,
+  setPartnerNotificationEnabled,
 } from '../lib/storage';
 
 interface MatchSummary {
@@ -132,6 +137,7 @@ interface AppContextType {
   isHistoryLoading: boolean;
   pairStats: PairStats;
   dailyReminder: DailyReminderSettings;
+  partnerNotificationEnabled: boolean;
   pushStatus: PushRegistrationResult | null;
   submitAnswer: (questionId: string, direction: SwipeDirection) => Promise<{ ok: boolean; error?: string }>;
   loadDayQuizData: (quizDate: string) => Promise<DayQuizData | null>;
@@ -157,7 +163,12 @@ interface AppContextType {
   updateMyName: (name: string) => Promise<{ ok: boolean; error?: string }>;
   enableDailyReminder: (hour: number, minute: number) => Promise<{ ok: boolean; error?: string }>;
   disableDailyReminder: () => Promise<void>;
-  registerPushNotifications: () => Promise<PushRegistrationResult>;
+  enablePartnerNotification: () => Promise<{
+    ok: boolean;
+    status: PushRegistrationStatus;
+    error?: string;
+  }>;
+  disablePartnerNotification: () => Promise<{ ok: boolean; error?: string }>;
   linkGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; redirecting?: boolean; error?: string }>;
   signInWithGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; redirecting?: boolean; error?: string }>;
   refreshState: () => Promise<void>;
@@ -309,6 +320,9 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [calendarDays, setCalendarDays] = useState<Record<string, CalendarDaySummary>>({});
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [dailyReminder, setDailyReminder] = useState<DailyReminderSettings>(DEFAULT_DAILY_REMINDER);
+  const [partnerNotificationEnabled, setPartnerNotificationEnabledState] = useState<boolean>(
+    DEFAULT_PARTNER_NOTIFICATION_ENABLED
+  );
   const [pushStatus, setPushStatus] = useState<PushRegistrationResult | null>(null);
 
   const extraQuestionsRef = useRef<RemoteQuestionRecord[]>([]);
@@ -317,7 +331,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const mountedRef = useRef(true);
   const isInitializedRef = useRef(false);
   const authErrorRef = useRef<string | null>(null);
+  const partnerNotificationEnabledRef = useRef<boolean>(DEFAULT_PARTNER_NOTIFICATION_ENABLED);
   const pushStatusRef = useRef<PushRegistrationResult | null>(null);
+  const hasAttemptedPushPromptRef = useRef<boolean>(false);
+  const pushUnregisteredSyncedRef = useRef<boolean>(false);
   const hasLoadedServerDataRef = useRef(false);
   const lastRefreshAtRef = useRef<number>(0);
   const lastRefreshLocalDateRef = useRef<string>(getLocalCalendarDateKey());
@@ -883,9 +900,25 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           lastRefreshAtRef.current = Date.now();
           lastRefreshLocalDateRef.current = getLocalCalendarDateKey();
 
-          if (pushStatusRef.current?.status !== 'registered') {
-            void registerForPushNotificationsAsync().then((res) => {
-              if (mountedRef.current) setPushStatus(res);
+          if (partnerNotificationEnabledRef.current) {
+            const currentStatus = pushStatusRef.current?.status;
+            const shouldAttempt =
+              currentStatus !== 'registered' &&
+              currentStatus !== 'web_unsupported' &&
+              currentStatus !== 'simulator_unsupported' &&
+              currentStatus !== 'expo_go_unsupported';
+            if (shouldAttempt) {
+              const promptIfNeeded = !hasAttemptedPushPromptRef.current;
+              hasAttemptedPushPromptRef.current = true;
+              void registerForPushNotificationsAsync({ promptIfNeeded }).then((res) => {
+                if (mountedRef.current) setPushStatus(res);
+              });
+            }
+          } else if (!pushUnregisteredSyncedRef.current) {
+            void unregisterPushNotificationsAsync().then((res) => {
+              if (res.ok) {
+                pushUnregisteredSyncedRef.current = true;
+              }
             });
           }
 
@@ -917,17 +950,20 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async function init() {
       configureNotificationHandler();
 
-      const [seen, cachedName, cachedExtra, savedReminder] = await Promise.all([
+      const [seen, cachedName, cachedExtra, savedReminder, savedPartnerNotify] = await Promise.all([
         getHasSeenTutorial(),
         getCachedDisplayName(),
         getCachedExtraQuestions(),
         getDailyReminderSettings(),
+        getPartnerNotificationEnabled(),
       ]);
 
       if (!mountedRef.current) return;
       extraQuestionsRef.current = cachedExtra;
       catalogRef.current = buildQuestionCatalog(cachedExtra, getCurrentLocale());
       setDailyReminder(savedReminder);
+      partnerNotificationEnabledRef.current = savedPartnerNotify;
+      setPartnerNotificationEnabledState(savedPartnerNotify);
       setHasSeenTutorial(seen);
       setIsTutorialVisible(!seen);
       if (cachedName && !isDefaultDisplayName(cachedName)) {
@@ -1626,6 +1662,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setCalendarDays({});
       setPairStartDate(null);
       setIsPairPremium(false);
+      setPushStatus(null);
+      pushUnregisteredSyncedRef.current = false;
       lastHistoryFetchedAtRef.current = 0;
       historyDirtyRef.current = true;
       lastLoadedDailyMetaRef.current = {
@@ -1650,6 +1688,11 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const res = await scheduleDailyReminder(hour, minute);
       if (res.ok && res.settings) {
         setDailyReminder(res.settings);
+        if (partnerNotificationEnabledRef.current && pushStatusRef.current?.status !== 'registered') {
+          void registerForPushNotificationsAsync({ promptIfNeeded: false }).then((pushRes) => {
+            if (mountedRef.current) setPushStatus(pushRes);
+          });
+        }
         return { ok: true };
       }
       return { ok: false, error: res.error };
@@ -1662,9 +1705,70 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setDailyReminder(next);
   }, []);
 
-  const registerPushNotifications = useCallback(async (): Promise<PushRegistrationResult> => {
-    const res = await registerForPushNotificationsAsync();
-    setPushStatus(res);
+  const enablePartnerNotification = useCallback(async (): Promise<{
+    ok: boolean;
+    status: PushRegistrationStatus;
+    error?: string;
+  }> => {
+    if (Platform.OS === 'web') {
+      return {
+        ok: false,
+        status: 'web_unsupported',
+        error: i18n.t('settings.push.statusWeb'),
+      };
+    }
+
+    hasAttemptedPushPromptRef.current = true;
+    const res = await registerForPushNotificationsAsync({ promptIfNeeded: true });
+    if (mountedRef.current) {
+      setPushStatus(res);
+    }
+
+    if (res.status === 'permission_denied') {
+      partnerNotificationEnabledRef.current = false;
+      if (mountedRef.current) setPartnerNotificationEnabledState(false);
+      await setPartnerNotificationEnabled(false);
+      return {
+        ok: false,
+        status: res.status,
+        error: res.message ?? i18n.t('notifications.pushPermissionDenied'),
+      };
+    }
+
+    partnerNotificationEnabledRef.current = true;
+    pushUnregisteredSyncedRef.current = false;
+    if (mountedRef.current) setPartnerNotificationEnabledState(true);
+    await setPartnerNotificationEnabled(true);
+
+    if (res.status === 'registered') {
+      return { ok: true, status: res.status };
+    }
+
+    return {
+      ok: false,
+      status: res.status,
+      error: res.message ?? i18n.t('settings.push.statusAlertFallback'),
+    };
+  }, []);
+
+  const disablePartnerNotification = useCallback(async (): Promise<{
+    ok: boolean;
+    error?: string;
+  }> => {
+    partnerNotificationEnabledRef.current = false;
+    if (mountedRef.current) {
+      setPartnerNotificationEnabledState(false);
+      setPushStatus(null);
+    }
+    await setPartnerNotificationEnabled(false);
+
+    if (!supabase) {
+      pushUnregisteredSyncedRef.current = true;
+      return { ok: true };
+    }
+
+    const res = await unregisterPushNotificationsAsync();
+    pushUnregisteredSyncedRef.current = res.ok;
     return res;
   }, []);
 
@@ -1710,9 +1814,17 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           lastHistoryFetchedAtRef.current = 0;
           historyDirtyRef.current = true;
           await loadPairAndDailyData(userData.user.id, { forceFull: true });
-          void registerForPushNotificationsAsync().then((pushRes) => {
-            setPushStatus(pushRes);
-          });
+          if (partnerNotificationEnabledRef.current) {
+            void registerForPushNotificationsAsync({ promptIfNeeded: false }).then((pushRes) => {
+              if (mountedRef.current) setPushStatus(pushRes);
+            });
+          } else {
+            void unregisterPushNotificationsAsync().then((unregRes) => {
+              if (unregRes.ok) {
+                pushUnregisteredSyncedRef.current = true;
+              }
+            });
+          }
         }
       }
       return res;
@@ -2005,6 +2117,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         isHistoryLoading,
         pairStats,
         dailyReminder,
+        partnerNotificationEnabled,
         pushStatus,
         submitAnswer,
         loadDayQuizData,
@@ -2017,7 +2130,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         updateMyName,
         enableDailyReminder,
         disableDailyReminder,
-        registerPushNotifications,
+        enablePartnerNotification,
+        disablePartnerNotification,
         linkGoogle,
         signInWithGoogle,
         refreshState,

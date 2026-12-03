@@ -87,11 +87,12 @@ export async function ensureNotificationChannels(): Promise<boolean> {
   }
 }
 
-async function ensureNotificationPermission(): Promise<boolean> {
+async function ensureNotificationPermission(promptIfNeeded = true): Promise<boolean> {
   if (Platform.OS === 'web') return false;
 
   const existing = await getPermissionsAsync();
   if (existing.status === 'granted') return true;
+  if (!promptIfNeeded) return false;
 
   const requested = await requestPermissionsAsync();
   return requested.status === 'granted';
@@ -202,44 +203,6 @@ export async function cancelDailyReminder(): Promise<DailyReminderSettings> {
   return nextSettings;
 }
 
-/**
- * 7-1: 実機でローカル通知を3秒後にテスト送信する
- */
-export async function sendTestLocalNotification(): Promise<{ ok: boolean; error?: string }> {
-  if (Platform.OS === 'web') {
-    return { ok: false, error: i18n.t('notifications.testWebUnsupported') };
-  }
-
-  configureNotificationHandler();
-  const channelReady = await ensureNotificationChannels();
-
-  const granted = await ensureNotificationPermission();
-  if (!granted) {
-    return { ok: false, error: i18n.t('notifications.testPermissionNeeded') };
-  }
-
-  try {
-    await scheduleNotificationAsync({
-      content: {
-        title: i18n.t('notifications.testTitle'),
-        body: i18n.t('notifications.testBody'),
-        sound: true,
-        data: { screen: 'home', type: 'test_reminder' },
-      },
-      trigger: {
-        type: SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: 3,
-        ...(Platform.OS === 'android' && channelReady ? { channelId: DAILY_CHANNEL_ID } : {}),
-      },
-    });
-
-    return { ok: true };
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: i18n.t('notifications.testScheduleFailed', { detail }) };
-  }
-}
-
 function getEasProjectId(): string | null {
   const fromEasConfig = (Constants as { easConfig?: { projectId?: string } }).easConfig?.projectId;
   const fromExtra = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)
@@ -250,7 +213,9 @@ function getEasProjectId(): string | null {
 /**
  * 7-2: Expo Push Token を取得して Supabase profiles.expo_push_token に保存する
  */
-export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
+export async function registerForPushNotificationsAsync(options?: {
+  promptIfNeeded?: boolean;
+}): Promise<PushRegistrationResult> {
   if (Platform.OS === 'web') {
     return { status: 'web_unsupported', token: null };
   }
@@ -275,7 +240,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
   configureNotificationHandler();
   await ensureNotificationChannels();
 
-  const granted = await ensureNotificationPermission();
+  const granted = await ensureNotificationPermission(options?.promptIfNeeded ?? true);
   if (!granted) {
     return {
       status: 'permission_denied',
@@ -298,9 +263,16 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
     const token = tokenRes.data;
 
     if (supabase && token) {
-      await supabase.rpc('upsert_push_token', {
+      const { error } = await supabase.rpc('upsert_push_token', {
         p_expo_push_token: token,
       });
+      if (error) {
+        return {
+          status: 'error',
+          token: null,
+          message: i18n.t('notifications.pushRegisterFailed', { detail: error.message }),
+        };
+      }
     }
 
     return { status: 'registered', token };
@@ -311,6 +283,26 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
       token: null,
       message: i18n.t('notifications.pushRegisterFailed', { detail }),
     };
+  }
+}
+
+/**
+ * 7-2: Supabase profiles.expo_push_token を解除してパートナー回答通知を停止する
+ */
+export async function unregisterPushNotificationsAsync(): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: true };
+
+  try {
+    const { error } = await supabase.rpc('upsert_push_token', {
+      p_expo_push_token: null,
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: detail };
   }
 }
 

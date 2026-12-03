@@ -537,17 +537,17 @@ export default function HomeScreen() {
 
                 {isPairPremium ? (
                   <TouchableOpacity
-                    style={styles.pastCatchUpPrimaryBtn}
-                    activeOpacity={0.85}
+                    style={styles.pastCatchUpSubtleBtn}
+                    activeOpacity={0.78}
                     onPress={() =>
                       router.push({ pathname: '/history', params: { openCalendar: '1' } })
                     }
                   >
-                    <Ionicons name="calendar-outline" size={15} color="#FFFFFF" />
-                    <Text style={styles.pastCatchUpPrimaryBtnText}>
+                    <Ionicons name="calendar-outline" size={14} color="#8C6B3D" />
+                    <Text style={styles.pastCatchUpSubtleBtnText}>
                       {t('home.pastCatchUp.ctaPremium')}
                     </Text>
-                    <Ionicons name="chevron-forward" size={14} color="#FFFFFF" />
+                    <Ionicons name="chevron-forward" size={13} color="#A3875D" />
                   </TouchableOpacity>
                 ) : (
                   <View style={styles.pastCatchUpActions}>
@@ -2038,15 +2038,25 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 8,
   },
-  pastCatchUpPrimaryBtn: {
+  pastCatchUpSubtleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingVertical: 11,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E4D0B1',
+    borderRadius: 11,
+    paddingVertical: 9.5,
     paddingHorizontal: 12,
+  },
+  pastCatchUpSubtleBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#7A5B32',
+    flexShrink: 1,
+    textAlign: 'center',
+    lineHeight: 17,
   },
   pastCatchUpPrimaryBtnText: {
     fontSize: 11.5,

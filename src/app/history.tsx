@@ -441,10 +441,10 @@ export default function HistoryScreen() {
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.8}
-          onPress={() => router.back()}
+          onPress={() => router.dismissTo('/')}
         >
           <Ionicons name="arrow-back" size={16} color={COLORS.text} />
-          <Text style={styles.backButtonText}>{t('common.back')}</Text>
+          <Text style={styles.backButtonText}>{t('common.backHome')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
