@@ -25,7 +25,8 @@
     "daysSpan_other": "{{count}}日分",
     "questionsCount_other": "{{count}}問",
     "remainingQuestions_other": "残り{{count}}問",
-    "itemsCount_other": "全 {{count}}件"
+    "itemsCount_other": "全 {{count}}件",
+    "nextQuestionsNotice": "次の3問は 0:00 に更新されます"
   },
   "nav": {
     "home": "Kotaeai",
@@ -170,7 +171,7 @@
     "start": "はじめる",
     "step1": {
       "title": "4方向スワイプで直感回答",
-      "subtitle": "毎日の3問に上下左右スワイプで答えます",
+      "subtitle": "毎日 0:00 に届く3問に上下左右スワイプで答えます",
       "up": "上へスワイプ",
       "down": "下へスワイプ",
       "left": "左へ",
@@ -198,7 +199,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "{{date}} のお題",
+    "todayTopicDate": "{{date}} のお題・毎日 0:00 更新",
     "todayQuestionsTitle_other": "今日の{{count}}問",
     "status": {
       "unanswered": "未回答",
@@ -517,7 +518,7 @@
     "reminder": {
       "title": "毎日の質問リマインダー",
       "subtitle": "端末ローカル通知（サーバー不要）",
-      "desc": "毎日決まった時刻に「今日の3問が届きました」と端末からお知らせします。",
+      "desc": "毎日決まった時刻に「今日の3問が届きました」と端末からお知らせします（質問は毎日 0:00 に更新されます）。",
       "timeLabel": "通知する時刻",
       "errorTitle": "通知設定エラー",
       "enableFailed": "リマインダーの設定に失敗しました。",

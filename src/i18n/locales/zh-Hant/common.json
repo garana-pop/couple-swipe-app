@@ -25,7 +25,8 @@
     "daysSpan_other": "{{count}} 天份",
     "questionsCount_other": "{{count}} 題",
     "remainingQuestions_other": "剩餘 {{count}} 題",
-    "itemsCount_other": "共 {{count}} 筆"
+    "itemsCount_other": "共 {{count}} 筆",
+    "nextQuestionsNotice": "下組 3 道題將於 0:00 更新"
   },
   "nav": {
     "home": "Kotaeai",
@@ -170,7 +171,7 @@
     "start": "開始使用",
     "step1": {
       "title": "四方向滑動，憑直覺作答",
-      "subtitle": "每天 3 題，上下左右輕滑選出你的答案",
+      "subtitle": "每天 0:00 送達 3 題，上下左右輕滑選出你的答案",
       "up": "向上滑動",
       "down": "向下滑動",
       "left": "向左滑",
@@ -198,7 +199,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "{{date}} 的題目",
+    "todayTopicDate": "{{date}} 的題目 · 每日 0:00 更新",
     "todayQuestionsTitle_other": "今日的 {{count}} 個問題",
     "status": {
       "unanswered": "未回答",
@@ -517,7 +518,7 @@
     "reminder": {
       "title": "每日問題提醒",
       "subtitle": "裝置本機通知（不需伺服器）",
-      "desc": "每天在設定的時間透過裝置提醒你「今天的 3 個問題已送達」。",
+      "desc": "每天在設定的時間透過裝置提醒你「今天的 3 個問題已送達」（題目每日 0:00 更新）。",
       "timeLabel": "提醒時間",
       "errorTitle": "通知設定錯誤",
       "enableFailed": "無法啟用每日提醒。",

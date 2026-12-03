@@ -25,7 +25,8 @@
     "daysSpan_other": "{{count}}天",
     "questionsCount_other": "{{count}}题",
     "remainingQuestions_other": "还剩{{count}}题",
-    "itemsCount_other": "共 {{count}} 条"
+    "itemsCount_other": "共 {{count}} 条",
+    "nextQuestionsNotice": "下组 3 道题将于 0:00 更新"
   },
   "nav": {
     "home": "Kotaeai",
@@ -170,7 +171,7 @@
     "start": "开始体验",
     "step1": {
       "title": "四向滑动，凭直觉作答",
-      "subtitle": "每天 3 道题，上下左右轻滑即可回答",
+      "subtitle": "每天 0:00 送达 3 道题，上下左右轻滑即可回答",
       "up": "向上滑",
       "down": "向下滑",
       "left": "向左",
@@ -198,7 +199,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "{{date}} 问答",
+    "todayTopicDate": "{{date}} 问答 · 每日 0:00 更新",
     "todayQuestionsTitle_other": "今日 {{count}} 题",
     "status": {
       "unanswered": "未回答",
@@ -517,7 +518,7 @@
     "reminder": {
       "title": "每日问答提醒",
       "subtitle": "设备本地通知（无需联网）",
-      "desc": "每天在设定的时间通过本机通知提醒你“今日 3 题已送达”。",
+      "desc": "每天在设定的时间通过本机通知提醒你“今日 3 题已送达”（题目每日 0:00 更新）。",
       "timeLabel": "提醒时间",
       "errorTitle": "通知设置出错",
       "enableFailed": "开启每日提醒失败。",

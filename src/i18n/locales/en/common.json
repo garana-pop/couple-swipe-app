@@ -30,7 +30,8 @@
     "remainingQuestions_one": "{{count}} left",
     "remainingQuestions_other": "{{count}} left",
     "itemsCount_one": "{{count}} total",
-    "itemsCount_other": "{{count}} total"
+    "itemsCount_other": "{{count}} total",
+    "nextQuestionsNotice": "Next 3 questions refresh at 0:00"
   },
   "nav": {
     "home": "Kotaeai",
@@ -177,7 +178,7 @@
     "start": "Get Started",
     "step1": {
       "title": "4-Way Swipe Answers",
-      "subtitle": "Answer 3 daily questions with a quick swipe",
+      "subtitle": "Answer 3 new questions delivered daily at 0:00 with a quick swipe",
       "up": "Swipe Up",
       "down": "Swipe Down",
       "left": "Left",
@@ -205,7 +206,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "{{date}} Quiz",
+    "todayTopicDate": "{{date}} Quiz • Updates daily at 0:00",
     "todayQuestionsTitle_one": "Today's {{count}} Question",
     "todayQuestionsTitle_other": "Today's {{count}} Questions",
     "status": {
@@ -553,7 +554,7 @@
     "reminder": {
       "title": "Daily Quiz Reminder",
       "subtitle": "Local device notification",
-      "desc": "Sends a daily reminder on your device at your preferred time when today's 3 questions are ready.",
+      "desc": "Sends a daily reminder on your device at your preferred time when today's 3 questions are ready (questions refresh daily at 0:00).",
       "timeLabel": "Reminder Time",
       "errorTitle": "Notification Error",
       "enableFailed": "Failed to enable daily reminder.",

@@ -30,7 +30,8 @@
     "remainingQuestions_one": "{{count}} restante",
     "remainingQuestions_other": "{{count}} restantes",
     "itemsCount_one": "{{count}} au total",
-    "itemsCount_other": "{{count}} au total"
+    "itemsCount_other": "{{count}} au total",
+    "nextQuestionsNotice": "Les 3 prochaines questions arrivent à 0:00"
   },
   "nav": {
     "home": "Kotaeai",
@@ -177,7 +178,7 @@
     "start": "C'est parti",
     "step1": {
       "title": "Réponds en un swipe",
-      "subtitle": "3 questions par jour, 4 directions au choix",
+      "subtitle": "3 nouvelles questions chaque jour à 0:00, 4 directions au choix",
       "up": "En haut",
       "down": "En bas",
       "left": "Gauche",
@@ -205,7 +206,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "Quiz du {{date}}",
+    "todayTopicDate": "Quiz du {{date}} • Mise à jour à 0:00",
     "todayQuestionsTitle_one": "{{count}} question aujourd'hui",
     "todayQuestionsTitle_other": "Les {{count}} questions du jour",
     "status": {
@@ -553,7 +554,7 @@
     "reminder": {
       "title": "Rappel quotidien du quiz",
       "subtitle": "Notification locale sur l'appareil",
-      "desc": "Envoie un rappel chaque jour à l'heure de ton choix dès que les 3 questions du jour sont prêtes.",
+      "desc": "Envoie un rappel chaque jour à l'heure de ton choix dès que les 3 questions du jour sont prêtes (renouvelées chaque jour à 0:00).",
       "timeLabel": "Heure du rappel",
       "errorTitle": "Erreur de notification",
       "enableFailed": "Impossible d'activer le rappel quotidien.",

@@ -25,7 +25,8 @@
     "daysSpan_other": "{{count}}일치",
     "questionsCount_other": "{{count}}문항",
     "remainingQuestions_other": "{{count}}문항 남음",
-    "itemsCount_other": "총 {{count}}건"
+    "itemsCount_other": "총 {{count}}건",
+    "nextQuestionsNotice": "다음 3문항은 0:00에 업데이트돼요"
   },
   "nav": {
     "home": "Kotaeai",
@@ -170,7 +171,7 @@
     "start": "시작하기",
     "step1": {
       "title": "4방향 스와이프로 직관 답변",
-      "subtitle": "매일 3개 질문에 상하좌우 스와이프로 답해요",
+      "subtitle": "매일 0:00에 도착하는 3문항에 상하좌우 스와이프로 답해요",
       "up": "위로 스와이프",
       "down": "아래로 스와이프",
       "left": "왼쪽",
@@ -198,7 +199,7 @@
     }
   },
   "home": {
-    "todayTopicDate": "{{date}} 질문",
+    "todayTopicDate": "{{date}} 질문 · 매일 0:00 업데이트",
     "todayQuestionsTitle_other": "오늘의 {{count}}문항",
     "status": {
       "unanswered": "미답변",
@@ -517,7 +518,7 @@
     "reminder": {
       "title": "매일 질문 리마인더",
       "subtitle": "기기 로컬 알림 (서버 불필요)",
-      "desc": "매일 설정한 시간에 '오늘의 질문 3개가 도착했어요' 알림을 기기에서 보내드려요.",
+      "desc": "매일 설정한 시간에 '오늘의 질문 3개가 도착했어요' 알림을 기기에서 보내드려요 (질문은 매일 0:00에 업데이트됩니다).",
       "timeLabel": "알림 시간",
       "errorTitle": "알림 설정 오류",
       "enableFailed": "리마인더 설정에 실패했어요.",

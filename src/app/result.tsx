@@ -572,6 +572,15 @@ export default function ResultScreen() {
         <Text style={styles.homeButtonText}>{t('result.backHome')}</Text>
       </TouchableOpacity>
 
+      {!isPastResult && (
+        <View style={styles.nextQuestionsNoticeRow}>
+          <Ionicons name="time-outline" size={13} color={COLORS.textMuted} />
+          <Text style={styles.nextQuestionsNoticeText}>
+            {t('common.nextQuestionsNotice')}
+          </Text>
+        </View>
+      )}
+
       {/* シェア用「一致率カード」モーダル */}
       <Modal
         visible={isShareModalVisible}
@@ -1069,6 +1078,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.text,
     lineHeight: 20,
+  },
+  nextQuestionsNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 12,
+  },
+  nextQuestionsNoticeText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+    lineHeight: 16,
   },
   shareModalOverlay: {
     flex: 1,

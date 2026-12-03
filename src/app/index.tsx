@@ -336,6 +336,15 @@ export default function HomeScreen() {
         <Text style={styles.mainButtonText}>{getQuizButtonText()}</Text>
         <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
       </TouchableOpacity>
+
+      {!isDemoMode && isMyCompleted && isPartnerCompleted && (
+        <View style={styles.nextQuestionsNoticeRow}>
+          <Ionicons name="time-outline" size={13} color={COLORS.textMuted} />
+          <Text style={styles.nextQuestionsNoticeText}>
+            {t('common.nextQuestionsNotice')}
+          </Text>
+        </View>
+      )}
     </View>
   );
 
@@ -1674,6 +1683,19 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'center',
     lineHeight: 21,
+  },
+  nextQuestionsNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 10,
+  },
+  nextQuestionsNoticeText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+    lineHeight: 16,
   },
   modalOverlay: {
     flex: 1,
