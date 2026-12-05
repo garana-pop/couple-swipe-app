@@ -248,7 +248,8 @@
       "enterCodeLabel": "パートナーの招待コード／再連携コードを入力して参加：",
       "codePlaceholder": "例: K7M9P2X4",
       "connectBtn": "連携する",
-      "share": "招待リンクを共有"
+      "share": "招待リンクを共有",
+      "autoFilledHint": "招待リンクからコードを入力しました。「連携する」を押して完了してください。"
     },
     "menu": {
       "title": "メニュー",
@@ -426,7 +427,7 @@
       "ringLabel": "一致率",
       "streak_other": "連続 {{count}}日達成中",
       "footerTag": "#{{brand}} ・ ふたりの価値観診断",
-      "privacyHint": "※ 個別の回答内容は含まれないため、このままスクショして SNS やメッセージアプリで綺麗に共有できます。",
+      "privacyHint": "※ 個別の回答内容は含まれないため、プライバシーを守ったまま画像やテキストで綺麗に共有できます。",
       "actionBtn": "SNS・メッセージでテキストシェア",
       "copiedTitle": "シェア文をコピーしました",
       "copiedBody": "SNS やメッセージアプリにそのまま貼り付けて共有できます。",
@@ -435,7 +436,12 @@
       "textHeader": "✦ {{brand}}（{{date}}）",
       "textRate": "{{me}} & {{partner}} の一致率は {{percentage}}%（{{matched}}/{{total}}問一致）！",
       "textStreak_other": "🔥 連続 {{count}}日達成中",
-      "textHashtags": "#{{brand}} #カップル診断"
+      "textHashtags": "#{{brand}} #カップル診断",
+      "imageActionBtn": "一致率カードを画像でシェア",
+      "imageSharing": "画像を準備しています...",
+      "imageDialogTitle": "{{brand}} の一致率カードをシェア",
+      "imageErrorTitle": "画像シェアエラー",
+      "imageErrorBody": "画像を生成・共有できませんでした。下のテキストシェアをお試しください。"
     },
     "shareQuickA11y": "テキストでそのまま共有"
   },

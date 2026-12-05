@@ -261,7 +261,8 @@
       "enterCodeLabel": "Saisis le code d'invitation ou de reconnexion :",
       "codePlaceholder": "ex. K7M9P2X4",
       "connectBtn": "Relier",
-      "share": "Partager le lien d'invitation"
+      "share": "Partager le lien d'invitation",
+      "autoFilledHint": "Code rempli depuis votre lien d'invitation. Appuyez sur Associer pour terminer."
     },
     "menu": {
       "title": "Menu",
@@ -446,7 +447,7 @@
       "streak_one": "{{count}} jour de suite",
       "streak_other": "{{count}} jours de suite",
       "footerTag": "#{{brand}} · Quiz de couple",
-      "privacyHint": "* Les réponses détaillées restent masquées : tu peux faire une capture d'écran et la partager en toute tranquillité.",
+      "privacyHint": "* Les réponses individuelles n'apparaissent pas : vous pouvez partager cette carte en image ou en texte en toute sérénité.",
       "actionBtn": "Partager en texte",
       "copiedTitle": "Texte copié",
       "copiedBody": "Colle-le dans ton appli de messagerie ou sur tes réseaux pour le partager.",
@@ -456,7 +457,12 @@
       "textRate": "{{me}} & {{partner}} ont fait {{percentage}} % de match ({{matched}}/{{total}} en commun) !",
       "textStreak_one": "🔥 {{count}} jour de suite",
       "textStreak_other": "🔥 {{count}} jours de suite",
-      "textHashtags": "#{{brand}} #QuizCouple"
+      "textHashtags": "#{{brand}} #QuizCouple",
+      "imageActionBtn": "Partager la carte en image",
+      "imageSharing": "Préparation de l'image...",
+      "imageDialogTitle": "Partager la carte {{brand}}",
+      "imageErrorTitle": "Erreur de partage d'image",
+      "imageErrorBody": "Impossible de créer ou partager l'image. Essayez le partage en texte ci-dessous."
     },
     "shareQuickA11y": "Partager rapidement en texte"
   },

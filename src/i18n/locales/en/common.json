@@ -261,7 +261,8 @@
       "enterCodeLabel": "Enter partner's invite or relink code:",
       "codePlaceholder": "e.g. K7M9P2X4",
       "connectBtn": "Pair",
-      "share": "Share invite link"
+      "share": "Share invite link",
+      "autoFilledHint": "Code filled from your invite link. Tap Connect to finish pairing."
     },
     "menu": {
       "title": "Menu",
@@ -446,7 +447,7 @@
       "streak_one": "{{count}} day streak",
       "streak_other": "{{count}} day streak",
       "footerTag": "#{{brand}} · Couples Values Quiz",
-      "privacyHint": "* Individual answers are not shown, so it's safe to screenshot and share on social media or chat.",
+      "privacyHint": "* Individual answers are never shown, so you can safely share this card as an image or text.",
       "actionBtn": "Share as Text",
       "copiedTitle": "Copied Share Text",
       "copiedBody": "Paste it into your favorite chat or social app to share.",
@@ -456,7 +457,12 @@
       "textRate": "{{me}} & {{partner}} scored {{percentage}}% ({{matched}}/{{total}} matched)!",
       "textStreak_one": "🔥 {{count}} day streak",
       "textStreak_other": "🔥 {{count}} day streak",
-      "textHashtags": "#{{brand}} #CouplesQuiz"
+      "textHashtags": "#{{brand}} #CouplesQuiz",
+      "imageActionBtn": "Share Card as Image",
+      "imageSharing": "Preparing image...",
+      "imageDialogTitle": "Share {{brand}} Match Card",
+      "imageErrorTitle": "Image Share Error",
+      "imageErrorBody": "Could not capture or share the image. Please try text share below."
     },
     "shareQuickA11y": "Quick share as text"
   },

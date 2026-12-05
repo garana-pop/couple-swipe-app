@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -14,6 +14,7 @@ import {
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
@@ -24,6 +25,13 @@ import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
 import { APP_DISPLAY_NAME, APP_SHORT_NAME, getAppStoreShareUrl } from '../lib/links';
 import { showAlert } from '../lib/alert';
+import { maybeRequestMilestoneStoreReview } from '../lib/storeReview';
+import {
+  captureViewAsPng,
+  type CaptureViewRef,
+  isNativeImageCaptureSupported,
+  safeReleaseCapture,
+} from '../lib/viewShot';
 import { DayQuizData, Question, SwipeDirection } from '../types';
 
 export default function ResultScreen() {
@@ -61,6 +69,17 @@ export default function ResultScreen() {
   const [loadingPast, setLoadingPast] = useState(isPastResult);
   const [isShareModalVisible, setIsShareModalVisible] = useState(false);
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
+  const [sharingImage, setSharingImage] = useState(false);
+
+  const shareCardCaptureRef = useRef<CaptureViewRef | null>(null);
+  const lastCapturedUriRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      safeReleaseCapture(lastCapturedUriRef.current);
+      lastCapturedUriRef.current = null;
+    };
+  }, []);
 
   const getOverallMatchComment = (percentage: number, hasAnyBoth: boolean): string => {
     if (!hasAnyBoth) return t('result.comments.noBoth');
@@ -197,6 +216,71 @@ export default function ResultScreen() {
   );
   const isPerfectMatch =
     effectiveSummary.total > 0 && effectiveSummary.matchedCount === effectiveSummary.total;
+
+  // 連続 5 日・30 日・100 日達成時に、当日結果を見た直後へ控えめにインアプリレビューを案内
+  useEffect(() => {
+    if (
+      isPastResult ||
+      !isMyCompleted ||
+      !isPartnerCompleted ||
+      effectiveSummary.total <= 0 ||
+      !pairStats.isTodayIncludedInStreak ||
+      pairStats.currentStreak < 5 ||
+      isShareModalVisible ||
+      isCalendarVisible
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void maybeRequestMilestoneStoreReview(pairStats.currentStreak);
+    }, 1400);
+
+    return () => clearTimeout(timer);
+  }, [
+    isPastResult,
+    isMyCompleted,
+    isPartnerCompleted,
+    effectiveSummary.total,
+    pairStats.isTodayIncludedInStreak,
+    pairStats.currentStreak,
+    isShareModalVisible,
+    isCalendarVisible,
+  ]);
+
+  const handleShareImage = async () => {
+    if (sharingImage) return;
+    if (!isNativeImageCaptureSupported) {
+      await handleShareText();
+      return;
+    }
+
+    setSharingImage(true);
+    try {
+      const available = await Sharing.isAvailableAsync();
+      if (!available) {
+        await handleShareText();
+        return;
+      }
+
+      const prevUri = lastCapturedUriRef.current;
+      const uri = await captureViewAsPng(shareCardCaptureRef, 'kotaeai-match-card');
+      lastCapturedUriRef.current = uri;
+      if (prevUri && prevUri !== uri) {
+        safeReleaseCapture(prevUri);
+      }
+
+      await Sharing.shareAsync(uri, {
+        mimeType: 'image/png',
+        UTI: 'public.png',
+        dialogTitle: t('result.share.imageDialogTitle', { brand: APP_DISPLAY_NAME }),
+      });
+    } catch {
+      showAlert(t('result.share.imageErrorTitle'), t('result.share.imageErrorBody'));
+    } finally {
+      setSharingImage(false);
+    }
+  };
 
   const handleShareText = async () => {
     const streakLine =
@@ -616,70 +700,110 @@ export default function ResultScreen() {
           />
           <View style={styles.shareModalSheet}>
             <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-              <View style={[styles.shareCard, SHADOWS.darkCardFloating]}>
-                <View style={styles.shareCardAccent} />
-                <View style={styles.shareCardBody}>
-                  <View style={styles.shareCardTopRow}>
-                    <View style={styles.shareBrandPill}>
-                      <Ionicons name="layers-outline" size={11} color={COLORS.secondary} />
-                      <Text style={styles.shareBrandText}>{APP_SHORT_NAME}</Text>
+              <View
+                ref={shareCardCaptureRef}
+                collapsable={false}
+                style={styles.shareCardCaptureFrame}
+              >
+                <View style={[styles.shareCard, SHADOWS.darkCardFloating]}>
+                  <View style={styles.shareCardAccent} />
+                  <View style={styles.shareCardBody}>
+                    <View style={styles.shareCardTopRow}>
+                      <View style={styles.shareBrandPill}>
+                        <Ionicons name="layers-outline" size={11} color={COLORS.secondary} />
+                        <Text style={styles.shareBrandText}>{APP_SHORT_NAME}</Text>
+                      </View>
+                      <Text style={styles.shareDateText}>{shortTargetDate}</Text>
                     </View>
-                    <Text style={styles.shareDateText}>{shortTargetDate}</Text>
-                  </View>
 
-                  <Text style={styles.sharePairNames} numberOfLines={1}>
-                    {myName}  &  {partnerName}
-                  </Text>
-
-                  <View style={styles.shareRing}>
-                    <Text
-                      style={styles.shareRingLabel}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.75}
-                    >
-                      {t('result.share.ringLabel')}
+                    <Text style={styles.sharePairNames} numberOfLines={1}>
+                      {myName}  &  {partnerName}
                     </Text>
-                    <Text style={styles.shareRingPercent}>{effectiveSummary.percentage}%</Text>
-                    <Text
-                      style={styles.shareRingSub}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.72}
-                    >
-                      {t('result.matchedFraction', {
-                        matched: effectiveSummary.matchedCount,
-                        total: effectiveSummary.total,
-                      })}
-                    </Text>
-                  </View>
 
-                  {!isPastResult && pairStats.currentStreak > 0 && (
-                    <View style={styles.shareStreakChip}>
-                      <Ionicons name="flame" size={13} color={COLORS.secondary} />
-                      <Text style={styles.shareStreakText}>
-                        {t('result.share.streak', { count: pairStats.currentStreak })}
+                    <View style={styles.shareRing}>
+                      <Text
+                        style={styles.shareRingLabel}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.75}
+                      >
+                        {t('result.share.ringLabel')}
+                      </Text>
+                      <Text style={styles.shareRingPercent}>{effectiveSummary.percentage}%</Text>
+                      <Text
+                        style={styles.shareRingSub}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.72}
+                      >
+                        {t('result.matchedFraction', {
+                          matched: effectiveSummary.matchedCount,
+                          total: effectiveSummary.total,
+                        })}
                       </Text>
                     </View>
-                  )}
 
-                  <Text style={styles.shareCardComment}>{overallComment}</Text>
-                  <Text style={styles.shareCardFooterTag}>
-                    {t('result.share.footerTag', { brand: APP_SHORT_NAME })}
-                  </Text>
+                    {!isPastResult && pairStats.currentStreak > 0 && (
+                      <View style={styles.shareStreakChip}>
+                        <Ionicons name="flame" size={13} color={COLORS.secondary} />
+                        <Text style={styles.shareStreakText}>
+                          {t('result.share.streak', { count: pairStats.currentStreak })}
+                        </Text>
+                      </View>
+                    )}
+
+                    <Text style={styles.shareCardComment}>{overallComment}</Text>
+                    <Text style={styles.shareCardFooterTag}>
+                      {t('result.share.footerTag', { brand: APP_SHORT_NAME })}
+                    </Text>
+                  </View>
                 </View>
               </View>
 
               <Text style={styles.sharePrivacyHint}>{t('result.share.privacyHint')}</Text>
 
-              <TouchableOpacity
-                style={styles.shareActionBtn}
-                activeOpacity={0.85}
-                onPress={() => void handleShareText()}
-              >
-                <Ionicons name="paper-plane-outline" size={17} color="#FFFFFF" />
-                <Text style={styles.shareActionBtnText}>{t('result.share.actionBtn')}</Text>
-              </TouchableOpacity>
+              {isNativeImageCaptureSupported ? (
+                <>
+                  <TouchableOpacity
+                    style={[styles.shareActionBtn, sharingImage && styles.shareActionBtnDisabled]}
+                    activeOpacity={0.85}
+                    disabled={sharingImage}
+                    onPress={() => void handleShareImage()}
+                  >
+                    {sharingImage ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <Ionicons name="image-outline" size={17} color="#FFFFFF" />
+                    )}
+                    <Text style={styles.shareActionBtnText}>
+                      {sharingImage
+                        ? t('result.share.imageSharing')
+                        : t('result.share.imageActionBtn')}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.shareSecondaryActionBtn}
+                    activeOpacity={0.8}
+                    disabled={sharingImage}
+                    onPress={() => void handleShareText()}
+                  >
+                    <Ionicons name="paper-plane-outline" size={15} color={COLORS.primaryDark} />
+                    <Text style={styles.shareSecondaryActionBtnText}>
+                      {t('result.share.actionBtn')}
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity
+                  style={styles.shareActionBtn}
+                  activeOpacity={0.85}
+                  onPress={() => void handleShareText()}
+                >
+                  <Ionicons name="paper-plane-outline" size={17} color="#FFFFFF" />
+                  <Text style={styles.shareActionBtnText}>{t('result.share.actionBtn')}</Text>
+                </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 style={styles.shareCloseBtn}
@@ -1145,13 +1269,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  shareCardCaptureFrame: {
+    backgroundColor: COLORS.background,
+    padding: 8,
+    borderRadius: 24,
+    marginBottom: 8,
+  },
   shareCard: {
     backgroundColor: COLORS.darkCard,
     borderRadius: 22,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: COLORS.darkCardBorder,
-    marginBottom: 12,
   },
   shareCardAccent: {
     height: 5,
@@ -1276,6 +1405,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     marginBottom: 8,
   },
+  shareActionBtnDisabled: {
+    opacity: 0.7,
+  },
   shareActionBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
@@ -1283,6 +1415,27 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'center',
     lineHeight: 19,
+  },
+  shareSecondaryActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    marginBottom: 6,
+  },
+  shareSecondaryActionBtnText: {
+    color: COLORS.primaryDark,
+    fontSize: 12.5,
+    fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
+    lineHeight: 18,
   },
   shareCloseBtn: {
     alignItems: 'center',

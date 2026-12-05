@@ -130,6 +130,58 @@
     .gp-btn-sub { font-size: 10px; letter-spacing: 0.04em; opacity: 0.84; }
     .gp-btn-main { font-size: 17px; font-weight: 800; margin-top: 2px; }
     .hero-meta { font-size: 12.5px; color: var(--light); margin: 10px 0 0; }
+    .invite-banner {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid #F2CFC2;
+      border-radius: 22px;
+      padding: 22px 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .invite-banner.visible { display: block; }
+    .invite-banner-label { font-size: 12px; font-weight: 800; color: var(--primary-dark); margin: 0 0 10px; }
+    .invite-code-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px 8px 16px;
+      margin-bottom: 14px;
+    }
+    .invite-code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--primary-dark);
+    }
+    .invite-copy-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .invite-open-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(217, 117, 89, 0.24);
+    }
+    .invite-open-btn:hover { background: var(--primary-dark); }
+    .invite-hint { margin: 10px auto 0; max-width: 480px; font-size: 12px; color: var(--muted); }
     .section { margin-bottom: 36px; }
     .section-head { text-align: center; margin-bottom: 18px; }
     .section-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: var(--primary); text-transform: uppercase; margin-bottom: 4px; }
@@ -192,6 +244,18 @@
   </header>
 
   <main>
+    <section class="invite-banner" id="invite-banner" aria-live="polite">
+      <p class="invite-banner-label">Your partner sent you an invite code</p>
+      <div class="invite-code-row">
+        <span class="invite-code-val" id="invite-code-val"></span>
+        <button type="button" class="invite-copy-btn" id="invite-copy-btn">Copy</button>
+      </div>
+      <div>
+        <a class="invite-open-btn" id="invite-open-btn" href="#">Open in App (Auto-fill Code)</a>
+      </div>
+      <p class="invite-hint">If Kotaeai is not installed yet, you will be directed to Google Play. You can also copy the code above and paste it after installing.</p>
+    </section>
+
     <section class="hero">
       <img class="hero-icon" src="../assets/app-icon.png" alt="Kotaeai" width="78" height="78" />
       <div><span class="hero-pill">Android App for Couples</span></div>
@@ -246,5 +310,39 @@
 
     <footer>&copy; 2026 Kotaeai (garana-pop)</footer>
   </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get('code') || params.get('invite') || '';
+      var code = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 4 || code.length > 16) return;
+
+      var banner = document.getElementById('invite-banner');
+      var codeEl = document.getElementById('invite-code-val');
+      var copyBtn = document.getElementById('invite-copy-btn');
+      var openBtn = document.getElementById('invite-open-btn');
+      if (!banner || !codeEl || !copyBtn || !openBtn) return;
+
+      var storeUrl = 'https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp';
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      var encodedCode = encodeURIComponent(code);
+      var deepLink = isAndroid
+        ? 'intent://?code=' + encodedCode + '#Intent;scheme=couple-swipe-app;package=com.garanapop.coupleswipeapp;S.browser_fallback_url=' + encodeURIComponent(storeUrl) + ';end'
+        : 'couple-swipe-app://?code=' + encodedCode;
+
+      codeEl.textContent = code;
+      openBtn.setAttribute('href', deepLink);
+      banner.classList.add('visible');
+
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 2000);
+          }).catch(function () {});
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

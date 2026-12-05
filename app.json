@@ -26,6 +26,7 @@
     },
     "android": {
       "package": "com.garanapop.coupleswipeapp",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E06D53",
@@ -72,7 +73,8 @@
           "imageWidth": 200,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "extra": {
       "router": {

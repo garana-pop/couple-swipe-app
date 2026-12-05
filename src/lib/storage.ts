@@ -8,6 +8,7 @@ const KEYS = {
   EXTRA_QUESTIONS_SYNC: 'couple_swipe:extra_questions_sync_v1',
   DAILY_REMINDER: 'couple_swipe:daily_reminder_v1',
   PARTNER_NOTIFICATION_ENABLED: 'couple_swipe:partner_notification_enabled_v1',
+  REVIEW_PROMPTED_MILESTONES: 'couple_swipe:review_prompted_milestones_v1',
 } as const;
 
 export const DEFAULT_PARTNER_NOTIFICATION_ENABLED = true;
@@ -145,6 +146,28 @@ export async function getPartnerNotificationEnabled(): Promise<boolean> {
 export async function setPartnerNotificationEnabled(enabled: boolean): Promise<void> {
   try {
     await AsyncStorage.setItem(KEYS.PARTNER_NOTIFICATION_ENABLED, enabled ? 'true' : 'false');
+  } catch {
+    // ストレージ保存失敗時は無視
+  }
+}
+
+export async function getPromptedReviewMilestones(): Promise<number[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.REVIEW_PROMPTED_MILESTONES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  } catch {
+    return [];
+  }
+}
+
+export async function markReviewMilestonesPrompted(milestones: number[]): Promise<void> {
+  try {
+    const existing = await getPromptedReviewMilestones();
+    const merged = Array.from(new Set([...existing, ...milestones])).sort((a, b) => a - b);
+    await AsyncStorage.setItem(KEYS.REVIEW_PROMPTED_MILESTONES, JSON.stringify(merged));
   } catch {
     // ストレージ保存失敗時は無視
   }

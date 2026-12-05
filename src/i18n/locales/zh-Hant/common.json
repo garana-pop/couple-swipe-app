@@ -248,7 +248,8 @@
       "enterCodeLabel": "輸入伴侶的邀請碼或重新配對碼加入：",
       "codePlaceholder": "例如：K7M9P2X4",
       "connectBtn": "立即配對",
-      "share": "分享邀請連結"
+      "share": "分享邀請連結",
+      "autoFilledHint": "已透過邀請連結自動填入邀請碼，點擊「綁定」即可完成配對。"
     },
     "menu": {
       "title": "選單",
@@ -426,7 +427,7 @@
       "ringLabel": "默契率",
       "streak_other": "已連續 {{count}} 天",
       "footerTag": "#{{brand}} · 雙人價值觀默契測驗",
-      "privacyHint": "※ 卡片不包含個別題目的回答內容，可直接截圖分享到社群或聊天室喔！",
+      "privacyHint": "※ 不含個別作答內容，可安心以圖片或文字方式分享。",
       "actionBtn": "以文字分享到社群或聊天室",
       "copiedTitle": "已複製分享文字",
       "copiedBody": "可直接貼到社群媒體或聊天室分享。",
@@ -435,7 +436,12 @@
       "textHeader": "✦ {{brand}}（{{date}}）",
       "textRate": "{{me}} & {{partner}} 的今日默契率 {{percentage}}%（{{matched}}/{{total}} 題一致）！",
       "textStreak_other": "🔥 已連續 {{count}} 天達陣",
-      "textHashtags": "#{{brand}} #情侶默契測驗"
+      "textHashtags": "#{{brand}} #情侶默契測驗",
+      "imageActionBtn": "以圖片分享默契卡片",
+      "imageSharing": "正在準備圖片...",
+      "imageDialogTitle": "分享 {{brand}} 默契度卡片",
+      "imageErrorTitle": "圖片分享失敗",
+      "imageErrorBody": "無法產生或分享圖片，請改用下方的文字分享。"
     },
     "shareQuickA11y": "一鍵分享文字"
   },

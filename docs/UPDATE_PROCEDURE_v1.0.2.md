@@ -2,7 +2,7 @@
 
 - **実施予定日**: 2026年12月9日（水）
 - **対象バージョン**: `1.0.2`（`versionCode: 10` 予定 ※EAS `autoIncrement` で採番）
-- **対象 Git コミット**: `cb0b8c1` 〜 `23b0354`（＋ 12/9 までの追加改善を随時反映）
+- **対象 Git コミット**: `cb0b8c1` 〜 最新 `main`（＋ 12/9 までの追加改善を随時反映）
 - **位置づけ**: 14日間クローズドテスト中の **第2回アップデート**（UI/UXの洗練・通知設定の改善・通信と応答性の最適化）
 - **運用メモ**: このドキュメントは **生きた手順書（ドラフト）** です。12/9 のビルド・提出までに機能改善や修正を行うたびに、「0. 変更・改善ログ」「3. リリースノート」「4. 確認チェックリスト」「5. テスター案内文」「6. 申請用メモ」を随時追記・更新します。
 
@@ -18,6 +18,10 @@
 | 2026/12/03 | `b049b48` | 通知設定改善 | **設定画面（パートナーの回答通知）**: 「プッシュ通知トークンを登録・更新」ボタンを削除し、「パートナーが回答し終えたら通知する」ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）に変更（全8言語対応） |
 | 2026/12/03 | `b049b48` | UI/UX改善 | **過去の回答比較画面**: 画面下部の「← 戻る」を「← ホームへ戻る」へ変更し、どの経路から遷移してもホームへ戻れるよう改善 |
 | 2026/12/03 | `23b0354` | UI/UX改善 | **毎日 0:00 更新の明記（全8言語対応）**: 設定画面リマインダー説明、ホーム画面の「今日の3問」日付サブタイトル＆双方回答完了時のボタン下案内、当日結果画面の下部案内、チュートリアル Step 1 に毎日 0:00 更新であることを明記 |
+| 2026/12/05 | `d504502` | 共有・導線改善 | **招待＆結果の控えめ1タップ共有（全8言語対応）**: ホーム画面の招待コード横に控えめな共有アイコンボタンを追加＆メニュー「招待コードを共有」を1タップ共有化（招待コード＋ストア URL 付き）。結果画面のテキストシェアにストア URL を追記し、「一致率カードをシェアする」横に控えめな1タップテキスト共有アイコンを追加（あわせて LP・ASO 文面も整備） |
+| 2026/12/05 | 本コミット | 共有・導線・評価 | **一致率カードのワンタップ画像シェア（`react-native-view-shot` + `expo-sharing`）**: 結果画面のシェアモーダルから、プライバシー配慮の一致率カードを PNG 画像としてそのまま OS 共有シートへ1タップ送信可能に（Web はテキスト共有へ安全フォールバック） |
+| 2026/12/05 | 本コミット | オンボーディング | **招待リンクのディープリンク自動入力（`?code=XXXX`）**: `couple-swipe-app://?code=XXXX` および LP 招待リンク（`https://garana-pop.github.io/couple-swipe-app/?code=XXXX` → Android Intent ハンドオフ）から起動すると招待コード欄へ自動入力され、控えめな案内を表示（全8言語対応） |
+| 2026/12/05 | 本コミット | ASO・評価 | **インアプリレビュー誘導（`expo-store-review`）**: 連続 **5日・30日・100日** 達成時の当日結果表示直後に、OS 標準インアプリレビューをマイルストーンごとに最大1回だけ控えめに案内（`app.json` に `playStoreUrl` 設定済み） |
 | （追記欄） | `TBD` | — | *12/9 までに追加した改善・修正をここに追記* |
 
 ---
@@ -51,11 +55,12 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 - **`.aab` ダウンロード URL**: `TBD`
 - **EAS ビルドログ**: `TBD`
 
-### 1-4. バックエンド（Supabase）の状態
-- [ ] DB マイグレーション `20261202000000_security_hardening.sql` 本番適用状況を確認（未適用なら 12/9 前に適用）
-- [ ] DB マイグレーション `20261202000001_scale_query_optimization.sql` 本番適用状況を確認（未適用なら 12/9 前に適用）
-- [ ] Edge Functions（`generate-ai-report` / `notify-partner-answered` / `revenuecat-webhook` / `sync-subscription`）の最新デプロイ状況を確認
-- **補足（パートナー回答通知トグルについて）**: `b049b48` の ON/OFF トグルは既存の `upsert_push_token` RPC（`null` 指定による解除対応済み）と `notify-partner-answered` をそのまま利用するため、**追加のマイグレーションや Edge Function 改修は不要**です。
+### 1-4. バックエンド（Supabase）の状態（2026/12/05 本番実測確認済み）
+- [x] DB マイグレーション `20261202000000_security_hardening.sql` 本番適用済み確認（2026/12/05 Supabase `list_migrations` で確認）
+- [x] DB マイグレーション `20261202000001_scale_query_optimization.sql` 本番適用済み確認（2026/12/05 Supabase `list_migrations` で確認）
+- [x] Edge Functions 4関数すべて `ACTIVE` かつローカル最新コードと完全一致を確認（2026/12/05 実測：`generate-ai-report` v17 / `notify-partner-answered` v9 / `revenuecat-webhook` v8 / `sync-subscription` v7、いずれも 2026/12/02 20:24〜20:26 JST デプロイ済み）
+- **補足（稼働・容量チェック 2026/12/05 時点）**: `pg_cron` ジョブ `cleanup-inactive-pairs-weekly` は `active: true` で稼働中。DB 使用量は `13 MB / 500 MB`、Security / Performance Advisor ともに `ERROR` 0 件。
+- **補足（パートナー回答通知トグル・共有／レビュー／ディープリンクについて）**: `b049b48` の ON/OFF トグルは既存 RPC を利用し、1タップ画像シェア（`react-native-view-shot` / `expo-sharing`）・招待ディープリンク自動入力・インアプリレビュー（`expo-store-review`）はいずれもクライアント完結（12/9 の EAS 本番 AAB ビルドに自動同梱）のため、**追加のマイグレーションや Edge Function 改修は不要**です。
 - ※ 今後の追加改善で DB スキーマや Edge Function を変更した場合は、この欄に適用チェック項目を追記してください。
 
 ---
@@ -97,67 +102,59 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 ```xml
 <ja-JP>
 v1.0.2 の主な改善内容：
-・ホーム画面で「今日の3問」がより分かりやすいよう、過去未回答ボタンの配色を控えめに調整
-・毎日 0:00 に質問が更新されることをホーム・結果・リマインダー設定・チュートリアルに明記
-・毎日のリマインダー時刻ボタンを 02:00 / 07:00 / 12:00 / 18:00 / 22:00 に見直し、設定画面をすっきり整理
-・「パートナーの回答通知」を手動登録式から ON/OFF トグル（初期値 ON）に改善
-・「過去の回答比較」下部のボタンを「ホームへ戻る」に変更し、通信や更新処理も最適化
+・ホーム画面の配色を調整し「今日の3問」をより見やすく改善
+・毎日 0:00 の質問更新を各画面に明記し、リマインダー時刻変更とパートナー通知 ON/OFF トグル化を実施
+・一致率カードのワンタップ画像シェアに対応し、招待リンク（?code=）からのコード自動入力も追加
+・連続達成時のアプリ評価案内を追加し、履歴の導線と通信処理も最適化
 </ja-JP>
 <en-US>
 What's new in v1.0.2:
-- Toned down the past catch-up button on Home so today's quiz stands out
-- Clarified daily 0:00 question refreshes across Home, Results, Reminder settings, and Tutorial
-- Updated reminder presets to 02:00, 07:00, 12:00, 18:00, and 22:00, and streamlined Settings
-- Replaced manual push token setup with a simple ON/OFF toggle (ON by default)
-- Renamed Past Answers bottom button to "Back to Home" and optimized syncing
+- Toned down Home's catch-up button and clarified daily 0:00 question refreshes
+- Updated reminder presets (02:00/07:00/12:00/18:00/22:00) and switched partner alerts to an ON/OFF toggle
+- Added 1-tap Match Card image sharing and invite link deep-link code auto-fill
+- Added milestone in-app review prompts (5/30/100-day streaks) and optimized syncing & navigation
 </en-US>
 <fr-FR>
 Nouveautés v1.0.2 :
-- Bouton de rattrapage adouci sur l'accueil pour mettre en avant le quiz du jour
-- Indication claire de la mise à jour quotidienne à 0:00 (accueil, résultats, rappels, tutoriel)
-- Rappels ajustés à 02:00, 07:00, 12:00, 18:00 et 22:00, et réglages simplifiés
-- Remplacement du bouton push par un interrupteur ON/OFF (activé par défaut)
-- Bouton du bas de l'historique renommé en « Retour à l'accueil » et synchro optimisée
+- Accueil affiné et mise à jour quotidienne à 0:00 clarifiée
+- Rappels mis à jour (02:00/07:00/12:00/18:00/22:00) et interrupteur ON/OFF pour les alertes partenaire
+- Partage en 1 tap de la carte de match en image et remplissage auto du code via lien d'invitation
+- Invitation d'avis aux paliers de série (5/30/100 j) et synchronisation optimisée
 </fr-FR>
 <ko-KR>
 v1.0.2 주요 업데이트:
-- 홈 화면에서 '오늘의 3문항'이 더 돋보이도록 과거 미답변 버튼 디자인을 차분하게 조정
-- 매일 0:00 질문 업데이트 안내를 홈·결과·알림 설정·튜토리얼에 명확히 표기
-- 매일 알림 시간 버튼을 02:00 / 07:00 / 12:00 / 18:00 / 22:00으로 개편하고 설정 화면 정리
-- '파트너 답변 알림'을 토큰 등록 방식에서 간편한 ON/OFF 토글(기본값 ON)로 개선
-- '지난 답변 비교' 하단 버튼을 '홈으로 돌아가기'로 통일하고 동기화 최적화
+- 홈 화면 배색을 차분하게 정리하고 매일 0:00 질문 업데이트 안내를 명기
+- 알림 시간(02:00/07:00/12:00/18:00/22:00) 개편 및 파트너 알림 ON/OFF 토글화
+- 일치율 카드 원탭 이미지 공유 및 초대 링크(?code=) 자동 입력 추가
+- 연속 달성(5/30/100일) 인앱 리뷰 안내 추가 및 화면 동선·동기화 최적화
 </ko-KR>
 <ru-RU>
 Новое в v1.0.2:
-- Кнопка прошлых дней на главном экране стала спокойнее, акцент на вопросах дня
-- Добавлено указание об обновлении вопросов в 0:00 (главная, итоги, напоминания, обучение)
-- Обновлены пресеты напоминаний (02:00, 07:00, 12:00, 18:00, 22:00), настройки стали чище
-- Вместо регистрации токена добавлен переключатель уведомлений о партнёре (Вкл по умолчанию)
-- Кнопка внизу истории переименована в «На главную», оптимизирована синхронизация
+- Спокойный акцент на вопросах дня и чёткое указание обновления в 0:00
+- Новые пресеты напоминаний (02:00/07:00/12:00/18:00/22:00) и переключатель уведомлений о партнёре
+- Отправка карточки совпадений картинкой в 1 касание и автозаполнение кода по ссылке
+- Запрос оценки за серии (5/30/100 дней), улучшена навигация и синхронизация
 </ru-RU>
 <th-TH>
 อัปเดตใหม่ใน v1.0.2:
-- ปรับปุ่มตอบย้อนหลังหน้าหลักให้เรียบขึ้น เพื่อให้คำถามวันนี้เด่นชัด
-- ระบุเวลาอัปเดตคำถามทุกวัน 0:00 ชัดเจนในหน้าหลัก ผลลัพธ์ ตั้งค่าเตือน และแนะนำการใช้งาน
-- ปรับเวลาแจ้งเตือนเป็น 02:00 / 07:00 / 12:00 / 18:00 / 22:00 และจัดหน้าตั้งค่าให้กระชับ
-- เปลี่ยนปุ่มลงทะเบียนโทเค็นเป็นสวิตช์เปิด/ปิดแจ้งเตือนเมื่อคนรักตอบ (เปิดเป็นค่าเริ่มต้น)
-- ปรับปุ่มล่างหน้าเปรียบเทียบคำตอบเป็น "กลับหน้าหลัก" และเพิ่มความลื่นไหล
+- ปรับโทนปุ่มหน้าหลักให้เรียบขึ้นและระบุเวลาอัปเดตคำถาม 0:00 ชัดเจน
+- ปรับเวลาแจ้งเตือน (02:00/07:00/12:00/18:00/22:00) และเปลี่ยนแจ้งเตือนคนรักเป็นสวิตช์เปิด/ปิด
+- เพิ่มการแชร์การ์ดความเข้ากันเป็นรูปภาพในแตะเดียว และกรอกรหัสเชิญอัตโนมัติจากลิงก์
+- เพิ่มการขอรีวิวเมื่อครบสถิติต่อเนื่อง (5/30/100 วัน) และปรับปรุงการซิงก์
 </th-TH>
 <zh-CN>
 v1.0.2 更新内容：
-- 调整首页往期补答按钮样式，让“今日3题”的主操作更清晰突出
-- 在首页、结果页、提醒设置和新手引导中明确标注题目每日 0:00 更新
-- 将每日提醒快捷时间调整为 02:00 / 07:00 / 12:00 / 18:00 / 22:00，并精简设置页
-- 将“伴侣答题通知”由手动注册令牌改为直观的开关切换（默认开启）
-- 将“往期回答对比”底部按钮统一为“返回首页”，并优化同步性能
+- 调整首页配色突出“今日3题”，并在各页面明确标注每日 0:00 更新
+- 优化提醒时间（02:00/07:00/12:00/18:00/22:00），伴侣通知改为 ON/OFF 开关
+- 新增默契度卡片一键图片分享，以及通过邀请链接（?code=）自动填入邀请码
+- 新增连续打卡（5/30/100天）应用内评分引导，并优化历史页返回与同步性能
 </zh-CN>
 <zh-TW>
 v1.0.2 更新內容：
-- 調整首頁過往補答按鈕樣式，讓「今日 3 題」的主要操作更清楚突出
-- 在首頁、結果頁、提醒設定與操作導覽中明確標註題目每日 0:00 更新
-- 將每日提醒快捷時間調整為 02:00 / 07:00 / 12:00 / 18:00 / 22:00，並精簡設定頁
-- 將「伴侶回答通知」由手動註冊權杖改為直覺的開關切換（預設開啟）
-- 將「過往回答比較」底部按鈕統一為「回到首頁」，並最佳化同步效能
+- 調整首頁配色突顯「今日 3 題」，並在各頁面明確標註每日 0:00 更新
+- 調整提醒時間（02:00/07:00/12:00/18:00/22:00），伴侶通知改為 ON/OFF 開關
+- 新增默契度卡片一鍵圖片分享，以及透過邀請連結（?code=）自動填入邀請碼
+- 新增連續打卡（5/30/100天）應用程式內評分引導，並最佳化返回與同步效能
 </zh-TW>
 ```
 
@@ -181,6 +178,12 @@ Play Console で「公開済み（クローズドテスト）」になったら�
   - 当日の診断結果画面下部に「次の3問は 0:00 に更新されます」が表示される（過去日の結果画面には表示されない）
   - メニュー「アプリの使い方を見る」の Step 1 に「毎日 0:00 に届く3問に上下左右スワイプで答えます」と表示される
 - [ ] **過去の回答比較画面**: 下部ボタンが「← ホームへ戻る」になっており、タップすると確実にホーム画面へ戻る（AIレポートや待機画面経由で開いた場合もホームへ戻る）
+- [ ] **招待＆結果の1タップ共有・画像シェア・ディープリンク自動入力**:
+  - ペア未連携時の招待コード欄で「コピー」横の小さな共有アイコン（およびメニュー「招待コードを共有」）から、`?code=XXXX` 付きの招待リンク入り文面が1タップで共有できる
+  - 共有された招待リンク（`https://garana-pop.github.io/couple-swipe-app/?code=XXXX` または `couple-swipe-app://?code=XXXX`）を開き、アプリ起動時に招待コード入力欄へ自動入力＋控えめな案内が表示される
+  - 診断結果画面の一致率カードモーダルから「一致率カードを画像でシェア」をタップすると、PNG 画像が生成されて LINE・SNS 等の OS 共有シートが開く（下のテキストシェアおよび結果画面の1タップアイコンも正常動作する）
+- [ ] **インアプリレビュー誘導（連続 5・30・100 日達成時）**:
+  - 通常の当日結果画面でクラッシュや不要な表示がなく、連続 5 日・30 日・100 日達成時のみマイルストーンごとに最大1回だけ Google Play 標準レビュー導線が発火する設計になっていることを確認（※Google Play 側のクォータ仕様によりクローズドテスト環境ではダイアログ非表示になる場合があります）
 - [ ] **通信・画面更新の安定性**: 待機画面での相手回答待ちや、フォアグラウンド復帰時の最新データ反映がスムーズに動作する
 - [ ] *（今後追加した改善の確認項目をここに追記）*
 
@@ -201,6 +204,7 @@ Play Console で「公開済み（クローズドテスト）」になったら�
 ・毎日の質問リマインダーの時間選択を「02:00 / 07:00 / 12:00 / 18:00 / 22:00」に見直し、設定画面をすっきり整理しました
 ・「パートナーの回答通知」を、わかりやすい ON / OFF スイッチ（初期値 ON）で簡単に切り替えられるように改善しました
 ・「過去の回答比較」画面下部のボタンを「ホームへ戻る」に変更し、迷わずホームへ戻れるようにしました
+・一致率カードをそのまま画像で送れるワンタップ画像シェアと、招待リンクからのコード自動入力に対応しました
 ・裏側の通信や画面更新を最適化し、より軽快に動くよう改善しました
 
 ■ アップデート方法
@@ -219,6 +223,6 @@ Google Play ストアで「Kotaeai」を開き、「更新」ボタンをタッ�
 本番アクセス申請時の **「クローズドテスト中にどのような変更・改善を行ったか」** の設問へそのまま使える記録です（12/9 までの追加改善を随時追記）：
 
 - **日本語メモ**:
-  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) ホーム画面で「今日の3問」のメイン操作が埋もれないよう過去未回答カードのボタンを控えめなサブデザインへ調整、(2) 毎日 0:00 に質問が更新される仕様をホーム画面（日付サブタイトルおよび双方回答完了時のボタン下案内）・当日結果画面・リマインダー設定・チュートリアルへ明記、(3) 毎日の質問リマインダーの時刻プリセットを生活リズム（02:00 / 07:00 / 12:00 / 18:00 / 22:00）に合わせて刷新し不要なテスト通知ボタンを削除、(4) パートナーの回答通知を技術的なトークン登録ボタンから直感的な ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）へ改善、(5) 「過去の回答比較」画面下部のボタン表記と遷移を「ホームへ戻る」に統一、(6) クライアントの通信頻度・キャッシュとバックエンド SQL・セキュリティを最適化し、応答性と安定性を向上させました。
+  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) ホーム画面で「今日の3問」のメイン操作が埋もれないよう過去未回答カードのボタンを控えめなサブデザインへ調整、(2) 毎日 0:00 に質問が更新される仕様をホーム画面（日付サブタイトルおよび双方回答完了時のボタン下案内）・当日結果画面・リマインダー設定・チュートリアルへ明記、(3) 毎日の質問リマインダーの時刻プリセットを生活リズム（02:00 / 07:00 / 12:00 / 18:00 / 22:00）に合わせて刷新し不要なテスト通知ボタンを削除、(4) パートナーの回答通知を技術的なトークン登録ボタンから直感的な ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）へ改善、(5) 「過去の回答比較」画面下部のボタン表記と遷移を「ホームへ戻る」に統一、(6) パートナー招待の1タップ共有＆ディープリンク（`?code=XXXX`）自動入力、および診断結果の一致率カード PNG ワンタップ画像シェアを追加しオンボーディングと共有体験を向上、(7) 連続 5 日・30 日・100 日達成時に OS 標準インアプリレビューを控えめに案内する仕組みを導入、(8) クライアントの通信頻度・キャッシュとバックエンド SQL・セキュリティを最適化し、応答性と安定性を向上させました。
 - **English note**:
-  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) toned down the secondary past catch-up button on the Home screen so the primary daily quiz CTA clearly stands out; (2) clearly communicated the daily 0:00 question refresh time across the Home card (date subtitle and post-completion note), today's Results screen, Reminder settings, and Tutorial; (3) updated the daily reminder time presets to 02:00, 07:00, 12:00, 18:00, and 22:00 and removed the redundant test notification button; (4) replaced the technical manual push-token button with an intuitive ON/OFF toggle (enabled by default, automatically managing token registration and removal behind the scenes); (5) standardized the bottom button on the Past Answers Comparison screen to "Back to Home" with reliable root navigation; and (6) optimized client polling/caching along with backend SQL queries and security hardening for faster, more reliable performance.
+  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) toned down the secondary past catch-up button on the Home screen so the primary daily quiz CTA clearly stands out; (2) clearly communicated the daily 0:00 question refresh time across the Home card (date subtitle and post-completion note), today's Results screen, Reminder settings, and Tutorial; (3) updated the daily reminder time presets to 02:00, 07:00, 12:00, 18:00, and 22:00 and removed the redundant test notification button; (4) replaced the technical manual push-token button with an intuitive ON/OFF toggle (enabled by default, automatically managing token registration and removal behind the scenes); (5) standardized the bottom button on the Past Answers Comparison screen to "Back to Home" with reliable root navigation; (6) added 1-tap invite sharing with `?code=XXXX` deep-link auto-fill plus 1-tap PNG image sharing for privacy-safe Match Cards; (7) added subtle native in-app review prompts on 5-, 30-, and 100-day streak milestones; and (8) optimized client polling/caching along with backend SQL queries and security hardening for faster, more reliable performance.

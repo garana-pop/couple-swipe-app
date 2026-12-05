@@ -13,10 +13,11 @@ import {
   Share,
   Platform,
 } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import * as ExpoLinking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
@@ -26,7 +27,13 @@ import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
-import { APP_DISPLAY_NAME, getAppStoreShareUrl, getStoreName } from '../lib/links';
+import {
+  APP_DISPLAY_NAME,
+  extractInviteCodeFromUrl,
+  getInviteShareUrl,
+  getStoreName,
+  sanitizeInviteCodeParam,
+} from '../lib/links';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -65,7 +72,8 @@ export default function HomeScreen() {
     deleteAccount,
   } = useApp();
 
-  const [inputCode, setInputCode] = useState('');
+  const [manualInputCode, setManualInputCode] = useState<string | null>(null);
+  const [deepLinkCode, setDeepLinkCode] = useState<string | null>(null);
   const [nameInput, setNameInput] = useState('');
   const [isEditingName, setIsEditingName] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -80,6 +88,36 @@ export default function HomeScreen() {
   const [relinkCopied, setRelinkCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [retryingConnect, setRetryingConnect] = useState(false);
+
+  const searchParams = useLocalSearchParams<{ code?: string; invite?: string }>();
+  const paramInviteCode =
+    sanitizeInviteCodeParam(searchParams.code) ?? sanitizeInviteCodeParam(searchParams.invite);
+
+  // ディープリンク（couple-swipe-app://?code=XXXX 等）からの起動・復帰を購読して自動入力
+  useEffect(() => {
+    let active = true;
+    const applyFromUrl = (url: string | null) => {
+      if (!active) return;
+      const extracted = extractInviteCodeFromUrl(url);
+      if (!extracted) return;
+      setDeepLinkCode(extracted);
+      setManualInputCode(null);
+    };
+
+    void ExpoLinking.getInitialURL().then(applyFromUrl).catch(() => {});
+    const sub = ExpoLinking.addEventListener('url', ({ url }) => {
+      applyFromUrl(url);
+    });
+
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+
+  const resolvedDeepLinkCode = deepLinkCode ?? paramInviteCode;
+  const inputCode = manualInputCode !== null ? manualInputCode : (!hasPair && resolvedDeepLinkCode ? resolvedDeepLinkCode : '');
+  const autoFilledFromLink = !hasPair && manualInputCode === null && Boolean(resolvedDeepLinkCode);
 
   const isDemoMode = isInitialized && isSupabaseReady && !hasPair;
 
@@ -127,7 +165,7 @@ export default function HomeScreen() {
     const message = t('home.inviteShare.message', {
       brand: APP_DISPLAY_NAME,
       code: pairCode,
-      url: getAppStoreShareUrl(),
+      url: getInviteShareUrl(pairCode, locale),
     });
     try {
       if (Platform.OS === 'web') {
@@ -170,7 +208,15 @@ export default function HomeScreen() {
     } else {
       showAlert(t('home.alerts.connectedTitle'), t('home.alerts.connectedBody'));
     }
-    setInputCode('');
+    setManualInputCode('');
+    setDeepLinkCode(null);
+    if (searchParams.code || searchParams.invite) {
+      try {
+        router.setParams({ code: undefined, invite: undefined });
+      } catch {
+        // クエリ除去失敗時は無視
+      }
+    }
   };
 
   const handleOpenRelinkModal = () => {
@@ -760,7 +806,9 @@ export default function HomeScreen() {
                         style={styles.input}
                         placeholder={t('home.pairCard.codePlaceholder')}
                         value={inputCode}
-                        onChangeText={setInputCode}
+                        onChangeText={(text) => {
+                          setManualInputCode(text);
+                        }}
                         autoCapitalize="characters"
                         autoCorrect={false}
                       />
@@ -774,6 +822,18 @@ export default function HomeScreen() {
                         </Text>
                       </TouchableOpacity>
                     </View>
+                    {autoFilledFromLink && (
+                      <View style={styles.autoFilledHintRow}>
+                        <Ionicons
+                          name="checkmark-circle-outline"
+                          size={14}
+                          color={COLORS.primaryDark}
+                        />
+                        <Text style={styles.autoFilledHintText}>
+                          {t('home.pairCard.autoFilledHint')}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 </View>
               )}
@@ -1654,6 +1714,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 19,
+  },
+  autoFilledHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 7,
+  },
+  autoFilledHintText: {
+    flex: 1,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.primaryDark,
+    lineHeight: 17,
   },
   actionHeader: {
     flexDirection: 'row',

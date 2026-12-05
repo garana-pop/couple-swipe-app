@@ -248,7 +248,8 @@
       "enterCodeLabel": "파트너의 초대 코드 / 재연결 코드 입력:",
       "codePlaceholder": "예: K7M9P2X4",
       "connectBtn": "연결하기",
-      "share": "초대 링크 공유"
+      "share": "초대 링크 공유",
+      "autoFilledHint": "초대 링크에서 코드를 자동으로 입력했어요. 연결하기를 눌러 완료해 주세요."
     },
     "menu": {
       "title": "메뉴",
@@ -426,7 +427,7 @@
       "ringLabel": "일치율",
       "streak_other": "{{count}}일 연속 달성 중",
       "footerTag": "#{{brand}} · 둘만의 가치관 퀴즈",
-      "privacyHint": "※ 개별 답변 내용은 표시되지 않아, 그대로 스크린샷을 찍어 SNS나 카톡으로 편하게 공유할 수 있어요.",
+      "privacyHint": "※ 개별 답변 내용은 포함되지 않아 프라이버시를 지키면서 이미지나 텍스트로 깔끔하게 공유할 수 있어요.",
       "actionBtn": "SNS · 메시지로 텍스트 공유",
       "copiedTitle": "공유 문구를 복사했어요",
       "copiedBody": "SNS나 메신저에 그대로 붙여 넣어 공유해 보세요.",
@@ -435,7 +436,12 @@
       "textHeader": "✦ {{brand}} ({{date}})",
       "textRate": "{{me}} & {{partner}} 일치율 {{percentage}}% ({{matched}}/{{total}}문항 일치)!",
       "textStreak_other": "🔥 {{count}}일 연속 달성 중",
-      "textHashtags": "#{{brand}} #커플궁합"
+      "textHashtags": "#{{brand}} #커플궁합",
+      "imageActionBtn": "일치율 카드 이미지로 공유",
+      "imageSharing": "이미지를 준비하고 있어요...",
+      "imageDialogTitle": "{{brand}} 일치율 카드 공유",
+      "imageErrorTitle": "이미지 공유 오류",
+      "imageErrorBody": "이미지를 생성하거나 공유하지 못했어요. 아래 텍스트 공유를 이용해 주세요."
     },
     "shareQuickA11y": "텍스트로 바로 공유"
   },

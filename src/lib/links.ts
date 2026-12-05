@@ -1,4 +1,5 @@
 import { Linking, Platform } from 'react-native';
+import * as ExpoLinking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import i18n, { getCurrentLocale } from '../i18n';
 import type { SupportedLocale } from '../i18n/locale';
@@ -16,6 +17,46 @@ export const STORE_APP_URLS = {
 
 export function getAppStoreShareUrl(): string {
   return STORE_APP_URLS.android;
+}
+
+export function sanitizeInviteCodeParam(
+  raw: string | string[] | null | undefined
+): string | null {
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof first !== 'string') return null;
+  const cleaned = first.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (cleaned.length < 4 || cleaned.length > 16) return null;
+  return cleaned;
+}
+
+export function extractInviteCodeFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = ExpoLinking.parse(url);
+    const fromParams =
+      sanitizeInviteCodeParam(parsed.queryParams?.code as string | string[] | undefined) ??
+      sanitizeInviteCodeParam(parsed.queryParams?.invite as string | string[] | undefined);
+    if (fromParams) return fromParams;
+  } catch {
+    // フォールバック正規表現で抽出
+  }
+  const match = url.match(/[?&](?:code|invite)=([^&#]+)/i);
+  if (!match?.[1]) return null;
+  try {
+    return sanitizeInviteCodeParam(decodeURIComponent(match[1]));
+  } catch {
+    return sanitizeInviteCodeParam(match[1]);
+  }
+}
+
+export function getInviteShareUrl(
+  code: string,
+  locale: SupportedLocale = getCurrentLocale()
+): string {
+  const sanitized = sanitizeInviteCodeParam(code);
+  if (!sanitized) return STORE_APP_URLS.android;
+  const base = locale === 'ja' ? `${BASE_LEGAL_ORIGIN}/` : `${BASE_LEGAL_ORIGIN}/en/`;
+  return `${base}?code=${encodeURIComponent(sanitized)}`;
 }
 
 export const STORE_SUBSCRIPTION_URLS = {
