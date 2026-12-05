@@ -247,7 +247,8 @@
       "createPairBtn": "새 커플 만들기 (초대 코드 발급)",
       "enterCodeLabel": "파트너의 초대 코드 / 재연결 코드 입력:",
       "codePlaceholder": "예: K7M9P2X4",
-      "connectBtn": "연결하기"
+      "connectBtn": "연결하기",
+      "share": "초대 링크 공유"
     },
     "menu": {
       "title": "메뉴",
@@ -316,7 +317,14 @@
       "issueBtn": "발급하기 (5분)"
     },
     "retryConnect": "다시 연결하기",
-    "demoCardSubtitle": "페어 연결 전에 3가지 질문으로 체험해 보세요"
+    "demoCardSubtitle": "페어 연결 전에 3가지 질문으로 체험해 보세요",
+    "inviteShare": {
+      "message": "{{brand}}에서 하루 3문항 가치관 퀴즈 같이 해볼래?\n둘 다 답할 때까지 결과는 비밀이래.\n\n초대 코드: {{code}}\n{{url}}",
+      "copiedTitle": "초대 메시지를 복사했어요",
+      "copiedBody": "메신저 앱에 그대로 붙여넣어 파트너에게 보낼 수 있어요.",
+      "errorTitle": "공유 오류",
+      "errorBody": "공유 창을 열 수 없어요. 초대 코드를 복사해서 보내 주세요."
+    }
   },
   "quiz": {
     "loadingPast": "지난 질문을 불러오고 있어요...",
@@ -428,7 +436,8 @@
       "textRate": "{{me}} & {{partner}} 일치율 {{percentage}}% ({{matched}}/{{total}}문항 일치)!",
       "textStreak_other": "🔥 {{count}}일 연속 달성 중",
       "textHashtags": "#{{brand}} #커플궁합"
-    }
+    },
+    "shareQuickA11y": "텍스트로 바로 공유"
   },
   "history": {
     "headerTitle": "질문 비교와 타임라인",

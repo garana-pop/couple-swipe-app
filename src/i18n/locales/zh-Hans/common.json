@@ -247,7 +247,8 @@
       "createPairBtn": "创建新配对（生成邀请码）",
       "enterCodeLabel": "输入伴侣的邀请码或重新绑定码加入：",
       "codePlaceholder": "例如：K7M9P2X4",
-      "connectBtn": "配对"
+      "connectBtn": "配对",
+      "share": "分享邀请链接"
     },
     "menu": {
       "title": "菜单",
@@ -316,7 +317,14 @@
       "issueBtn": "生成代码（5 分钟）"
     },
     "retryConnect": "重新连接",
-    "demoCardSubtitle": "配对前可先体验 3 道示例题"
+    "demoCardSubtitle": "配对前可先体验 3 道示例题",
+    "inviteShare": {
+      "message": "要不要一起在 {{brand}} 每天答 3 道默契小问题？\n双方都答完之前答案都会保密哦。\n\n邀请码：{{code}}\n{{url}}",
+      "copiedTitle": "已复制邀请消息",
+      "copiedBody": "可直接粘贴到聊天软件发送给伴侣。",
+      "errorTitle": "分享失败",
+      "errorBody": "无法打开分享面板，请直接复制邀请码发送。"
+    }
   },
   "quiz": {
     "loadingPast": "正在加载往期题目...",
@@ -428,7 +436,8 @@
       "textRate": "{{me}} & {{partner}} 的默契度达到 {{percentage}}%（{{matched}}/{{total}} 题一致）！",
       "textStreak_other": "🔥 已连续打卡 {{count}} 天",
       "textHashtags": "#{{brand}} #情侣默契测试"
-    }
+    },
+    "shareQuickA11y": "一键分享文字"
   },
   "history": {
     "headerTitle": "回答对比与时间线",

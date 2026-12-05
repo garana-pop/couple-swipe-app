@@ -260,7 +260,8 @@
       "createPairBtn": "Create New Pair (Get Invite Code)",
       "enterCodeLabel": "Enter partner's invite or relink code:",
       "codePlaceholder": "e.g. K7M9P2X4",
-      "connectBtn": "Pair"
+      "connectBtn": "Pair",
+      "share": "Share invite link"
     },
     "menu": {
       "title": "Menu",
@@ -329,7 +330,14 @@
       "issueBtn": "Issue Code (5 min)"
     },
     "retryConnect": "Reconnect",
-    "demoCardSubtitle": "Try 3 sample questions before pairing"
+    "demoCardSubtitle": "Try 3 sample questions before pairing",
+    "inviteShare": {
+      "message": "Want to try 3 daily values questions together on {{brand}}?\nAnswers stay hidden until we both finish.\n\nInvite code: {{code}}\n{{url}}",
+      "copiedTitle": "Invite Message Copied",
+      "copiedBody": "Paste it into your messaging app to invite your partner.",
+      "errorTitle": "Share Error",
+      "errorBody": "Could not open the share sheet. Please copy the invite code instead."
+    }
   },
   "quiz": {
     "loadingPast": "Loading past questions...",
@@ -449,7 +457,8 @@
       "textStreak_one": "🔥 {{count}} day streak",
       "textStreak_other": "🔥 {{count}} day streak",
       "textHashtags": "#{{brand}} #CouplesQuiz"
-    }
+    },
+    "shareQuickA11y": "Quick share as text"
   },
   "history": {
     "headerTitle": "Answer Comparison & Timeline",

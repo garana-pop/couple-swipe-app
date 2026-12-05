@@ -22,7 +22,7 @@ import { COLORS, SHADOWS } from '../constants/theme';
 import { evaluateMatch } from '../constants/questions';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
-import { APP_DISPLAY_NAME, APP_SHORT_NAME } from '../lib/links';
+import { APP_DISPLAY_NAME, APP_SHORT_NAME, getAppStoreShareUrl } from '../lib/links';
 import { showAlert } from '../lib/alert';
 import { DayQuizData, Question, SwipeDirection } from '../types';
 
@@ -203,6 +203,7 @@ export default function ResultScreen() {
       !isPastResult && pairStats.currentStreak > 0
         ? `\n${t('result.share.textStreak', { count: pairStats.currentStreak })}`
         : '';
+    const storeUrl = getAppStoreShareUrl();
     const message =
       `${t('result.share.textHeader', { brand: APP_DISPLAY_NAME, date: shortTargetDate })}\n` +
       `${t('result.share.textRate', {
@@ -214,7 +215,8 @@ export default function ResultScreen() {
       })}` +
       `${streakLine}\n` +
       `${overallComment}\n` +
-      `${t('result.share.textHashtags', { brand: APP_SHORT_NAME })}`;
+      `${t('result.share.textHashtags', { brand: APP_SHORT_NAME })}\n` +
+      `${storeUrl}`;
 
     try {
       if (Platform.OS === 'web') {
@@ -299,14 +301,25 @@ export default function ResultScreen() {
         ) : null}
 
         {effectiveSummary.total > 0 && (
-          <TouchableOpacity
-            style={styles.shareTriggerBtn}
-            activeOpacity={0.8}
-            onPress={() => setIsShareModalVisible(true)}
-          >
-            <Ionicons name="share-social-outline" size={16} color={COLORS.primaryDark} />
-            <Text style={styles.shareTriggerBtnText}>{t('result.shareTrigger')}</Text>
-          </TouchableOpacity>
+          <View style={styles.shareTriggerRow}>
+            <TouchableOpacity
+              style={styles.shareTriggerBtn}
+              activeOpacity={0.8}
+              onPress={() => setIsShareModalVisible(true)}
+            >
+              <Ionicons name="share-social-outline" size={16} color={COLORS.primaryDark} />
+              <Text style={styles.shareTriggerBtnText}>{t('result.shareTrigger')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.shareQuickIconBtn}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={t('result.shareQuickA11y')}
+              onPress={() => void handleShareText()}
+            >
+              <Ionicons name="paper-plane-outline" size={15} color={COLORS.textMuted} />
+            </TouchableOpacity>
+          </View>
         )}
       </View>
 
@@ -779,8 +792,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 17,
   },
-  shareTriggerBtn: {
+  shareTriggerRow: {
     marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  shareTriggerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -791,6 +810,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 14,
+  },
+  shareQuickIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   shareTriggerBtnText: {
     fontSize: 12.5,

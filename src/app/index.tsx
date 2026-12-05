@@ -10,6 +10,8 @@ import {
   Pressable,
   ActivityIndicator,
   RefreshControl,
+  Share,
+  Platform,
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import Constants from 'expo-constants';
@@ -24,7 +26,7 @@ import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
-import { getStoreName } from '../lib/links';
+import { APP_DISPLAY_NAME, getAppStoreShareUrl, getStoreName } from '../lib/links';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -118,6 +120,25 @@ export default function HomeScreen() {
       t('home.alerts.codeCopiedTitle'),
       t('home.alerts.codeCopiedBody', { code: pairCode })
     );
+  };
+
+  const handleShareInvite = async () => {
+    if (!pairCode) return;
+    const message = t('home.inviteShare.message', {
+      brand: APP_DISPLAY_NAME,
+      code: pairCode,
+      url: getAppStoreShareUrl(),
+    });
+    try {
+      if (Platform.OS === 'web') {
+        await Clipboard.setStringAsync(message);
+        showAlert(t('home.inviteShare.copiedTitle'), t('home.inviteShare.copiedBody'));
+        return;
+      }
+      await Share.share({ message });
+    } catch {
+      showAlert(t('home.inviteShare.errorTitle'), t('home.inviteShare.errorBody'));
+    }
   };
 
   const handleCreatePair = async () => {
@@ -649,11 +670,22 @@ export default function HomeScreen() {
                     <Text style={styles.inputLabel}>{t('home.pairCard.yourInviteCode')}</Text>
                     <View style={styles.codeRow}>
                       <Text style={styles.myCodeText}>{pairCode}</Text>
-                      <TouchableOpacity style={styles.codeCopyBtn} onPress={handleCopyCode}>
-                        <Text style={styles.codeCopyBtnText}>
-                          {copied ? t('home.pairCard.copied') : t('home.pairCard.copy')}
-                        </Text>
-                      </TouchableOpacity>
+                      <View style={styles.codeActionsRow}>
+                        <TouchableOpacity
+                          style={styles.codeShareIconBtn}
+                          activeOpacity={0.75}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.pairCard.share')}
+                          onPress={() => void handleShareInvite()}
+                        >
+                          <Ionicons name="share-outline" size={15} color={COLORS.textMuted} />
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.codeCopyBtn} onPress={handleCopyCode}>
+                          <Text style={styles.codeCopyBtnText}>
+                            {copied ? t('home.pairCard.copied') : t('home.pairCard.copy')}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </View>
 
@@ -897,7 +929,10 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   style={styles.menuItem}
                   activeOpacity={0.7}
-                  onPress={handleCopyCode}
+                  onPress={() => {
+                    setIsMenuOpen(false);
+                    void handleShareInvite();
+                  }}
                 >
                   <View style={styles.menuItemIconBox}>
                     <Ionicons name="share-social-outline" size={20} color="#5C504A" />
@@ -906,7 +941,7 @@ export default function HomeScreen() {
                     <Text style={styles.menuItemTitle}>{t('home.menu.shareCodeTitle')}</Text>
                     <Text style={styles.menuItemSubtext}>{pairCode}</Text>
                   </View>
-                  <Ionicons name="copy-outline" size={16} color={COLORS.textLight} />
+                  <Ionicons name="share-outline" size={16} color={COLORS.textLight} />
                 </TouchableOpacity>
               ) : null}
 
@@ -1523,6 +1558,22 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     letterSpacing: 2,
     flexShrink: 1,
+  },
+  codeActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 0,
+  },
+  codeShareIconBtn: {
+    width: 32,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   codeCopyBtn: {
     backgroundColor: COLORS.primary,

@@ -247,7 +247,8 @@
       "createPairBtn": "建立新配對（產生邀請碼）",
       "enterCodeLabel": "輸入伴侶的邀請碼或重新配對碼加入：",
       "codePlaceholder": "例如：K7M9P2X4",
-      "connectBtn": "立即配對"
+      "connectBtn": "立即配對",
+      "share": "分享邀請連結"
     },
     "menu": {
       "title": "選單",
@@ -316,7 +317,14 @@
       "issueBtn": "產生代碼（5 分鐘）"
     },
     "retryConnect": "重新連線",
-    "demoCardSubtitle": "配對前可先體驗 3 道範例題"
+    "demoCardSubtitle": "配對前可先體驗 3 道範例題",
+    "inviteShare": {
+      "message": "要不要一起在 {{brand}} 每天答 3 題價值觀小測驗？\n兩個人都答完前答案都會保密喔。\n\n邀請碼：{{code}}\n{{url}}",
+      "copiedTitle": "已複製邀請訊息",
+      "copiedBody": "可直接貼上到聊天室傳送給伴侶。",
+      "errorTitle": "分享失敗",
+      "errorBody": "無法開啟分享選單，請改為複製邀請碼傳送。"
+    }
   },
   "quiz": {
     "loadingPast": "正在載入過去的問題...",
@@ -428,7 +436,8 @@
       "textRate": "{{me}} & {{partner}} 的今日默契率 {{percentage}}%（{{matched}}/{{total}} 題一致）！",
       "textStreak_other": "🔥 已連續 {{count}} 天達陣",
       "textHashtags": "#{{brand}} #情侶默契測驗"
-    }
+    },
+    "shareQuickA11y": "一鍵分享文字"
   },
   "history": {
     "headerTitle": "回答比較與時間軸",

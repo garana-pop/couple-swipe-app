@@ -9,6 +9,15 @@ export const APP_SHORT_NAME = 'Kotaeai';
 
 const BASE_LEGAL_ORIGIN = 'https://garana-pop.github.io/couple-swipe-app';
 
+export const STORE_APP_URLS = {
+  android: 'https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp',
+  landing: `${BASE_LEGAL_ORIGIN}/`,
+} as const;
+
+export function getAppStoreShareUrl(): string {
+  return STORE_APP_URLS.android;
+}
+
 export const STORE_SUBSCRIPTION_URLS = {
   android: 'https://play.google.com/store/account/subscriptions',
   ios: 'https://apps.apple.com/account/subscriptions',

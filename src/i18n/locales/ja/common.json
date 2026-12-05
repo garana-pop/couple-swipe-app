@@ -247,7 +247,8 @@
       "createPairBtn": "新しいペアを作る（招待コード発行）",
       "enterCodeLabel": "パートナーの招待コード／再連携コードを入力して参加：",
       "codePlaceholder": "例: K7M9P2X4",
-      "connectBtn": "連携する"
+      "connectBtn": "連携する",
+      "share": "招待リンクを共有"
     },
     "menu": {
       "title": "メニュー",
@@ -316,7 +317,14 @@
       "issueBtn": "発行する（5分）"
     },
     "retryConnect": "再接続する",
-    "demoCardSubtitle": "ペア作成前に3問の操作感を体験できます"
+    "demoCardSubtitle": "ペア作成前に3問の操作感を体験できます",
+    "inviteShare": {
+      "message": "「{{brand}}」で1日3問の価値観クイズを一緒にやってみない？\nお互いが答えるまで結果が見られないよ。\n\n招待コード: {{code}}\n{{url}}",
+      "copiedTitle": "招待メッセージをコピーしました",
+      "copiedBody": "LINE やメッセージアプリにそのまま貼り付けてパートナーへ送れます。",
+      "errorTitle": "共有エラー",
+      "errorBody": "共有シートを開けませんでした。招待コードをコピーして送ってください。"
+    }
   },
   "quiz": {
     "loadingPast": "過去の質問を読み込んでいます...",
@@ -428,7 +436,8 @@
       "textRate": "{{me}} & {{partner}} の一致率は {{percentage}}%（{{matched}}/{{total}}問一致）！",
       "textStreak_other": "🔥 連続 {{count}}日達成中",
       "textHashtags": "#{{brand}} #カップル診断"
-    }
+    },
+    "shareQuickA11y": "テキストでそのまま共有"
   },
   "history": {
     "headerTitle": "質問の比較とタイムライン",

@@ -260,7 +260,8 @@
       "createPairBtn": "Créer un duo (Obtenir un code)",
       "enterCodeLabel": "Saisis le code d'invitation ou de reconnexion :",
       "codePlaceholder": "ex. K7M9P2X4",
-      "connectBtn": "Relier"
+      "connectBtn": "Relier",
+      "share": "Partager le lien d'invitation"
     },
     "menu": {
       "title": "Menu",
@@ -329,7 +330,14 @@
       "issueBtn": "Générer un code (5 min)"
     },
     "retryConnect": "Se reconnecter",
-    "demoCardSubtitle": "Essayez 3 questions avant de vous appairer"
+    "demoCardSubtitle": "Essayez 3 questions avant de vous appairer",
+    "inviteShare": {
+      "message": "On essaie 3 questions par jour sur {{brand}} ?\nLes réponses restent cachées tant que nous n'avons pas répondu tous les deux.\n\nCode d'invitation : {{code}}\n{{url}}",
+      "copiedTitle": "Message d'invitation copié",
+      "copiedBody": "Collez-le dans votre messagerie pour inviter votre partenaire.",
+      "errorTitle": "Erreur de partage",
+      "errorBody": "Impossible d'ouvrir le menu de partage. Copiez le code d'invitation à la place."
+    }
   },
   "quiz": {
     "loadingPast": "Chargement des questions passées...",
@@ -449,7 +457,8 @@
       "textStreak_one": "🔥 {{count}} jour de suite",
       "textStreak_other": "🔥 {{count}} jours de suite",
       "textHashtags": "#{{brand}} #QuizCouple"
-    }
+    },
+    "shareQuickA11y": "Partager rapidement en texte"
   },
   "history": {
     "headerTitle": "Comparaison & historique",

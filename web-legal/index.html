@@ -3,30 +3,481 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kotaeai | 公式サポート・ポリシー</title>
+  <title>Kotaeai（コタエアイ）| カップル・夫婦の毎日3問 価値観スワイプ診断</title>
+  <meta name="description" content="カップル・同棲中・夫婦が1日3問・4方向スワイプで価値観を答え合うAndroidアプリ「Kotaeai（コタエアイ）」。お互いが答え終わるまで秘密だから本音がわかり、毎日の会話やAI相性診断でふたりの距離が深まります。" />
+  <link rel="icon" type="image/png" href="./assets/app-icon.png" />
+  <link rel="canonical" href="https://garana-pop.github.io/couple-swipe-app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kotaeai" />
+  <meta property="og:title" content="Kotaeai（コタエアイ）| カップル・夫婦の毎日3問 価値観診断" />
+  <meta property="og:description" content="1日3問、4方向スワイプで直感回答。お互いが答え終わるまで秘密だから本音がわかる、二人だけの毎日診断アプリ。" />
+  <meta property="og:url" content="https://garana-pop.github.io/couple-swipe-app/" />
+  <meta property="og:image" content="https://garana-pop.github.io/couple-swipe-app/assets/ogp.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kotaeai（コタエアイ）| カップル・夫婦の毎日3問 価値観診断" />
+  <meta name="twitter:description" content="1日3問、4方向スワイプで価値観を答え合うAndroidアプリ。揃うまで秘密、違いも会話のきっかけに。" />
+  <meta name="twitter:image" content="https://garana-pop.github.io/couple-swipe-app/assets/ogp.jpg" />
   <style>
-    :root { --bg: #FAF6F1; --card: #FFFFFF; --text: #3A322C; --muted: #7A6F67; --primary: #D97559; --border: #EADFD4; }
+    :root {
+      --bg: #FAF6F1;
+      --surface: #F4EDE4;
+      --card: #FFFFFF;
+      --text: #3A322C;
+      --muted: #756A62;
+      --light: #9A8F87;
+      --primary: #D97559;
+      --primary-dark: #B5573C;
+      --primary-soft: #FDF1EC;
+      --border: #EADFD4;
+      --shadow: 0 10px 30px rgba(58, 50, 44, 0.06);
+      --shadow-sm: 0 4px 14px rgba(58, 50, 44, 0.05);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
-    main { max-width: 680px; margin: 0 auto; padding: 36px 20px 64px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; margin-bottom: 18px; }
-    h1 { font-size: 24px; margin: 0 0 8px; }
-    p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
-    a.btn { display: block; text-decoration: none; background: #FDF1EC; color: #9F4A33; border: 1px solid #F2CFC2; padding: 14px 16px; border-radius: 12px; font-weight: 700; margin-bottom: 10px; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    .topbar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+    .brand-mini img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lang-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      transition: background 0.15s ease;
+    }
+    .lang-link:hover { background: var(--card); color: var(--text); }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 28px 34px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .hero-icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(217, 117, 89, 0.24);
+      margin-bottom: 16px;
+    }
+    .hero-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid #F3D5C9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 4.5vw, 34px);
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+    .hero-lead {
+      max-width: 600px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .gp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #231F1D;
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 13px 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(35, 31, 29, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .gp-btn:hover {
+      background: #36302D;
+      transform: translateY(-1px);
+    }
+    .gp-btn-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+    .gp-btn-sub {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      opacity: 0.84;
+    }
+    .gp-btn-main {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hero-meta {
+      font-size: 12.5px;
+      color: var(--light);
+      margin: 2px 0 0;
+    }
+
+    .section {
+      margin-bottom: 36px;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-size: 21px;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .shots-rail {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .shot-item {
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .shot-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+    }
+    @media (min-width: 780px) {
+      .shots-rail {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+      .shot-item { flex: initial; }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .feature-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .feature-card h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+      line-height: 1.45;
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .recommend-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .recommend-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .recommend-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 640px) {
+      .plan-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .plan-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .plan-box.premium {
+      background: var(--primary-soft);
+      border-color: #F2CFC2;
+    }
+    .plan-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .plan-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 6px;
+    }
+    .plan-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legal-card h2 {
+      font-size: 16px;
+      margin: 0 0 6px;
+    }
+    .legal-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 14px;
+    }
+    .legal-links {
+      display: grid;
+      gap: 9px;
+    }
+    @media (min-width: 640px) {
+      .legal-links { grid-template-columns: repeat(3, 1fr); }
+    }
+    a.btn {
+      display: block;
+      text-decoration: none;
+      background: var(--primary-soft);
+      color: #9F4A33;
+      border: 1px solid #F2CFC2;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
     a.btn:hover { background: #FBE4DA; }
-    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 28px;
+    }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand-mini" href="./">
+      <img src="./assets/app-icon.png" alt="Kotaeai アプリアイコン" width="34" height="34" />
+      <span>Kotaeai</span>
+    </a>
+    <a class="lang-link" href="./en/index.html">English</a>
+  </header>
+
   <main>
-    <div class="card">
-      <h1>Kotaeai</h1>
-      <p>1日3問、4方向スワイプで価値観を答え合う二人同時診断アプリ「Kotaeai」（パッケージ名: <code>com.garanapop.coupleswipeapp</code>）の公式サポートページです。回答カレンダーでの振り返りや、プレミアム限定の過去日遡り回答・深層AI相性診断をお楽しみいただけます。</p>
-      <a class="btn" href="./privacy.html">プライバシーポリシーを見る →</a>
-      <a class="btn" href="./terms.html">利用規約を見る →</a>
-      <a class="btn" href="./account-deletion.html">アカウント・データ削除（退会）のご案内 →</a>
-      <p style="margin-top:16px;margin-bottom:0;font-size:13px;"><a href="./en/index.html" style="color:#B8563A;font-weight:700;">English Version →</a></p>
-    </div>
+    <section class="hero">
+      <img class="hero-icon" src="./assets/app-icon.png" alt="Kotaeai" width="78" height="78" />
+      <div><span class="hero-pill">カップル・同棲・夫婦向け Android アプリ</span></div>
+      <h1>1日3問、答え合わせで<br />深まるふたりの距離。</h1>
+      <p class="hero-lead">
+        Kotaeai（コタエアイ）は、休日の過ごし方・家事・お金・将来の感覚を4方向スワイプで気軽に答え合う毎日診断アプリ。お互いが回答を終えて初めて結果がひらくから、普段は聞きづらい本音も自然に共有できます。
+      </p>
+      <div class="cta-wrap">
+        <a
+          class="gp-btn"
+          href="https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.48 1.48 0 0 1-.61-1.2V3.014c0-.49.24-.926.61-1.2z"/>
+            <path fill="#34A853" d="M17.27 8.523L13.793 12 3.61 1.814a1.52 1.52 0 0 1 1.62-.09l12.04 6.799z"/>
+            <path fill="#FBBC05" d="M20.38 10.28c.83.468.83 1.672 0 2.14l-3.11 1.757L13.793 12l3.477-3.477 3.11 1.757z"/>
+            <path fill="#EA4335" d="M13.793 12l3.477 3.477-12.04 6.8a1.52 1.52 0 0 1-1.62-.091L13.793 12z"/>
+          </svg>
+          <span class="gp-btn-text">
+            <span class="gp-btn-sub">GET IT ON</span>
+            <span class="gp-btn-main">Google Play</span>
+          </span>
+        </a>
+        <p class="hero-meta">基本無料 ・ メールアドレス不要で開始 ・ Android 対応</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="アプリ画面イメージ">
+      <div class="section-head">
+        <div class="section-eyebrow">Screenshots</div>
+        <h2 class="section-title">毎日30秒、シンプルで静かな体験</h2>
+      </div>
+      <div class="shots-rail">
+        <div class="shot-item"><img src="./assets/ss-01-home.jpg" alt="ホーム画面：1日3問、答え合わせ" width="540" height="960" /></div>
+        <div class="shot-item"><img src="./assets/ss-02-swipe.jpg" alt="質問画面：4方向スワイプで直感回答" width="540" height="960" /></div>
+        <div class="shot-item"><img src="./assets/ss-03-waiting.jpg" alt="待機画面：揃うまで答えは秘密" width="540" height="960" loading="lazy" /></div>
+        <div class="shot-item"><img src="./assets/ss-04-result.jpg" alt="診断結果画面：一致率と会話のきっかけ" width="540" height="960" loading="lazy" /></div>
+        <div class="shot-item"><img src="./assets/ss-05-history.jpg" alt="履歴画面：回答カレンダーと傾向比較" width="540" height="960" loading="lazy" /></div>
+        <div class="shot-item"><img src="./assets/ss-06-ai-report.jpg" alt="AI相性診断レポート画面" width="540" height="960" loading="lazy" /></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-eyebrow">Features</div>
+        <h2 class="section-title">Kotaeai の3つの特徴</h2>
+      </div>
+      <div class="grid-3">
+        <article class="feature-card">
+          <span class="feature-num">01</span>
+          <h3>1日3問、30秒で4方向スワイプ</h3>
+          <p>暮らし・休日・お金・愛情表現など厳選した120問から毎日3問をお届け。上下左右へ直感的にスワイプするだけで回答できます。</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">02</span>
+          <h3>揃うまで秘密（後出し防止ロック）</h3>
+          <p>お互いが答え終えて初めて相手の回答と一致率がひらきます。意見が違った質問には「会話のきっかけ」一言付き。</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">03</span>
+          <h3>回答カレンダー＆AI相性診断</h3>
+          <p>連続ストリークやカテゴリ別一致率、過去回答との変化を記録。プレミアムなら過去日の遡り回答や深層AIレポートも楽しめます。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <div class="section-eyebrow">Recommended</div>
+        <h2 class="section-title" style="margin-bottom: 14px;">こんなふたりにおすすめ</h2>
+        <ul class="recommend-list">
+          <li>同棲前・結婚前に、家事やお金などの価値観を楽しくすり合わせたい</li>
+          <li>遠距離恋愛で、毎日無理なく続けられるコミュニケーション習慣がほしい</li>
+          <li>付き合いが長いカップル・夫婦で、普段は聞きづらい本音や変化を知りたい</li>
+        </ul>
+
+        <div class="plan-grid">
+          <div class="plan-box">
+            <p class="plan-name">基本プラン</p>
+            <p class="plan-price">無料</p>
+            <p class="plan-desc">毎日3問のスワイプ回答・一致率公開・会話のきっかけ・回答カレンダー閲覧・過去比較までずっと無料で使えます。</p>
+          </div>
+          <div class="plan-box premium">
+            <p class="plan-name">ふたりプレミアム（任意・2人共有）</p>
+            <p class="plan-price">年額 ¥3,000 / 月額 ¥500</p>
+            <p class="plan-desc">どちらか1人の加入でパートナーも追加料金なし。未回答の過去日への遡り回答と、深層AI相性診断レポートが解放されます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card legal-card" id="support">
+      <h2>公式サポート・ポリシー</h2>
+      <p>アプリ <code>com.garanapop.coupleswipeapp</code> のプライバシーポリシー・利用規約・アカウント削除手順はこちらからご確認いただけます。</p>
+      <div class="legal-links">
+        <a class="btn" href="./privacy.html">プライバシーポリシー →</a>
+        <a class="btn" href="./terms.html">利用規約 →</a>
+        <a class="btn" href="./account-deletion.html">アカウント削除のご案内 →</a>
+      </div>
+    </section>
+
     <footer>&copy; 2026 Kotaeai (garana-pop)</footer>
   </main>
 </body>
