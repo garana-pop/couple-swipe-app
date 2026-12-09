@@ -271,7 +271,9 @@
       "codePlaceholder": "예: K7M9P2X4",
       "connectBtn": "연결하기",
       "share": "초대 링크 공유",
-      "autoFilledHint": "초대 링크에서 코드를 자동으로 입력했어요. 연결하기를 눌러 완료해 주세요."
+      "autoFilledHint": "초대 링크에서 코드를 자동으로 입력했어요. 연결하기를 눌러 완료해 주세요.",
+      "showQr": "QR 코드 보기",
+      "scanQrBtn": "QR 코드 스캔하기"
     },
     "menu": {
       "title": "메뉴",
@@ -358,6 +360,40 @@
       "subUnanswered": "미답변 질문이 {{count}}개 있어요",
       "subReady": "나만의 4지선다 질문을 만들고 원하는 날짜에 공유하세요",
       "subFree": "프리미엄으로 둘만의 커스텀 질문을 만들고 공유할 수 있어요"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "QR 코드로 초대",
+        "desc": "파트너의 Kotaeai 앱에서 'QR 코드 스캔하기'를 열거나 스마트폰 카메라로 스캔해 달라고 해 보세요.",
+        "validity": "유효기간: 7일",
+        "autoDetectActive": "상대방이 스캔하면 자동으로 연결돼요",
+        "autoDetectPaused": "자동 확인이 일시 중지되었어요 (아래 '연결 확인'을 눌러 다시 확인할 수 있어요)",
+        "checkNow": "연결 확인",
+        "connectedTitle": "파트너와 연결되었어요",
+        "connectedBody": "커플 연결이 완료되었어요! 오늘의 3문항부터 바로 시작해 보세요."
+      },
+      "relink": {
+        "label": "새 기기에서 'QR 코드 스캔하기'로 스캔",
+        "expiredOverlay": "유효기간 만료"
+      },
+      "scanner": {
+        "title": "QR 코드 스캔",
+        "guide": "파트너의 초대 QR 코드 또는 재연결 QR 코드를 프레임 안에 맞춰 주세요",
+        "manualFallback": "코드 직접 입력하기",
+        "joining": "연결하는 중...",
+        "invalidQr": "Kotaeai 초대 QR 코드가 아니에요. 상대방 앱에 표시된 QR 코드를 스캔해 주세요.",
+        "retryBtn": "다시 스캔하기",
+        "torchOn": "손전등 끄기",
+        "torchOff": "손전등 켜기",
+        "webUnsupportedTitle": "카메라 스캔은 앱 전용이에요",
+        "webUnsupportedBody": "QR 코드 카메라 스캔은 Android / iOS 앱에서 이용할 수 있어요. 초대 링크를 열거나 코드를 직접 입력해 주세요.",
+        "permissionTitle": "카메라 접근 권한",
+        "permissionBody": "파트너의 초대 QR 코드를 스캔하는 용도로만 카메라를 사용해요.\n영상이나 사진은 저장되거나 전송되지 않아요.",
+        "permissionAllowBtn": "카메라 허용하기",
+        "permissionDeniedBody": "카메라 접근이 꺼져 있어요. 기기 설정에서 카메라를 허용하거나 초대 코드를 직접 입력해 주세요.",
+        "openSettingsBtn": "기기 설정 열기",
+        "cameraError": "카메라를 실행할 수 없어요. 잠시 후 다시 시도하거나 초대 코드를 직접 입력해 주세요."
+      }
     }
   },
   "quiz": {

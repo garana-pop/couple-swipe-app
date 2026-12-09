@@ -271,7 +271,9 @@
       "codePlaceholder": "例: K7M9P2X4",
       "connectBtn": "連携する",
       "share": "招待リンクを共有",
-      "autoFilledHint": "招待リンクからコードを入力しました。「連携する」を押して完了してください。"
+      "autoFilledHint": "招待リンクからコードを入力しました。「連携する」を押して完了してください。",
+      "showQr": "QRコードを表示",
+      "scanQrBtn": "QRコードを読み取る"
     },
     "menu": {
       "title": "メニュー",
@@ -358,6 +360,40 @@
       "subUnanswered": "公開中の未回答が {{count}}問 あります",
       "subReady": "オリジナルの4択質問を作って指定日に共有できます",
       "subFree": "プレミアムでふたりだけのオリジナル質問を作成・共有できます"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "QRコードで招待",
+        "desc": "パートナーの Kotaeai で「QRコードを読み取る」を開くか、スマホのカメラで読み取ってもらってください。",
+        "validity": "有効期限：7日間",
+        "autoDetectActive": "相手が読み取ると自動で連携されます",
+        "autoDetectPaused": "自動確認を一時停止中です（下の「参加を確認」で再確認できます）",
+        "checkNow": "参加を確認",
+        "connectedTitle": "パートナーと連携しました",
+        "connectedBody": "ペアリングが完了しました！今日の3問からさっそく始めてみましょう。"
+      },
+      "relink": {
+        "label": "新端末の「QRコードを読み取る」でスキャン",
+        "expiredOverlay": "有効期限切れ"
+      },
+      "scanner": {
+        "title": "QRコードをスキャン",
+        "guide": "パートナーの招待QRコードまたは再連携QRコードを枠内に合わせてください",
+        "manualFallback": "コードを手入力する",
+        "joining": "ペアリング中...",
+        "invalidQr": "Kotaeai の招待QRコードではありません。相手のアプリに表示されたQRコードを読み取ってください。",
+        "retryBtn": "もう一度スキャン",
+        "torchOn": "ライトを消す",
+        "torchOff": "ライトをつける",
+        "webUnsupportedTitle": "カメラ読み取りはアプリ限定です",
+        "webUnsupportedBody": "QRコードのカメラ読み取りは Android / iOS アプリで利用できます。招待リンクを開くか、コードを手入力してください。",
+        "permissionTitle": "カメラへのアクセス許可",
+        "permissionBody": "パートナーの招待QRコードを読み取るためだけにカメラを使用します。\n映像や写真が保存・送信されることはありません。",
+        "permissionAllowBtn": "カメラを許可する",
+        "permissionDeniedBody": "カメラへのアクセスがオフになっています。端末の設定からカメラを許可するか、招待コードを手入力してください。",
+        "openSettingsBtn": "端末の設定を開く",
+        "cameraError": "カメラを起動できませんでした。時間をおいて再度お試しいただくか、招待コードを手入力してください。"
+      }
     }
   },
   "quiz": {

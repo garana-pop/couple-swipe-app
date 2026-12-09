@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "允许 Kotaeai 访问相机，仅用于扫描伴侣的邀请或重新绑定二维码。相机画面不会被保存或上传。"
   },
   "android": {
     "app_name": "Kotaeai"

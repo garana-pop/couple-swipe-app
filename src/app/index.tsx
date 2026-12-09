@@ -22,6 +22,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { KotaeaiLogo } from '../components/KotaeaiLogo';
+import { CoupleTreeView } from '../components/CoupleTreeView';
+import { PairingQrModal } from '../components/PairingQrModal';
+import { QrCodeSvg } from '../components/QrCodeSvg';
+import { QrScannerModal } from '../components/QrScannerModal';
 import { TutorialModal } from '../components/TutorialModal';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
@@ -34,6 +38,7 @@ import {
   getStoreName,
   sanitizeInviteCodeParam,
 } from '../lib/links';
+import { buildInviteQrPayload, buildRelinkQrPayload } from '../lib/qrPairing';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -47,6 +52,7 @@ export default function HomeScreen() {
     isSupabaseReady,
     authError,
     accountAuth,
+    pairId,
     hasPair,
     isPairConnected,
     pairCode,
@@ -71,6 +77,7 @@ export default function HomeScreen() {
     regenerateInviteCode,
     updateMyName,
     refreshState,
+    syncLatestState,
     deleteAccount,
   } = useApp();
 
@@ -89,6 +96,8 @@ export default function HomeScreen() {
   const [relinkNowMs, setRelinkNowMs] = useState(() => Date.now());
   const [issuingRelink, setIssuingRelink] = useState(false);
   const [relinkCopied, setRelinkCopied] = useState(false);
+  const [isInviteQrModalOpen, setIsInviteQrModalOpen] = useState(false);
+  const [isQrScannerOpen, setIsQrScannerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [retryingConnect, setRetryingConnect] = useState(false);
 
@@ -191,6 +200,27 @@ export default function HomeScreen() {
     }
   };
 
+  const clearInviteInputsAfterJoin = () => {
+    setManualInputCode('');
+    setDeepLinkCode(null);
+    if (searchParams.code || searchParams.invite) {
+      try {
+        router.setParams({ code: undefined, invite: undefined });
+      } catch {
+        // クエリ除去失敗時は無視
+      }
+    }
+  };
+
+  const handleJoinCompletedFeedback = (relinked: boolean) => {
+    if (relinked) {
+      showAlert(t('home.alerts.relinkedTitle'), t('home.alerts.relinkedBody'));
+    } else {
+      showAlert(t('home.alerts.connectedTitle'), t('home.alerts.connectedBody'));
+    }
+    clearInviteInputsAfterJoin();
+  };
+
   const handleConnect = async () => {
     if (!inputCode.trim()) {
       showAlert(t('home.alerts.inputErrorTitle'), t('home.alerts.inputErrorBody'));
@@ -206,20 +236,23 @@ export default function HomeScreen() {
       );
       return;
     }
-    if (res.relinked) {
-      showAlert(t('home.alerts.relinkedTitle'), t('home.alerts.relinkedBody'));
-    } else {
-      showAlert(t('home.alerts.connectedTitle'), t('home.alerts.connectedBody'));
-    }
-    setManualInputCode('');
-    setDeepLinkCode(null);
-    if (searchParams.code || searchParams.invite) {
-      try {
-        router.setParams({ code: undefined, invite: undefined });
-      } catch {
-        // クエリ除去失敗時は無視
-      }
-    }
+    handleJoinCompletedFeedback(Boolean(res.relinked));
+  };
+
+  const inviteQrPayload = pairCode ? buildInviteQrPayload(pairCode, locale) : '';
+  const relinkQrPayload = relinkCode ? buildRelinkQrPayload(relinkCode) : '';
+
+  const handlePollInviteConnection = async () => {
+    const snap = await syncLatestState({ silent: true });
+    return { ok: snap.ok, isPairConnected: snap.isPairConnected };
+  };
+
+  const handleInviteQrConnectedDetected = () => {
+    setIsInviteQrModalOpen(false);
+    showAlert(
+      t('home.qr.inviteModal.connectedTitle'),
+      t('home.qr.inviteModal.connectedBody')
+    );
   };
 
   const handleOpenRelinkModal = () => {
@@ -709,6 +742,12 @@ export default function HomeScreen() {
                 )}
               </View>
             )}
+
+            {/* ふたりの木（カード枠・背景なしでホーム余白に直接配置） */}
+            <CoupleTreeView
+              totalRevealedDays={pairStats.totalRevealedDays}
+              pairSeed={pairId}
+            />
           </>
         ) : (
           <>
@@ -769,8 +808,24 @@ export default function HomeScreen() {
                   <View style={styles.myCodeBox}>
                     <Text style={styles.inputLabel}>{t('home.pairCard.yourInviteCode')}</Text>
                     <View style={styles.codeRow}>
-                      <Text style={styles.myCodeText}>{pairCode}</Text>
+                      <Text
+                        style={styles.myCodeText}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
+                      >
+                        {pairCode}
+                      </Text>
                       <View style={styles.codeActionsRow}>
+                        <TouchableOpacity
+                          style={styles.codeQrIconBtn}
+                          activeOpacity={0.75}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.pairCard.showQr')}
+                          onPress={() => setIsInviteQrModalOpen(true)}
+                        >
+                          <Ionicons name="qr-code-outline" size={16} color={COLORS.primaryDark} />
+                        </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.codeShareIconBtn}
                           activeOpacity={0.75}
@@ -876,6 +931,17 @@ export default function HomeScreen() {
                         </Text>
                       </TouchableOpacity>
                     </View>
+                    <TouchableOpacity
+                      style={styles.scanQrBtn}
+                      activeOpacity={0.8}
+                      disabled={submitting}
+                      onPress={() => setIsQrScannerOpen(true)}
+                    >
+                      <Ionicons name="qr-code-outline" size={16} color={COLORS.primaryDark} />
+                      <Text style={styles.scanQrBtnText}>
+                        {t('home.pairCard.scanQrBtn')}
+                      </Text>
+                    </TouchableOpacity>
                     {autoFilledFromLink && (
                       <View style={styles.autoFilledHintRow}>
                         <Ionicons
@@ -1273,6 +1339,35 @@ export default function HomeScreen() {
 
               {relinkCode ? (
                 <View style={styles.relinkCodeBox}>
+                  {relinkQrPayload ? (
+                    <View style={styles.relinkQrSection}>
+                      <View style={styles.relinkQrFrame}>
+                        <QrCodeSvg
+                          value={relinkQrPayload}
+                          size={156}
+                          color={isRelinkExpired ? COLORS.textLight : COLORS.text}
+                          backgroundColor="#FFFFFF"
+                          ecc="M"
+                          border={4}
+                          accessibilityLabel={t('home.relinkModal.title')}
+                        />
+                        {isRelinkExpired ? (
+                          <View style={styles.relinkQrExpiredOverlay}>
+                            <Ionicons name="lock-closed" size={20} color="#B84A39" />
+                            <Text style={styles.relinkQrExpiredLabel}>
+                              {t('home.qr.relink.expiredOverlay')}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+                      {!isRelinkExpired ? (
+                        <Text style={styles.relinkQrCaption}>
+                          {t('home.qr.relink.label')}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : null}
+
                   <Text
                     style={[
                       styles.relinkCodeValue,
@@ -1385,6 +1480,26 @@ export default function HomeScreen() {
           </View>
         </View>
       </Modal>
+      <PairingQrModal
+        visible={isInviteQrModalOpen && Boolean(pairCode) && !isPairConnected}
+        pairCode={pairCode}
+        qrValue={inviteQrPayload}
+        copied={copied}
+        isPairConnected={isPairConnected}
+        isSupabaseReady={isSupabaseReady}
+        onClose={() => setIsInviteQrModalOpen(false)}
+        onCopyCode={handleCopyCode}
+        onShareInvite={handleShareInvite}
+        onPollConnection={handlePollInviteConnection}
+        onConnectedDetected={handleInviteQrConnectedDetected}
+      />
+
+      <QrScannerModal
+        visible={isQrScannerOpen}
+        onClose={() => setIsQrScannerOpen(false)}
+        onJoinWithCode={(code) => joinPair(code)}
+        onJoinSuccess={handleJoinCompletedFeedback}
+      />
     </View>
   );
 }
@@ -1730,6 +1845,16 @@ const styles = StyleSheet.create({
     gap: 6,
     flexShrink: 0,
   },
+  codeQrIconBtn: {
+    width: 32,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: COLORS.primaryLight,
+    borderWidth: 1,
+    borderColor: '#EBC8BA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   codeShareIconBtn: {
     width: 32,
     height: 30,
@@ -1819,6 +1944,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 19,
+  },
+  scanQrBtn: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 11,
+    paddingVertical: 10.5,
+    paddingHorizontal: 14,
+  },
+  scanQrBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.primaryDark,
+    lineHeight: 18,
   },
   autoFilledHintRow: {
     flexDirection: 'row',
@@ -2171,6 +2315,45 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     alignItems: 'center',
+  },
+  relinkQrSection: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  relinkQrFrame: {
+    backgroundColor: '#FFFFFF',
+    padding: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  relinkQrExpiredOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    padding: 8,
+  },
+  relinkQrExpiredLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#B84A39',
+    textAlign: 'center',
+  },
+  relinkQrCaption: {
+    marginTop: 6,
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    lineHeight: 16,
   },
   relinkCodeValue: {
     fontSize: 26,

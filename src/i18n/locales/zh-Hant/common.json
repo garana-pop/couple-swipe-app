@@ -271,7 +271,9 @@
       "codePlaceholder": "例如：K7M9P2X4",
       "connectBtn": "立即配對",
       "share": "分享邀請連結",
-      "autoFilledHint": "已透過邀請連結自動填入邀請碼，點擊「綁定」即可完成配對。"
+      "autoFilledHint": "已透過邀請連結自動填入邀請碼，點擊「綁定」即可完成配對。",
+      "showQr": "顯示 QR Code",
+      "scanQrBtn": "掃描 QR Code"
     },
     "menu": {
       "title": "選單",
@@ -358,6 +360,40 @@
       "subUnanswered": "有 {{count}} 道未回答題目",
       "subReady": "建立專屬四選一題目，並預約公開日期",
       "subFree": "升級進階方案即可建立並私密分享兩人的專屬題目"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "QR Code 邀請",
+        "desc": "請讓伴侶在 Kotaeai 中點擊「掃描 QR Code」，或直接使用手機相機掃描此 QR Code。",
+        "validity": "有效期限：7 天",
+        "autoDetectActive": "對方掃描後將自動完成配對",
+        "autoDetectPaused": "已暫停自動偵測（點擊下方「確認加入狀態」可重新確認）",
+        "checkNow": "確認加入狀態",
+        "connectedTitle": "已與伴侶完成配對",
+        "connectedBody": "配對完成！馬上開始一起回答今天的 3 道題目吧。"
+      },
+      "relink": {
+        "label": "在新裝置點擊「掃描 QR Code」進行掃描",
+        "expiredOverlay": "已過期"
+      },
+      "scanner": {
+        "title": "掃描 QR Code",
+        "guide": "請將伴侶的邀請 QR Code 或重新配對 QR Code 對準框內",
+        "manualFallback": "手動輸入邀請碼",
+        "joining": "配對中...",
+        "invalidQr": "這不是 Kotaeai 的邀請 QR Code，請掃描伴侶 App 內顯示的 QR Code。",
+        "retryBtn": "重新掃描",
+        "torchOn": "關閉手電筒",
+        "torchOff": "開啟手電筒",
+        "webUnsupportedTitle": "相機掃描僅限 App 使用",
+        "webUnsupportedBody": "QR Code 相機掃描僅支援 Android / iOS App。請開啟邀請連結或手動輸入邀請碼。",
+        "permissionTitle": "需要相機權限",
+        "permissionBody": "相機僅用於掃描伴侶的邀請 QR Code。\n不會儲存或上傳任何影像或照片。",
+        "permissionAllowBtn": "允許使用相機",
+        "permissionDeniedBody": "相機權限已關閉。請在裝置設定中開啟相機權限，或手動輸入邀請碼。",
+        "openSettingsBtn": "開啟裝置設定",
+        "cameraError": "無法啟動相機，請稍後再試或手動輸入邀請碼。"
+      }
     }
   },
   "quiz": {

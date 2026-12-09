@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "Allow Kotaeai to access your camera to scan your partner's invite or relink QR code. Camera images are never saved or uploaded."
   },
   "android": {
     "app_name": "Kotaeai"

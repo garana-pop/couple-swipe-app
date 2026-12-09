@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "Разрешите Kotaeai доступ к камере для сканирования QR-кода приглашения или переподключения партнёра. Изображения с камеры не сохраняются и не отправляются."
   },
   "android": {
     "app_name": "Kotaeai"

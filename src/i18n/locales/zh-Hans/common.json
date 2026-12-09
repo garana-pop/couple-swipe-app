@@ -271,7 +271,9 @@
       "codePlaceholder": "例如：K7M9P2X4",
       "connectBtn": "配对",
       "share": "分享邀请链接",
-      "autoFilledHint": "已通过邀请链接自动填入邀请码，点击“绑定”即可完成配对。"
+      "autoFilledHint": "已通过邀请链接自动填入邀请码，点击“绑定”即可完成配对。",
+      "showQr": "显示二维码",
+      "scanQrBtn": "扫描二维码"
     },
     "menu": {
       "title": "菜单",
@@ -358,6 +360,40 @@
       "subUnanswered": "有 {{count}} 道未回答问题",
       "subReady": "创建专属四选一问题，并预约公开日期",
       "subFree": "开通高级版即可创建并私密分享两人的专属问题"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "二维码邀请",
+        "desc": "请让伴侣在 Kotaeai 中点击“扫描二维码”，或直接使用手机相机扫描此二维码。",
+        "validity": "有效期：7 天",
+        "autoDetectActive": "对方扫描后将自动完成配对",
+        "autoDetectPaused": "已暂停自动检测（点击下方“检查状态”可重新确认）",
+        "checkNow": "检查状态",
+        "connectedTitle": "已与伴侣完成配对",
+        "connectedBody": "配对成功！马上开始一起回答今天的 3 道题吧。"
+      },
+      "relink": {
+        "label": "在新设备上点击“扫描二维码”进行扫描",
+        "expiredOverlay": "已过期"
+      },
+      "scanner": {
+        "title": "扫描二维码",
+        "guide": "请将伴侣的邀请二维码或重新绑定二维码放入框内",
+        "manualFallback": "手动输入邀请码",
+        "joining": "正在配对...",
+        "invalidQr": "这不是 Kotaeai 的邀请二维码，请扫描伴侣应用内显示的二维码。",
+        "retryBtn": "重新扫描",
+        "torchOn": "关闭手电筒",
+        "torchOff": "打开手电筒",
+        "webUnsupportedTitle": "相机扫码仅限 App 使用",
+        "webUnsupportedBody": "二维码相机扫描仅支持 Android / iOS 应用。请打开邀请链接或手动输入邀请码。",
+        "permissionTitle": "需要相机权限",
+        "permissionBody": "相机仅用于扫描伴侣的邀请二维码。\n不会保存或上传任何画面或照片。",
+        "permissionAllowBtn": "允许使用相机",
+        "permissionDeniedBody": "相机权限已关闭。请在设备设置中开启相机权限，或手动输入邀请码。",
+        "openSettingsBtn": "打开设备设置",
+        "cameraError": "无法启动相机，请稍后重试或手动输入邀请码。"
+      }
     }
   },
   "quiz": {

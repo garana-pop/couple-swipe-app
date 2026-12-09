@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "อนุญาตให้ Kotaeai เข้าถึงกล้องเพื่อสแกนคิวอาร์โค้ดเชิญหรือเชื่อมคู่ใหม่ของคนรัก ภาพจากกล้องจะไม่ถูกบันทึกหรือส่งออกไปยังเซิร์ฟเวอร์"
   },
   "android": {
     "app_name": "Kotaeai"

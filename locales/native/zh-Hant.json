@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "允許 Kotaeai 存取相機，僅用於掃描伴侶的邀請或重新配對 QR Code。相機畫面不會被儲存或上傳。"
   },
   "android": {
     "app_name": "Kotaeai"

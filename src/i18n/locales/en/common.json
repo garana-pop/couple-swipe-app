@@ -284,7 +284,9 @@
       "codePlaceholder": "e.g. K7M9P2X4",
       "connectBtn": "Pair",
       "share": "Share invite link",
-      "autoFilledHint": "Code filled from your invite link. Tap Connect to finish pairing."
+      "autoFilledHint": "Code filled from your invite link. Tap Connect to finish pairing.",
+      "showQr": "Show QR code",
+      "scanQrBtn": "Scan QR Code"
     },
     "menu": {
       "title": "Menu",
@@ -371,6 +373,40 @@
       "subUnanswered": "{{count}} unanswered question(s) ready",
       "subReady": "Create custom 4-choice questions & schedule when they appear",
       "subFree": "Create private 4-choice questions just for the two of you with Premium"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "Invite via QR Code",
+        "desc": "Ask your partner to tap \"Scan QR Code\" in Kotaeai, or scan this with their phone camera.",
+        "validity": "Valid for 7 days",
+        "autoDetectActive": "Automatically connects once your partner scans it",
+        "autoDetectPaused": "Auto-check paused (tap \"Check Status\" below to refresh)",
+        "checkNow": "Check Status",
+        "connectedTitle": "Paired with Your Partner",
+        "connectedBody": "You're paired! Start answering today's 3 questions together."
+      },
+      "relink": {
+        "label": "Scan using \"Scan QR Code\" on the new device",
+        "expiredOverlay": "Expired"
+      },
+      "scanner": {
+        "title": "Scan QR Code",
+        "guide": "Align your partner's invite or relink QR code inside the frame",
+        "manualFallback": "Enter code manually",
+        "joining": "Pairing...",
+        "invalidQr": "This isn't a Kotaeai invite QR code. Please scan the QR code shown in your partner's app.",
+        "retryBtn": "Scan Again",
+        "torchOn": "Turn off flashlight",
+        "torchOff": "Turn on flashlight",
+        "webUnsupportedTitle": "Camera Scanning Is App-Only",
+        "webUnsupportedBody": "QR code scanning is available in the Android / iOS app. Please open your invite link or enter the code manually.",
+        "permissionTitle": "Camera Access Needed",
+        "permissionBody": "Camera access is used only to scan your partner's invite QR code.\nNo photos or video are ever saved or uploaded.",
+        "permissionAllowBtn": "Allow Camera",
+        "permissionDeniedBody": "Camera access is turned off. Enable it in your device settings, or enter the invite code manually.",
+        "openSettingsBtn": "Open Settings",
+        "cameraError": "Could not start the camera. Please try again later or enter the invite code manually."
+      }
     }
   },
   "quiz": {

@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
-    "CFBundleName": "Kotaeai"
+    "CFBundleName": "Kotaeai",
+    "NSCameraUsageDescription": "パートナーの招待QRコードや再連携QRコードを読み取るためにカメラを使用します。映像や画像は保存・送信されません。"
   },
   "android": {
     "app_name": "Kotaeai"

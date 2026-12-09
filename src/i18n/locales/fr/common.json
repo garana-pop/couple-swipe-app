@@ -284,7 +284,9 @@
       "codePlaceholder": "ex. K7M9P2X4",
       "connectBtn": "Relier",
       "share": "Partager le lien d'invitation",
-      "autoFilledHint": "Code rempli depuis votre lien d'invitation. Appuyez sur Associer pour terminer."
+      "autoFilledHint": "Code rempli depuis votre lien d'invitation. Appuyez sur Associer pour terminer.",
+      "showQr": "Afficher le code QR",
+      "scanQrBtn": "Scanner un code QR"
     },
     "menu": {
       "title": "Menu",
@@ -371,6 +373,40 @@
       "subUnanswered": "{{count}} question(s) en attente de réponse",
       "subReady": "Créez vos propres questions à 4 choix et planifiez leur date",
       "subFree": "Créez des questions privées à 4 choix pour votre duo avec Premium"
+    },
+    "qr": {
+      "inviteModal": {
+        "title": "Inviter par code QR",
+        "desc": "Demande à ton/ta partenaire d'ouvrir « Scanner un code QR » dans Kotaeai ou de le scanner avec l'appareil photo du téléphone.",
+        "validity": "Valide 7 jours",
+        "autoDetectActive": "Connexion automatique dès que ton/ta partenaire le scanne",
+        "autoDetectPaused": "Vérification auto en pause (appuie sur « Vérifier » ci-dessous)",
+        "checkNow": "Vérifier",
+        "connectedTitle": "Duo relié",
+        "connectedBody": "Vous êtes reliés ! Commencez dès maintenant les 3 questions du jour."
+      },
+      "relink": {
+        "label": "Scanne avec « Scanner un code QR » sur le nouvel appareil",
+        "expiredOverlay": "Expiré"
+      },
+      "scanner": {
+        "title": "Scanner un code QR",
+        "guide": "Place le code QR d'invitation ou de reconnexion dans le cadre",
+        "manualFallback": "Saisir le code manuellement",
+        "joining": "Association en cours...",
+        "invalidQr": "Ce n'est pas un code QR Kotaeai. Scanne le code QR affiché dans l'application de ton/ta partenaire.",
+        "retryBtn": "Scanner à nouveau",
+        "torchOn": "Éteindre la lampe",
+        "torchOff": "Allumer la lampe",
+        "webUnsupportedTitle": "Scan réservé à l’application",
+        "webUnsupportedBody": "Le scan de code QR est disponible dans l'application Android / iOS. Ouvre le lien d'invitation ou saisis le code manuellement.",
+        "permissionTitle": "Accès à l'appareil photo",
+        "permissionBody": "L'appareil photo sert uniquement à scanner le code QR d'invitation.\nAucune photo ni vidéo n'est enregistrée ou envoyée.",
+        "permissionAllowBtn": "Autoriser l'appareil photo",
+        "permissionDeniedBody": "L'accès à l'appareil photo est désactivé. Active-le dans les réglages de l'appareil ou saisis le code manuellement.",
+        "openSettingsBtn": "Ouvrir les réglages",
+        "cameraError": "Impossible de démarrer l'appareil photo. Réessaie plus tard ou saisis le code manuellement."
+      }
     }
   },
   "quiz": {
