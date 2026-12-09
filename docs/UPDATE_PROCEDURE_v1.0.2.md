@@ -1,8 +1,8 @@
 # Kotaeai v1.0.2 クローズドテスト アップデート作業手順書
 
 - **実施予定日**: 2026年12月9日（水）
-- **対象バージョン**: `1.0.2`（`versionCode: 10` 予定 ※EAS `autoIncrement` で採番）
-- **対象 Git コミット**: `cb0b8c1` 〜 最新 `main`（`5661acf`＋バージョン更新コミット）
+- **対象バージョン**: `1.0.2`（`versionCode: 10` ※EAS `autoIncrement` にて採番確定）
+- **対象 Git コミット**: `cb0b8c1` 〜 `cd8b644`（`5661acf`＋バージョン `1.0.2` 更新コミット）
 - **位置づけ**: 14日間クローズドテスト中の **第2回アップデート**（質問180問拡充・ふたり専用カスタム質問機能追加・UI/UXの洗練・セキュリティ強化 v2・通知/共有/応答性の最適化）
 - **運用メモ**: このドキュメントは **生きた手順書（ドラフト）** です。12/9 のビルド・提出までに機能改善や修正を行うたびに、「0. 変更・改善ログ」「3. リリースノート」「4. 確認チェックリスト」「5. テスター案内文」「6. 申請用メモ」を随時追記・更新します。
 
@@ -40,30 +40,30 @@
   npm run check:i18n
   npm run check:store-i18n
   ```
-- [ ] EAS 本番 AAB ビルドを実行：
+- [x] EAS 本番 AAB ビルドを実行（Build ID: `abfd6ad2-565a-48f5-a7f7-fe3c34f92f37`）：
   ```bash
   npx eas-cli@latest build --profile production --platform android
   ```
-- [ ] 完成した `.aab` を `C:\Dev\couple-swipe-app\builds\android\` へダウンロード保管
+- [x] 完成した `.aab` を `C:\Dev\couple-swipe-app\builds\android\` へダウンロード保管
 
-### 1-2. アップロード対象の `.aab` ファイル（ビルド完了後に記入）
+### 1-2. アップロード対象の `.aab` ファイル（ビルド完了・保管済み）
 ```text
-C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
+C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-abfd6ad2.aab
 ```
-- **ファイルサイズ目安**: `TBD MB`
-- **バージョン情報**: `versionName: 1.0.2` / `versionCode: 10`（予定）
+- **ファイルサイズ**: 約 `59.6 MB`（`59,587,462` バイト / `56.8 MiB`）
+- **バージョン情報**: `versionName: 1.0.2` / `versionCode: 10`（ビルド対象コミット `cd8b644`）
 - **注意**: 同じフォルダに残っている `kotaeai-v1.0.1-vc9-da591577.aab` 等の旧ビルドを誤ってアップロードしないようファイル名・バージョンコードを確認してください。
 
-### 1-3. EAS クラウド上のバックアップ（ビルド完了後に記入）
-- **`.aab` ダウンロード URL**: `TBD`
-- **EAS ビルドログ**: `TBD`
+### 1-3. EAS クラウド上のバックアップ（ビルド完了済み・有効期限 2027/01/08）
+- **`.aab` ダウンロード URL**: https://expo.dev/artifacts/eas/hAj93dpwoYV6FeW3PEotBGk58QSDcauUy9P4wDwH-M0.aab
+- **EAS ビルドログ**: https://expo.dev/accounts/garana_katugen/projects/couple-swipe-app/builds/abfd6ad2-565a-48f5-a7f7-fe3c34f92f37
 
 ### 1-4. バックエンド（Supabase）の状態（2026/12/09 本番適用・検証済み）
 - [x] DB マイグレーション `20261202000000_security_hardening.sql` / `20261202000001_scale_query_optimization.sql` 本番適用済み
 - [x] **Edge Functions 4関数 本番再デプロイ完了（2026/12/09）**: `generate-ai-report`（180問版 `bundledQuestions.ts` 同梱・カスタム質問4層安全防御・SAFETY自動フォールバック含む）／`notify-partner-answered`／`revenuecat-webhook`／`sync-subscription` すべて `ACTIVE` 確認済み
 - [x] **DB マイグレーション適用＆検証完了（2026/12/09）**: `20261205000000_security_hardening_v2.sql` および `20261209000000_custom_questions_and_ugc.sql` を本番適用済み。保護対象 11 テーブルの直接権限 0 件・新規カスタム質問 RPC 8 本確認・Security Advisor `ERROR` 0 件・トランザクションロールバックによる 10 シナリオ自動検証全通過
 - [ ] **【v1.0.2 配信後に実施】DB マイグレーション `20261208000000_expand_bundled_questions_180.sql` の適用**: `v1.0.1` 端末に未同梱の `q121`〜`q180` が出題されないよう、`v1.0.2` が Google Play で審査通過・配信開始された直後に適用する
-- [ ] `web-legal/`（日英利用規約 UGC 改定・プライバシーポリシー・`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認
+- [x] `web-legal/`（日英利用規約 UGC 改定・プライバシーポリシー・`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認（2026/12/09 公開4URLすべて HTTP 200・CSP/コンソールエラー 0 件を確認）
 - [ ] （本番一般公開時）Supabase Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定
 
 ---
@@ -77,9 +77,12 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 4. 右上の **「新しいリリースを作成」** をクリック。
 
 ### Step 2: `.aab` ファイルをアップロードする
-1. **「App Bundle」** 欄に、1-2 で保管した `v1.0.2` の `.aab` ファイルをドラッグ＆ドロップ（または「アップロード」から選択）。
+1. **「App Bundle」** 欄に、1-2 で保管した以下のファイルをドラッグ＆ドロップ（または「アップロード」から選択）：
+   ```text
+   C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-abfd6ad2.aab
+   ```
 2. アップロード完了後、以下が表示されていることを確認：
-   - **バージョンコード**: `10`（予定）
+   - **バージョンコード**: `10`
    - **バージョン名**: `1.0.2`
    - **API レベル / 署名**: エラーなし
 
