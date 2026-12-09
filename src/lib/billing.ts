@@ -117,7 +117,7 @@ function hasAnyActiveEntitlement(info: unknown): boolean {
   const ci = info as RcCustomerInfo;
   const active = ci.entitlements?.active;
   if (!active || typeof active !== 'object') return false;
-  return Boolean(active.premium) || Object.keys(active).length > 0;
+  return Boolean(active.premium);
 }
 
 export function normalizeRiskLevel(level: unknown): RiskLevelKey {
@@ -426,6 +426,8 @@ function parseReportRecord(raw: unknown): PairAiReportRecord | null {
     createdAt: String(r.created_at ?? ''),
     report: {
       reportType: 'compatibility',
+      customQuestionsIncluded: Boolean(report.customQuestionsIncluded),
+      customQuestionsExcluded: Boolean(report.customQuestionsExcluded),
       overallScore: typeof report.overallScore === 'number' ? report.overallScore : 80,
       myType: {
         tag: report.myType?.tag ?? i18n.t('aiReport.fallbackTypes.myTag'),
@@ -475,6 +477,8 @@ function parseBreakupReflectionRecord(raw: unknown): PairBreakupReflectionRecord
       reportType: 'breakup_reflection',
       isSoloRemaining: Boolean(report.isSoloRemaining),
       hasPartnerAnswers: report.hasPartnerAnswers !== false,
+      customQuestionsIncluded: Boolean(report.customQuestionsIncluded),
+      customQuestionsExcluded: Boolean(report.customQuestionsExcluded),
       warmMessage: report.warmMessage,
       goodMemoriesSummary: report.goodMemoriesSummary ?? '',
       rootCauses,
@@ -606,6 +610,8 @@ function formatAiReportError(code: string): string {
       return i18n.t('errors.billing.ai.dailyLimit');
     case 'MONTHLY_LIMIT_EXCEEDED':
       return i18n.t('errors.billing.ai.monthlyLimit');
+    case 'UNSAFE_CUSTOM_CONTENT':
+      return i18n.t('errors.billing.ai.unsafeCustomContent');
     case 'AI_OVERLOADED':
       return i18n.t('errors.billing.ai.overloaded');
     case 'AI_PROVIDER_NOT_CONFIGURED':
@@ -613,27 +619,6 @@ function formatAiReportError(code: string): string {
     default:
       return i18n.t('errors.billing.ai.generic');
   }
-}
-
-function buildQuestionCatalogPayload(
-  questionsById: Record<string, Question>
-): Record<
-  string,
-  { category: string; title: string; choices: Record<string, string>; matchRule?: string }
-> {
-  const questionCatalog: Record<
-    string,
-    { category: string; title: string; choices: Record<string, string>; matchRule?: string }
-  > = {};
-  for (const [id, q] of Object.entries(questionsById)) {
-    questionCatalog[id] = {
-      category: q.category,
-      title: q.title,
-      choices: q.choices,
-      matchRule: q.matchRule,
-    };
-  }
-  return questionCatalog;
 }
 
 async function extractEdgeFunctionErrorCode(error: unknown): Promise<string> {
@@ -650,7 +635,7 @@ async function extractEdgeFunctionErrorCode(error: unknown): Promise<string> {
 }
 
 export async function generateServerAiReport(
-  questionsById: Record<string, Question>,
+  _questionsById: Record<string, Question>,
   forceRefresh = false
 ): Promise<{
   ok: boolean;
@@ -663,9 +648,9 @@ export async function generateServerAiReport(
   }
 
   const locale = getCurrentLocale();
-  const questionCatalog = buildQuestionCatalogPayload(questionsById);
+  // セキュリティ対策: 質問辞書はサーバー側の権威カタログを使用するためクライアントからは送信しない
   const { data, error } = await supabase.functions.invoke('generate-ai-report', {
-    body: { mode: 'compatibility', locale, forceRefresh, questionCatalog },
+    body: { mode: 'compatibility', locale, forceRefresh },
   });
 
   if (error) {
@@ -696,7 +681,7 @@ export async function generateServerAiReport(
 }
 
 export async function generateServerBreakupReflection(
-  questionsById: Record<string, Question>,
+  _questionsById: Record<string, Question>,
   forceRefresh = false
 ): Promise<{
   ok: boolean;
@@ -709,9 +694,8 @@ export async function generateServerBreakupReflection(
   }
 
   const locale = getCurrentLocale();
-  const questionCatalog = buildQuestionCatalogPayload(questionsById);
   const { data, error } = await supabase.functions.invoke('generate-ai-report', {
-    body: { mode: 'breakup_reflection', locale, forceRefresh, questionCatalog },
+    body: { mode: 'breakup_reflection', locale, forceRefresh },
   });
 
   if (error) {

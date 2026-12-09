@@ -39,7 +39,10 @@
     "history": "過去の回答比較",
     "settings": "通知・アカウント設定",
     "authCallback": "認証中",
-    "quizDemo": "お試しスワイプ体験"
+    "quizDemo": "お試しスワイプ体験",
+    "customQuestions": "ふたり専用質問",
+    "customQuestionCreate": "質問を作成",
+    "customQuestionPlay": "ふたり専用質問"
   },
   "directions": {
     "UP": "上へスワイプ",
@@ -90,11 +93,17 @@
       "relinkCodeUsed": "この再連携コードはすでに使用済みです。もう一度パートナーに再発行を依頼してください。",
       "relinkCodeExpired": "この再連携コードは有効期限（5分）が切れています。パートナーに再発行を依頼してください。",
       "relinkPairChanged": "ペアの状態が変更されたため再連携できませんでした。最新の状態を確認してもう一度お試しください。",
+      "relinkUseGoogleSignin": "パートナーはGoogleアカウント連携済みです。新端末の「設定 ＞ 既存データを復元」からGoogleログインで復元してください。",
+      "relinkTargetHasSubscription": "パートナーのアカウントに有効なプレミアム契約が紐づいているため、再連携コードは発行できません。契約元の端末またはGoogleログインから復元してください。",
+      "relinkFinishTodayFirst": "安全のため、今日の3問をお互い答え終えて結果が開いたあとに再連携コードを発行してください。",
+      "relinkRateLimited": "再連携コードの発行・利用回数が上限に達しました。しばらく時間を置いてからお試しください。",
+      "pairHasFormerPartnerData": "以前のパートナーの回答記録が残っているため、このペアには新しい相手を招待できません。一度ペアを解除して新しく作成してください。",
       "cannotRelinkSelf": "自分で発行した再連携コードは自分の端末では使えません。再インストールしたパートナー側の端末で入力してください。",
       "partnerNotConnected": "パートナーと2人で連携中の状態でのみ再連携コードを発行できます。",
       "pairIsFull": "このペアはすでに2人が参加済みです。再インストールや機種変更による再連携の場合は、連携中のパートナー側メニューから「パートナー再連携コード」を発行して入力してください。",
       "alreadyInPair": "すでに別のペアに参加しています。先にペアを解除してください。",
-      "generic": "連携処理に失敗しました。通信環境をご確認のうえ再度お試しください。"
+      "generic": "連携処理に失敗しました。通信環境をご確認のうえ再度お試しください。",
+      "pairJoinBlocked": "このペアには参加できません。"
     },
     "oauth": {
       "manualLinking": "Supabase の Auth 設定で「Enable Manual Linking」を ON にしてください。",
@@ -132,7 +141,8 @@
         "monthlyLimit": "直近30日間の AI 診断レポート生成回数の上限（月30回）に達しました。しばらく期間をあけてから再度お試しください。",
         "overloaded": "現在 AI サーバーが混み合っています。少し時間をおいてからもう一度お試しください。",
         "notConfigured": "現在 AI 診断機能をメンテナンス中です。しばらくしてからお試しください。",
-        "generic": "AI レポートの生成に失敗しました。しばらくしてからもう一度お試しください。"
+        "generic": "AI レポートの生成に失敗しました。しばらくしてからもう一度お試しください。",
+        "unsafeCustomContent": "安全ガイドラインにより一部の内容を分析できませんでした。通常の質問に回答するか、カスタム質問の内容を見直してお試しください。"
       }
     }
   },
@@ -269,7 +279,9 @@
       "leaveTitle": "ペアを解除する",
       "leaveSub": "別の相手とペアを組み直す",
       "deleteTitle": "アカウント削除",
-      "deleteSub": "すべてのデータを削除"
+      "deleteSub": "すべてのデータを削除",
+      "customTitle": "ふたり専用質問",
+      "customSub": "オリジナルの4択質問を作成・予約共有"
     },
     "alerts": {
       "codeCopiedTitle": "招待コードをコピーしました",
@@ -325,6 +337,13 @@
       "copiedBody": "LINE やメッセージアプリにそのまま貼り付けてパートナーへ送れます。",
       "errorTitle": "共有エラー",
       "errorBody": "共有シートを開けませんでした。招待コードをコピーして送ってください。"
+    },
+    "customCard": {
+      "title": "ふたり専用質問",
+      "badgePremium": "プレミアム",
+      "subUnanswered": "公開中の未回答が {{count}}問 あります",
+      "subReady": "オリジナルの4択質問を作って指定日に共有できます",
+      "subFree": "プレミアムでふたりだけのオリジナル質問を作成・共有できます"
     }
   },
   "quiz": {
@@ -446,8 +465,6 @@
     "shareQuickA11y": "テキストでそのまま共有"
   },
   "history": {
-    "headerTitle": "質問の比較とタイムライン",
-    "headerDesc": "過去に出題された質問と、二人の回答の記録を一覧で確認できます。",
     "kpiStreak": "連続ストリーク",
     "kpiUnanswered": "未回答日数",
     "kpiOverallRate": "通算一致率",
@@ -468,17 +485,7 @@
     "currentAnswerHeading": "今回の最新回答",
     "answerLine": "{{name}}: 「{{choice}}」",
     "firstTimeNotice": "今回が初めての出題です",
-    "firstTimeSub": "一定期間後に再出題され、変化を比較できるようになります",
-    "sectionPastUnanswered": "過去の未回答お題",
-    "premiumGuide": {
-      "titlePremiumHasPast_other": "未回答 {{count}}日分を遡って回答できます",
-      "titlePremiumNoPast": "カレンダーから過去日へ遡り回答OK",
-      "descPremium": "回答カレンダーの未回答日をタップして回答できます。",
-      "titleFreeHasPast_other": "未回答 {{count}}日分をプレミアムで遡り回答",
-      "titleFreeNoPast": "過去の未回答もプレミアムで遡り回答OK",
-      "descFreePartnerAnswered_other": "{{partnerName}}さん回答済みの日が {{count}}日あります。カレンダーから遡って回答・閲覧できます。",
-      "descFree": "カレンダーから未回答の過去日に遡って回答・結果閲覧できます。"
-    }
+    "firstTimeSub": "一定期間後に再出題され、変化を比較できるようになります"
   },
   "calendar": {
     "title": "回答カレンダー",
@@ -532,7 +539,7 @@
   "settings": {
     "reminder": {
       "title": "毎日の質問リマインダー",
-      "subtitle": "端末ローカル通知（サーバー不要）",
+      "subtitle": "毎日決まった時刻にお知らせ",
       "desc": "毎日決まった時刻に「今日の3問が届きました」と端末からお知らせします（質問は毎日 0:00 に更新されます）。",
       "timeLabel": "通知する時刻",
       "errorTitle": "通知設定エラー",
@@ -587,6 +594,12 @@
       "terms": "利用規約",
       "subscriptions": "サブスクリプションの解約・管理（{{storeName}}）",
       "accountDeletion": "退会・アカウント削除のご案内"
+    },
+    "customQuestions": {
+      "title": "ふたり専用質問の設定",
+      "subtitle": "作成時の確認ポップアップ",
+      "confirmToggleTitle": "作成前に「編集不可」の確認を表示する",
+      "confirmToggleDesc": "カスタム質問を作成する前に、編集できない旨の確認ポップアップを表示します。"
     }
   },
   "aiReport": {
@@ -615,33 +628,17 @@
     },
     "loading": "課金状態と最新レポートを確認中...",
     "premiumCard": {
-      "titleHasReport": "最新のAI診断レポート",
-      "titleNoReport": "最初のAIレポートを作成しましょう",
-      "sharedPartner": "{{partnerName}}さんの契約を共有",
-      "activeSub": "ご契約中",
-      "gracePeriod": " ・ お支払い確認中（{{date}}まで）",
-      "nextRenewal": " ・ 次回更新 {{date}}",
-      "expiresUntil": " ・ {{date}}まで利用可（自動更新停止）",
-      "metaAnalyzable": "分析対象データ：計 {{total}}日分（双方回答 {{revealed}}日{{partnerOnlyPart}}）",
-      "metaPartnerOnlyPart": " ＋ 過去未回答日の相手回答 {{count}}日",
-      "metaUpdated": "最終更新: {{datetime}}（{{answers}}問を分析）",
-      "metaPastUnanswered_other": "※ 過去の未回答お題が {{count}}日分 あります。「過去の回答との比較」から後から回答して相手の結果を見られます。",
-      "metaPastHint": "※ 過去の未回答お題は「過去の回答との比較」からいつでも回答できます。",
-      "pastCatchUpBtn_other": "カレンダーから未回答お題（{{count}}日分）に遡って回答",
+      "pastCatchUpBtn_other": "未回答お題（{{count}}日分）に遡って回答",
       "updateReportBtn": "最新データでレポートを更新する",
       "generateReportBtn": "AI相性レポートを生成する"
     },
     "paywall": {
       "title": "ふたりプレミアムプラン",
-      "subtitle": "1人が加入すれば2人とも利用OK！カレンダーからの遡り回答と深層AI診断がすべて解放されます。",
+      "subtitle": "1人が加入すれば2人とも利用OK！すべてのプレミアム機能が解放されます。",
       "unansweredCallout": "現在、未回答の過去日が {{past}}日分 あります{{partnerPart}}。加入後すぐ回答カレンダーから遡って回答できます。",
       "unansweredPartnerPart": "（うち {{count}}日 はパートナー回答済み！）",
-      "perk1Bold": "回答カレンダーから過去の未回答日へ遡り回答＆結果解放",
-      "perk1Rest": "：答え忘れた過去日をタップして遡って回答でき、回答すると相手の答えと一致率が見られます（※当日は双方回答まで秘密）",
-      "perk2Bold": "未回答日も含めた深層AI相性診断＆過去アーカイブ",
-      "perk2Rest": "：性格傾向やすれ違い予防策をAIが分析し、過去の診断レポートも並べて見返せます",
-      "perk3Bold": "片方の課金で2人とも利用可能",
-      "perk3Rest": "：どちらかが加入すればパートナーにも自動適用されます",
+      "perk1Bold": "過去の未回答お題にカレンダーから遡って回答",
+      "perk2Bold": "深層AI相性診断・すれ違い予防＆過去アーカイブ",
       "subscribeBtn": "{{price}} でプレミアムを解放",
       "subscribeBtnGeneric": "プレミアムを解放",
       "restoreBtn": "以前の購入を復元する",
@@ -650,12 +647,12 @@
       "linkTerms": "利用規約",
       "linkPrivacy": "プライバシーポリシー",
       "linkManage": "解約・サブスク管理",
-      "linkDeletion": "退会案内"
+      "linkDeletion": "退会案内",
+      "perk4Bold": "ふたり専用カスタム質問の作成・公開日予約"
     },
     "archive": {
       "title_other": "AI診断アーカイブ（全 {{count}}件）",
       "backToLatest": "最新へ戻す",
-      "hint": "カードをタップすると、下の詳細レポートへ移動・切り替えできます",
       "viewing": "表示中",
       "latest": "最新",
       "scoreUnit": "点",
@@ -671,17 +668,16 @@
       "riskSampleBadge": "サンプルプレビュー",
       "riskCautionBadge": "要注意ポイント",
       "riskTitle": "すれ違い予防診断（AI予測）",
-      "riskLead": "過去のスワイプ履歴から、将来ふたりが衝突しやすい「すれ違いトリガー」と対策を整理しました。",
       "riskLevel": "リスク度: {{level}}",
-      "adviceTitle": "AIのアドバイス"
+      "adviceTitle": "AIのアドバイス",
+      "customExcludedNotice": "※ 一部のふたり専用質問は安全ガイドラインにより分析対象外としました。"
     },
     "reflection": {
       "toggle": "そっと振り返りたいとき：すれ違い・別れの原因を AI で振り返る",
       "title": "すれ違い・別れの原因 AI 振り返り",
       "meta": "{{datetime}}（{{days}}日・{{answers}}問を分析）",
-      "subtitle": "誰も責めずに、これまでの記録から次につながる優しい気づきを整理します",
-      "leadSolo": "関係を見つめ直したいときや、お別れの気持ちを整理したいときのための静かな振り返り診断です。\n※ お相手がすでにペアを解除して1人だけ残っている状態でも、残っている回答履歴からそのまま診断できます。",
-      "leadDefault": "関係を見つめ直したいときや、お別れの気持ちを整理したいときのための静かな振り返り診断です。\n※ ペア解除の前でも、お相手がすでに解除した後でも、残っている回答履歴から振り返ることができます。",
+      "leadSolo": "誰も責めずに回答履歴から振り返るAI診断です。お相手がペア解除済みでも残りの履歴から利用できます。",
+      "leadDefault": "誰も責めずに回答履歴から振り返るAI診断です。ペア解除の前でも後でも利用できます。",
       "updateBtn": "最新データで振り返りを更新する",
       "generateBtn": "回答履歴から優しく振り返る（AI診断）",
       "freeNotice": "以下はサンプル表示です。「ふたりプレミアムプラン」に加入すると、実際の回答履歴からあなたに寄り添う振り返りレポートを作成できます。",
@@ -754,6 +750,169 @@
       "harmony": "調和バランス型",
       "complementary": "補い合い型",
       "discovery": "発見・刺激型"
+    }
+  },
+  "customQuestions": {
+    "title": "ふたり専用質問",
+    "subtitle": "オリジナルの4択質問を作って、指定日にふたり同じタイミングで答え合えます",
+    "createBtn": "質問を作る",
+    "premiumBannerTitle": "プレミアム限定機能",
+    "premiumBannerDesc": "ふたりプレミアムに加入すると、オリジナルの4択質問を月30問まで作成し、パートナーと答え合えます。",
+    "upgradeBtn": "プレミアムを見る",
+    "expiredNotice": "現在プレミアム未加入のため新規作成・未回答への回答はロック中です。作成済み・回答済みの閲覧や削除は引き続き行えます。",
+    "quota": {
+      "summary": "今日 {{dailyUsed}}/{{dailyLimit}} ・ 30日 {{monthlyUsed}}/{{monthlyLimit}} ・ 保管 {{active}}/{{activeLimit}}"
+    },
+    "tabs": {
+      "unanswered": "未回答",
+      "waiting": "相手待ち",
+      "revealed": "公開済み",
+      "scheduled": "予約中"
+    },
+    "empty": {
+      "unanswered": "いま答えられる未回答の質問はありません。",
+      "waiting": "相手の回答を待っている質問はありません。",
+      "revealed": "まだ結果が公開されたふたり専用質問はありません。",
+      "scheduled": "公開予定の予約質問はありません（自分が予約した質問のみここに表示されます）。",
+      "noQuestions": "ふたりだけのオリジナル質問を作ってみましょう！"
+    },
+    "badges": {
+      "mine": "自分が作成",
+      "partner": "{{name}}が作成",
+      "scheduledDate": "{{date}} 公開予定",
+      "publishedDate": "{{date}} 公開",
+      "waitingPartner": "{{name}}の回答待ち",
+      "matched": "一致！",
+      "different": "ちがい発見",
+      "answerNow": "タップして回答",
+      "locked": "プレミアムで回答"
+    },
+    "menu": {
+      "delete": "この質問を削除",
+      "hide": "自分の画面から非表示",
+      "report": "不適切な内容を通報",
+      "blockAndLeave": "相手をブロックしてペア解除",
+      "cancel": "キャンセル"
+    },
+    "deleteConfirm": {
+      "title": "この質問を削除しますか？",
+      "body": "質問と回答は削除され元に戻せません。また、削除しても当日・30日間の作成回数枠は復活しません（累計200問の保管枠のみ空きます）。",
+      "confirmBtn": "削除する",
+      "doneTitle": "削除しました",
+      "doneBody": "ふたり専用質問を削除しました。"
+    },
+    "hideConfirm": {
+      "title": "この質問を非表示にしますか？",
+      "body": "あなたの画面から非表示になり、今後のAI診断にも使用されなくなります。",
+      "confirmBtn": "非表示にする"
+    },
+    "ugcTerms": {
+      "title": "ふたり専用質問のガイドライン",
+      "intro": "安心してご利用いただくため、オリジナル質問を作成する前に以下のルールへご同意ください。",
+      "rule1": "相手を傷つける暴言・ハラスメント・差別的表現・脅迫は禁止です。",
+      "rule2": "わいせつ・暴力的・違法行為や自傷を助長する内容の投稿は禁止です。",
+      "rule3": "URL・メールアドレス・SNS ID などの外部誘導や個人情報は入力できません。",
+      "rule4": "不適切な質問はいつでも非表示・通報でき、安全ガイドラインに反する内容はAI診断から自動除外されます。",
+      "viewTermsLink": "利用規約の全文を確認する",
+      "agreeBtn": "ガイドラインに同意して進む"
+    },
+    "report": {
+      "title": "不適切な内容を通報",
+      "subtitle": "通報すると、この質問はあなたの画面から即座に非表示になります。",
+      "detailPlaceholder": "補足があれば入力してください（任意・300文字以内）",
+      "submitBtn": "通報して非表示にする",
+      "doneTitle": "通報を受け付けました",
+      "doneBody": "該当の質問を非表示にしました。必要であれば、パートナーをブロックしてペアを解除することもできます。",
+      "blockNowBtn": "ブロックしてペア解除",
+      "closeBtn": "閉じる",
+      "reasons": {
+        "harassment": "ハラスメント・嫌がらせ",
+        "hate": "差別・ヘイト表現",
+        "sexual": "性的な不適切表現",
+        "violence": "暴力・危険行為",
+        "spam": "スパム・外部誘導",
+        "other": "その他"
+      }
+    },
+    "blockConfirm": {
+      "title": "パートナーをブロックしてペア解除しますか？",
+      "body": "現在のペアを解除し、今後この相手とは再連携できなくなります。よろしいですか？",
+      "confirmBtn": "ブロックして解除",
+      "doneTitle": "ブロックして解除しました",
+      "doneBody": "ペアを解除し、相手からの再連携をブロックしました。"
+    },
+    "create": {
+      "scheduleLabel": "公開予定日（パートナーに表示される日）",
+      "scheduleHint": "今日〜来月末（{{maxDate}}）まで指定できます。公開日になるまで相手には見えず、作成者も公開日以降に同じタイミングで回答します。",
+      "quickToday": "今日（すぐ公開）",
+      "quickTomorrow": "明日",
+      "quickPickDate": "カレンダーで選ぶ",
+      "selectedDateToday": "今日（{{date}}）・作成後すぐふたりに公開",
+      "selectedDateFuture": "{{date}} にふたりへ公開（それまで相手には秘密）",
+      "categoryLabel": "カテゴリ",
+      "titleLabel": "質問文（最大{{max}}文字）",
+      "titlePlaceholder": "例：次の記念日、ふたりでどこへ行きたい？",
+      "choicesLabel": "4方向の選択肢（各最大{{max}}文字）",
+      "choicePlaceholder": "{{dir}}の選択肢を入力",
+      "matchRuleLabel": "一致判定ルール",
+      "matchRuleExact": "通常一致（同じ選択肢で一致）",
+      "matchRuleExactDesc": "ふたりが同じ方向を選んだときに一致になります。",
+      "matchRuleMirror": "上下ミラー一致（上と下の組み合わせも一致）",
+      "matchRuleMirrorDesc": "「自分／相手」など役割が対になる質問向けです。",
+      "sameTimingHint": "※ 作成時は質問の登録のみ行います。公開日になったらあなたも相手と同じタイミングでスワイプ回答できます。",
+      "urlWarning": "URL・メールアドレス・SNSリンクは入力できません。",
+      "submitBtn": "この内容で質問を作成",
+      "submitting": "作成中...",
+      "confirmTitle": "作成後は編集できません",
+      "confirmBodyToday": "公開予定日：今日（{{date}}）\n作成後は質問・選択肢・公開日の編集ができません（削除のみ可）。削除しても当日・30日間の作成枠は戻りません。この内容で作成しますか？",
+      "confirmBodyFuture": "公開予定日：{{date}}\n作成後は質問・選択肢・公開日の編集ができません（削除のみ可）。削除しても当日・30日間の作成枠は戻りません。この内容で作成しますか？",
+      "dontShowAgain": "次回以降この確認を表示しない",
+      "confirmCancel": "見直す",
+      "confirmSubmit": "作成する",
+      "createdTitleToday": "質問を作成しました！",
+      "createdBodyToday": "今日公開の質問として登録しました。今すぐスワイプで回答しますか？",
+      "answerNowBtn": "今すぐ回答する",
+      "laterBtn": "あとで答える",
+      "createdTitleFuture": "質問を予約しました！",
+      "createdBodyFuture": "{{date}} にふたりへ公開されます。公開日になるまで相手には表示されません。",
+      "validationTitleEmpty": "質問文を入力してください。",
+      "validationTitleTooLong": "質問文は{{max}}文字以内で入力してください。",
+      "validationChoicesEmpty": "上下左右の4つの選択肢をすべて入力してください。",
+      "validationChoicesTooLong": "各選択肢は{{max}}文字以内で入力してください。",
+      "validationUrlNotAllowed": "URL やメールアドレスは入力できません。"
+    },
+    "play": {
+      "scheduledTitle": "{{date}} に公開予定",
+      "scheduledBody": "公開日になるまでパートナーには表示されません。公開日が来ると、あなたもパートナーも同じタイミングで回答できるようになります。",
+      "waitingTitle": "{{name}}さんの回答を待っています",
+      "waitingBody": "お互いに答え終わるまで回答は秘密です。{{name}}さんが回答すると結果が開きます。",
+      "yourAnswerLabel": "{{name}}の回答",
+      "partnerAnswerLabel": "{{name}}の回答",
+      "matchBanner": "ふたりの答えが一致しました！",
+      "diffBanner": "ちがいを発見！会話のきっかけにどうぞ",
+      "resultHint": "双方回答済みのふたり専用質問は、次回のAI相性診断にも反映されます。",
+      "premiumLockedTitle": "プレミアムで回答できます",
+      "premiumLockedBody": "ふたりプレミアムに加入すると、この質問にスワイプ回答して相手の結果を開けます。",
+      "backToList": "質問一覧へ戻る"
+    },
+    "errors": {
+      "premiumRequired": "この操作には「ふたりプレミアムプラン」への加入が必要です。",
+      "notInPair": "ペアに所属していません。",
+      "partnerNotConnected": "パートナーと2人で連携している状態でのみ作成できます。",
+      "ugcTermsRequired": "質問を作成する前にガイドラインへの同意が必要です。",
+      "invalidScheduledDate": "公開予定日は今日から来月末までの日付を指定してください。",
+      "invalidTitleLength": "質問文は1〜{{max}}文字で入力してください。",
+      "invalidChoices": "4方向の選択肢はそれぞれ1〜{{max}}文字で入力してください。",
+      "urlNotAllowed": "URL やメールアドレスなどの連絡先は入力できません。",
+      "pairLimitExceeded": "ペアの保管上限（{{limit}}問）に達しています。不要な質問を削除してから作成してください。",
+      "dailyLimitExceeded": "1日の作成上限（{{limit}}問）に達しました。明日またお試しください。",
+      "monthlyLimitExceeded": "直近30日間の作成上限（{{limit}}問）に達しました。期間が空いてからお試しください。",
+      "notYetAvailable": "まだ公開予定日に達していないため回答できません。",
+      "alreadyAnswered": "この質問にはすでに回答済みです。",
+      "notFound": "対象の質問が見つかりませんでした。",
+      "forbiddenDelete": "相手が作成した質問は削除できません。メニューから非表示または通報をご利用ください。",
+      "reportRateLimited": "通報回数の上限に達しました。時間をおいてお試しください。",
+      "generic": "処理に失敗しました。通信環境をご確認のうえ再度お試しください。"
     }
   }
 }

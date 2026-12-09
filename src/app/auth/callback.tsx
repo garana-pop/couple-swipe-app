@@ -4,11 +4,13 @@ import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { completeAuthFromUrl } from '../../lib/auth';
+import { completeAuthFromUrl, isOAuthFlowPending } from '../../lib/auth';
 import { COLORS } from '../../constants/theme';
 
 /**
  * OAuth リダイレクト（couple-swipe-app://auth/callback）で開かれた場合の受け口画面
+ * セキュリティ対策:
+ * - 自アプリ起点の OAuth 進行中かつ PKCE code を含む場合のみ処理し、外部からのトークン注入を遮断
  */
 export default function AuthCallbackScreen() {
   const { t } = useTranslation();
@@ -17,7 +19,7 @@ export default function AuthCallbackScreen() {
   useEffect(() => {
     let active = true;
     async function finalize() {
-      if (url && (url.includes('code=') || url.includes('access_token='))) {
+      if (url && url.includes('code=') && isOAuthFlowPending()) {
         await completeAuthFromUrl(url);
       }
       if (active) {

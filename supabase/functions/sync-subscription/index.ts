@@ -7,9 +7,16 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+};
+
 const RENEWAL_GRACE_BUFFER_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 60 * 1000;
 const MAX_SYNCS_PER_WINDOW = 4; // 購入直後リトライ（2回）は許容しつつ悪意ある連打をブロック
+const GLOBAL_MAX_SYNCS_PER_MINUTE = 120; // 匿名アカウント量産による RevenueCat API 枯渇 DoS 防止
+const RC_API_TIMEOUT_MS = 10_000;
 
 // Edge Isolate 内スライドウィンドウによる軽量レート制御（RevenueCat REST API 枯渇 DoS 防止）
 const recentSyncHits = new Map<string, number[]>();
@@ -52,6 +59,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
     status,
     headers: {
       ...CORS_HEADERS,
+      ...SECURITY_HEADERS,
       "Content-Type": "application/json",
     },
   });
@@ -87,6 +95,7 @@ interface RcSubscriberResponse {
         expires_date?: string | null;
         unsubscribe_detected_at?: string | null;
         billing_issues_detected_at?: string | null;
+        refunded_at?: string | null;
       }
     >;
   };
@@ -115,6 +124,7 @@ async function syncOneUserFromRevenueCat(
         Authorization: `Bearer ${rcKey}`,
         Accept: "application/json",
       },
+      signal: AbortSignal.timeout(RC_API_TIMEOUT_MS),
     }
   );
 
@@ -127,45 +137,35 @@ async function syncOneUserFromRevenueCat(
   const subscriptions = json?.subscriber?.subscriptions ?? {};
   const now = Date.now();
 
-  const orderedEntries: [
-    string,
-    {
-      expires_date?: string | null;
-      product_identifier?: string | null;
-      grace_period_expires_date?: string | null;
-    },
-  ][] = [];
-  if (entitlements.premium) {
-    orderedEntries.push(["premium", entitlements.premium]);
-  }
-  for (const [k, v] of Object.entries(entitlements)) {
-    if (k !== "premium") orderedEntries.push([k, v]);
-  }
-
   let hasAutoRenewInBuffer = false;
+  const ent = entitlements.premium;
 
-  for (const [entitlementId, ent] of orderedEntries) {
+  if (ent) {
     const expMs = ent.expires_date ? Date.parse(ent.expires_date) : null;
+    const validExpMs =
+      ent.expires_date && (expMs === null || Number.isNaN(expMs)) ? -1 : expMs;
     const graceMs = ent.grace_period_expires_date
       ? Date.parse(ent.grace_period_expires_date)
       : null;
+    const validGraceMs = graceMs !== null && !Number.isNaN(graceMs) ? graceMs : null;
     const effectiveExpMs =
-      graceMs !== null && !Number.isNaN(graceMs) && (expMs === null || graceMs > expMs)
-        ? graceMs
-        : expMs;
+      validGraceMs !== null && (validExpMs === null || validGraceMs > validExpMs)
+        ? validGraceMs
+        : validExpMs;
 
     const prodId = ent.product_identifier ?? null;
     const subMeta = prodId ? subscriptions[prodId] : undefined;
+    const isRefunded = Boolean(subMeta?.refunded_at);
     const inGrace = Boolean(subMeta?.billing_issues_detected_at);
-    const willRenew = !subMeta?.unsubscribe_detected_at;
+    const willRenew = !isRefunded && !subMeta?.unsubscribe_detected_at;
 
-    const isStrictlyActive =
-      effectiveExpMs === null || Number.isNaN(effectiveExpMs) || effectiveExpMs > now;
+    const isStrictlyActive = !isRefunded && (effectiveExpMs === null || effectiveExpMs > now);
     const isWithinRenewalBuffer =
+      !isRefunded &&
       !isStrictlyActive &&
       willRenew &&
       effectiveExpMs !== null &&
-      !Number.isNaN(effectiveExpMs) &&
+      effectiveExpMs > 0 &&
       effectiveExpMs + RENEWAL_GRACE_BUFFER_MS > now;
 
     if (isStrictlyActive || isWithinRenewalBuffer) {
@@ -174,14 +174,14 @@ async function syncOneUserFromRevenueCat(
       }
       const status = inGrace ? "grace_period" : "active";
       const expiresAt =
-        effectiveExpMs !== null && !Number.isNaN(effectiveExpMs)
+        effectiveExpMs !== null && effectiveExpMs > 0
           ? new Date(effectiveExpMs).toISOString()
           : ent.expires_date ?? null;
 
       const { error: upsertErr } = await admin.from("user_subscriptions").upsert(
         {
           user_id: targetUid,
-          entitlement_id: entitlementId,
+          entitlement_id: "premium",
           product_id: prodId,
           store: subMeta?.store ?? "PLAY_STORE",
           status,
@@ -274,8 +274,30 @@ Deno.serve(async (req: Request) => {
 
   const uid = user.id;
 
-  // [M-3] 連打による RevenueCat REST API レート制限枯渇を防止（超過時は DB の最新キャッシュを返却）
-  if (isRateLimited(uid)) {
+  // [CRITICAL-3 / M-3] Isolate ローカルL1 + DB永続L2（ユーザー単位＋全体バースト上限）で RevenueCat REST API 枯渇 DoS を完全防止
+  let throttled = isRateLimited(uid);
+  if (!throttled) {
+    const [{ data: userRlOk, error: userRlErr }, { data: globalRlOk, error: globalRlErr }] =
+      await Promise.all([
+        admin.rpc("check_and_record_rate_limit", {
+          p_scope: "sync_subscription_user",
+          p_rate_key: uid,
+          p_window_seconds: 60,
+          p_max_hits: MAX_SYNCS_PER_WINDOW,
+        }),
+        admin.rpc("check_and_record_rate_limit", {
+          p_scope: "sync_subscription_global",
+          p_rate_key: "all",
+          p_window_seconds: 60,
+          p_max_hits: GLOBAL_MAX_SYNCS_PER_MINUTE,
+        }),
+      ]);
+    if ((!userRlErr && !userRlOk) || (!globalRlErr && !globalRlOk)) {
+      throttled = true;
+    }
+  }
+
+  if (throttled) {
     const { data: myMember } = await admin
       .from("pair_members")
       .select("pair_id")

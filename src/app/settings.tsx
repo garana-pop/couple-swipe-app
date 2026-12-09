@@ -20,7 +20,7 @@ import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 
-type SettingsSectionKey = 'reminder' | 'push' | 'account' | 'legal';
+type SettingsSectionKey = 'reminder' | 'push' | 'customQuestions' | 'account' | 'legal';
 
 const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: '02:00', hour: 2, minute: 0 },
@@ -44,6 +44,8 @@ export default function SettingsScreen() {
     dailyReminder,
     partnerNotificationEnabled,
     pushStatus,
+    skipCustomQuestionConfirm,
+    setSkipCustomQuestionConfirm,
     enableDailyReminder,
     disableDailyReminder,
     enablePartnerNotification,
@@ -55,6 +57,7 @@ export default function SettingsScreen() {
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
     reminder: false,
     push: false,
+    customQuestions: false,
     account: false,
     legal: false,
   });
@@ -404,6 +407,77 @@ export default function SettingsScreen() {
                 <Text style={styles.statusBoxText}>{pushNoticeText}</Text>
               </View>
             ) : null}
+          </View>
+        )}
+      </View>
+
+      {/* 2.5. ふたり専用質問の作成確認設定 */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.customQuestions }}
+          onPress={() => toggleSection('customQuestions')}
+        >
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: '#FDF1EC' }]}>
+              <Ionicons name="create-outline" size={20} color={COLORS.primaryDark} />
+            </View>
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.customQuestions.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.customQuestions.subtitle')}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <View
+              style={[
+                styles.statusBadge,
+                !skipCustomQuestionConfirm ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  !skipCustomQuestionConfirm
+                    ? styles.statusBadgeTextPositive
+                    : styles.statusBadgeTextNeutral,
+                ]}
+                numberOfLines={1}
+              >
+                {!skipCustomQuestionConfirm
+                  ? t('settings.push.badgeOn')
+                  : t('settings.push.badgeOff')}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.customQuestions ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {expandedSections.customQuestions && (
+          <View style={styles.accordionBody}>
+            <View style={styles.toggleRow}>
+              <Text style={styles.toggleRowLabel}>
+                {t('settings.customQuestions.confirmToggleTitle')}
+              </Text>
+              <Switch
+                value={!skipCustomQuestionConfirm}
+                onValueChange={(showConfirmPopup) => {
+                  void setSkipCustomQuestionConfirm(!showConfirmPopup);
+                }}
+                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
+                thumbColor={!skipCustomQuestionConfirm ? COLORS.primary : '#FFFFFF'}
+              />
+            </View>
+            <Text style={[styles.descText, styles.descTextLast]}>
+              {t('settings.customQuestions.confirmToggleDesc')}
+            </Text>
           </View>
         )}
       </View>

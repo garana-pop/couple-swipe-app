@@ -28,6 +28,7 @@
       "package": "com.garanapop.coupleswipeapp",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp",
       "googleServicesFile": "./google-services.json",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#E06D53",
         "foregroundImage": "./assets/android-icon-foreground.png",

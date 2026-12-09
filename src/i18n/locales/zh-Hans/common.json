@@ -39,7 +39,10 @@
     "history": "往期回答对比",
     "settings": "通知与账号设置",
     "authCallback": "登录验证中",
-    "quizDemo": "体验滑动问答"
+    "quizDemo": "体验滑动问答",
+    "customQuestions": "专属自定义问题",
+    "customQuestionCreate": "创建问题",
+    "customQuestionPlay": "专属自定义问题"
   },
   "directions": {
     "UP": "向上滑动",
@@ -90,11 +93,17 @@
       "relinkCodeUsed": "该重新绑定码已被使用，请让伴侣重新生成。",
       "relinkCodeExpired": "该重新绑定码已过期（有效期 5 分钟），请让伴侣重新生成。",
       "relinkPairChanged": "配对状态已变更，无法重新绑定。请刷新最新状态后重试。",
+      "relinkUseGoogleSignin": "伴侣已绑定 Google 账号，请在新设备的「设置 > 恢复已有数据」中通过 Google 登录恢复。",
+      "relinkTargetHasSubscription": "伴侣账号当前持有有效的高级版订阅，无法生成重新配对码。请通过 Google 登录或恢复购买来找回。",
+      "relinkFinishTodayFirst": "为保护未公开的回答，请先完成今天的3道题并解锁今日结果，再生成重新配对码。",
+      "relinkRateLimited": "重新配对码的生成或使用次数已达上限，请稍后再试。",
+      "pairHasFormerPartnerData": "该配对中仍保留原伴侣的答题记录，无法邀请新伴侣加入。请先解除配对后再新建。",
       "cannotRelinkSelf": "不能在自己的设备上使用自己生成的重新绑定码。请在伴侣重新安装应用的设备上输入。",
       "partnerNotConnected": "仅在与伴侣已配对的状态下才能生成重新绑定码。",
       "pairIsFull": "该配对已有 2 位成员。若是重装应用或换机需要重连，请让已配对的伴侣从菜单生成“伴侣重新绑定码”后输入。",
       "alreadyInPair": "你已加入其他配对，请先解除当前配对。",
-      "generic": "配对失败，请检查网络连接后重试。"
+      "generic": "配对失败，请检查网络连接后重试。",
+      "pairJoinBlocked": "无法加入该配对。"
     },
     "oauth": {
       "manualLinking": "请在 Supabase 的 Auth 设置中开启“Enable Manual Linking”。",
@@ -132,7 +141,8 @@
         "monthlyLimit": "近 30 天 AI 报告生成次数已达上限（每月 30 次），请过段时间再试。",
         "overloaded": "当前 AI 服务较繁忙，请稍后再试。",
         "notConfigured": "AI 分析功能正在维护中，请稍后再试。",
-        "generic": "生成 AI 报告失败，请稍后再试。"
+        "generic": "生成 AI 报告失败，请稍后再试。",
+        "unsafeCustomContent": "由于安全准则限制，部分内容无法完成分析。请先回答每日问题或检查自定义问题后重试。"
       }
     }
   },
@@ -269,7 +279,9 @@
       "leaveTitle": "解除配对",
       "leaveSub": "退出当前配对，可重新绑定",
       "deleteTitle": "删除账号",
-      "deleteSub": "永久清除所有数据"
+      "deleteSub": "永久清除所有数据",
+      "customTitle": "专属自定义问题",
+      "customSub": "创建并预约分享两人的四选一问题"
     },
     "alerts": {
       "codeCopiedTitle": "已复制邀请码",
@@ -325,6 +337,13 @@
       "copiedBody": "可直接粘贴到聊天软件发送给伴侣。",
       "errorTitle": "分享失败",
       "errorBody": "无法打开分享面板，请直接复制邀请码发送。"
+    },
+    "customCard": {
+      "title": "专属自定义问题",
+      "badgePremium": "高级版",
+      "subUnanswered": "有 {{count}} 道未回答问题",
+      "subReady": "创建专属四选一问题，并预约公开日期",
+      "subFree": "开通高级版即可创建并私密分享两人的专属问题"
     }
   },
   "quiz": {
@@ -446,8 +465,6 @@
     "shareQuickA11y": "一键分享文字"
   },
   "history": {
-    "headerTitle": "回答对比与时间线",
-    "headerDesc": "回看往期题目与彼此的选择，见证两个人的默契变化。",
     "kpiStreak": "连续打卡",
     "kpiUnanswered": "未答天数",
     "kpiOverallRate": "总默契度",
@@ -468,17 +485,7 @@
     "currentAnswerHeading": "本次最新回答",
     "answerLine": "{{name}}：“{{choice}}”",
     "firstTimeNotice": "这是第一次遇到这道题",
-    "firstTimeSub": "隔一段时间后会再次出现，届时可对比彼此的想法变化",
-    "sectionPastUnanswered": "往期未答题目",
-    "premiumGuide": {
-      "titlePremiumHasPast_other": "可补答 {{count}} 天往期题目",
-      "titlePremiumNoPast": "可随时从日历补答往期题目",
-      "descPremium": "点击答题日历中的未答日期即可补答。",
-      "titleFreeHasPast_other": "开通会员补答 {{count}} 天往期题目",
-      "titleFreeNoPast": "开通会员可随时补答往期漏题",
-      "descFreePartnerAnswered_other": "{{partnerName}} 已回答其中 {{count}} 天，前往日历补答即可查看结果。",
-      "descFree": "从日历补答漏掉的往期题目，解锁彼此答案与默契度。"
-    }
+    "firstTimeSub": "隔一段时间后会再次出现，届时可对比彼此的想法变化"
   },
   "calendar": {
     "title": "答题日历",
@@ -532,7 +539,7 @@
   "settings": {
     "reminder": {
       "title": "每日问答提醒",
-      "subtitle": "设备本地通知（无需联网）",
+      "subtitle": "每天定时提醒",
       "desc": "每天在设定的时间通过本机通知提醒你“今日 3 题已送达”（题目每日 0:00 更新）。",
       "timeLabel": "提醒时间",
       "errorTitle": "通知设置出错",
@@ -587,6 +594,12 @@
       "terms": "服务条款",
       "subscriptions": "管理或取消订阅（{{storeName}}）",
       "accountDeletion": "注销与删除账号说明"
+    },
+    "customQuestions": {
+      "title": "自定义问题设置",
+      "subtitle": "创建前的确认弹窗",
+      "confirmToggleTitle": "创建前显示“不可编辑”确认提示",
+      "confirmToggleDesc": "创建自定义问题前弹出提醒，确认提交后无法修改。"
     }
   },
   "aiReport": {
@@ -615,33 +628,17 @@
     },
     "loading": "正在确认会员状态与最新报告...",
     "premiumCard": {
-      "titleHasReport": "最新 AI 契合度报告",
-      "titleNoReport": "生成你们的第一份 AI 报告",
-      "sharedPartner": "共享 {{partnerName}} 的会员权益",
-      "activeSub": "生效中",
-      "gracePeriod": " · 支付确认中（有效期至 {{date}}）",
-      "nextRenewal": " · 下次续费 {{date}}",
-      "expiresUntil": " · 有效期至 {{date}}（已关闭自动续费）",
-      "metaAnalyzable": "可分析数据：共 {{total}} 天（双方共答 {{revealed}} 天{{partnerOnlyPart}}）",
-      "metaPartnerOnlyPart": " ＋ 往期对方单方作答 {{count}} 天",
-      "metaUpdated": "最后更新：{{datetime}}（共分析 {{answers}} 题）",
-      "metaPastUnanswered_other": "※ 还有 {{count}} 天往期题目未答，可在“往期回答与日历”中随时补答并查看对方结果。",
-      "metaPastHint": "※ 可随时在“往期回答与日历”中补答往期漏题。",
-      "pastCatchUpBtn_other": "去答题日历补答往期题目（{{count}} 天）",
+      "pastCatchUpBtn_other": "补答未答题目（{{count}} 天）",
       "updateReportBtn": "用最新数据更新报告",
       "generateReportBtn": "生成 AI 契合度报告"
     },
     "paywall": {
       "title": "双人高级会员",
-      "subtitle": "一人开通，两人同享！完整解锁日历补答与深度 AI 契合度分析。",
+      "subtitle": "一人开通，两人同享！完整解锁全部高级功能。",
       "unansweredCallout": "当前有 {{past}} 天往期题目未回答{{partnerPart}}。开通后可立即前往答题日历补答。",
       "unansweredPartnerPart": "（其中 {{count}} 天伴侣已回答！）",
-      "perk1Bold": "答题日历往期补答与结果解锁",
-      "perk1Rest": "：点击漏答的往期日期即可随时补答，答完就能查看对方答案与默契度（※当日题目在双方完成前仍保密）",
-      "perk2Bold": "深度 AI 契合度分析与历史档案",
-      "perk2Rest": "：AI 剖析双人性格默契与分歧预警，并支持随时对比历次分析报告",
-      "perk3Bold": "一份订阅，两人共享",
-      "perk3Rest": "：只需一方开通，伴侣端将自动生效全部会员权益",
+      "perk1Bold": "通过答题日历补答往期题目并查看结果",
+      "perk2Bold": "深度 AI 契合度分析、分歧预警与历史档案",
       "subscribeBtn": "{{price}} 开通高级会员",
       "subscribeBtnGeneric": "开通双人高级会员",
       "restoreBtn": "恢复之前的购买",
@@ -650,12 +647,12 @@
       "linkTerms": "服务条款",
       "linkPrivacy": "隐私政策",
       "linkManage": "管理订阅",
-      "linkDeletion": "注销说明"
+      "linkDeletion": "注销说明",
+      "perk4Bold": "创建双人专属自定义问题并预约公开日"
     },
     "archive": {
       "title_other": "AI 报告档案（共 {{count}} 份）",
       "backToLatest": "回到最新",
-      "hint": "点击任意卡片即可在下方切换查看该期报告",
       "viewing": "查看中",
       "latest": "最新",
       "scoreUnit": "分",
@@ -671,17 +668,16 @@
       "riskSampleBadge": "示例预览",
       "riskCautionBadge": "注意要点",
       "riskTitle": "分歧预防预测（AI 洞察）",
-      "riskLead": "结合你们的历史滑动选择，整理出日后容易产生小摩擦的触发点与相处建议。",
       "riskLevel": "风险等级：{{level}}",
-      "adviceTitle": "AI 相处建议"
+      "adviceTitle": "AI 相处建议",
+      "customExcludedNotice": "※ 部分自定义问题因安全准则未纳入本次AI分析。"
     },
     "reflection": {
       "toggle": "想静下心复盘时：用 AI 温柔梳理分歧或告别的原因",
       "title": "分歧与告别 · AI 温柔复盘",
       "meta": "{{datetime}}（分析 {{days}} 天 · {{answers}} 题）",
-      "subtitle": "不指责任何人，从过往记录中提炼温柔的领悟，陪伴你走向下一段旅程",
-      "leadSolo": "这是一份适合在重新审视关系或整理告别情绪时阅读的安静复盘。\n※ 即使对方已解除配对、只剩你一人，也能基于留存的回答记录生成分析。",
-      "leadDefault": "这是一份适合在重新审视关系或整理告别情绪时阅读的安静复盘。\n※ 无论是在解除配对前，还是对方已解除后，均可基于留存记录进行复盘。",
+      "leadSolo": "不带指责、基于留存记录生成的温和 AI 复盘，即使对方已解除配对也可使用。",
+      "leadDefault": "不带指责、基于回答记录生成的温和 AI 复盘，解除配对前后均可使用。",
       "updateBtn": "用最新数据更新复盘",
       "generateBtn": "基于历史回答温柔复盘（AI 分析）",
       "freeNotice": "下方为示例展示。开通“双人高级会员”后，将根据你们的真实回答记录生成专属的温暖复盘报告。",
@@ -754,6 +750,169 @@
       "harmony": "和谐平衡型",
       "complementary": "互补成长型",
       "discovery": "新鲜探索型"
+    }
+  },
+  "customQuestions": {
+    "title": "专属自定义问题",
+    "subtitle": "创建原创四选一问题，在约定日期与伴侣同步作答",
+    "createBtn": "创建问题",
+    "premiumBannerTitle": "高级版专属功能",
+    "premiumBannerDesc": "开通双人高级版后，每月最多可创建30道专属四选一问题并与伴侣私密互动。",
+    "upgradeBtn": "查看高级版",
+    "expiredNotice": "高级版已到期，暂无法创建或回答新问题，但仍可查看与删除已有记录。",
+    "quota": {
+      "summary": "今日 {{dailyUsed}}/{{dailyLimit}} · 30天 {{monthlyUsed}}/{{monthlyLimit}} · 已存 {{active}}/{{activeLimit}}"
+    },
+    "tabs": {
+      "unanswered": "待回答",
+      "waiting": "等对方",
+      "revealed": "已揭晓",
+      "scheduled": "已预约"
+    },
+    "empty": {
+      "unanswered": "目前没有待回答的专属问题。",
+      "waiting": "没有等待伴侣回答的问题。",
+      "revealed": "还没有已揭晓的专属问题。",
+      "scheduled": "暂无预约中的问题（仅显示你本人预约的问题）。",
+      "noQuestions": "来创建你们的第一道专属问题吧！"
+    },
+    "badges": {
+      "mine": "我创建的",
+      "partner": "{{name}} 创建",
+      "scheduledDate": "{{date}} 公开",
+      "publishedDate": "{{date}} 已公开",
+      "waitingPartner": "等待 {{name}} 回答",
+      "matched": "默契一致！",
+      "different": "不同想法",
+      "answerNow": "点击回答",
+      "locked": "高级版解锁回答"
+    },
+    "menu": {
+      "delete": "删除此问题",
+      "hide": "从我的列表隐藏",
+      "report": "举报不当内容",
+      "blockAndLeave": "拉黑并解除配对",
+      "cancel": "取消"
+    },
+    "deleteConfirm": {
+      "title": "确定删除这道问题吗？",
+      "body": "问题和回答将被永久删除。删除不会恢复当日或30天内的创建次数（仅释放200题存储上限）。",
+      "confirmBtn": "删除",
+      "doneTitle": "已删除",
+      "doneBody": "已删除该专属问题。"
+    },
+    "hideConfirm": {
+      "title": "确定隐藏这道问题吗？",
+      "body": "隐藏后将不再显示在你的页面上，也不会纳入后续AI分析。",
+      "confirmBtn": "隐藏"
+    },
+    "ugcTerms": {
+      "title": "自定义问题使用规范",
+      "intro": "为保障双方安心使用，创建问题前请同意以下规则：",
+      "rule1": "禁止骚扰、辱骂、仇恨歧视或威胁内容。",
+      "rule2": "禁止色情低俗、暴力、违法或引导自残的内容。",
+      "rule3": "禁止输入网址 URL、邮箱或外部社交账号等联系方式。",
+      "rule4": "你可随时隐藏或举报不当问题，违规内容也将自动从AI分析中排除。",
+      "viewTermsLink": "查看完整使用条款",
+      "agreeBtn": "同意并继续"
+    },
+    "report": {
+      "title": "举报不当内容",
+      "subtitle": "提交举报后，此问题将立即从你的页面隐藏。",
+      "detailPlaceholder": "补充说明（选填，最多300字）",
+      "submitBtn": "举报并隐藏",
+      "doneTitle": "已收到举报",
+      "doneBody": "已为你隐藏该问题。如有需要，你也可以拉黑伴侣并解除配对。",
+      "blockNowBtn": "拉黑并解除配对",
+      "closeBtn": "关闭",
+      "reasons": {
+        "harassment": "骚扰或辱骂",
+        "hate": "仇恨或歧视言论",
+        "sexual": "不当色情内容",
+        "violence": "暴力或危险内容",
+        "spam": "垃圾信息或外链引流",
+        "other": "其他"
+      }
+    },
+    "blockConfirm": {
+      "title": "确定拉黑并解除配对吗？",
+      "body": "解除配对后，将无法再与该用户重新连接。确定继续吗？",
+      "confirmBtn": "拉黑并解除",
+      "doneTitle": "已拉黑并解除",
+      "doneBody": "已解除配对并阻止该用户再次连接。"
+    },
+    "create": {
+      "scheduleLabel": "公开日期（伴侣可见日期）",
+      "scheduleHint": "可选择今天至下月底（{{maxDate}}）。到达公开日前伴侣不可见，公开日当天起两人同步作答。",
+      "quickToday": "今天（立即公开）",
+      "quickTomorrow": "明天",
+      "quickPickDate": "选择日期",
+      "selectedDateToday": "今天（{{date}}）· 立即向两人公开",
+      "selectedDateFuture": "{{date}} 向两人公开（此前对伴侣保密）",
+      "categoryLabel": "分类",
+      "titleLabel": "问题内容（最多{{max}}字）",
+      "titlePlaceholder": "例如：下一个纪念日，最想一起去哪里？",
+      "choicesLabel": "四个方向选项（每项最多{{max}}字）",
+      "choicePlaceholder": "输入{{dir}}选项",
+      "matchRuleLabel": "一致判定规则",
+      "matchRuleExact": "普通一致（选择相同方向）",
+      "matchRuleExactDesc": "两人选择同一方向即判定为一致。",
+      "matchRuleMirror": "上下镜像一致（上与下互补一致）",
+      "matchRuleMirrorDesc": "适合“我/对方”等角色对应的题目。",
+      "sameTimingHint": "※ 创建时仅保存题目，到达公开日后你和伴侣再同步滑动回答。",
+      "urlWarning": "不支持输入网址、邮箱或外部链接。",
+      "submitBtn": "创建这道问题",
+      "submitting": "创建中...",
+      "confirmTitle": "创建后无法编辑",
+      "confirmBodyToday": "公开日期：今天（{{date}}）\n创建后问题、选项和公开日均不可修改（仅可删除），且删除不会返还当日/30天创建次数。确定以此内容创建吗？",
+      "confirmBodyFuture": "公开日期：{{date}}\n创建后问题、选项和公开日均不可修改（仅可删除），且删除不会返还当日/30天创建次数。确定以此内容创建吗？",
+      "dontShowAgain": "以后不再显示此确认提示",
+      "confirmCancel": "再检查一下",
+      "confirmSubmit": "确认创建",
+      "createdTitleToday": "问题已创建！",
+      "createdBodyToday": "已设为今天公开，现在就去回答吗？",
+      "answerNowBtn": "立即回答",
+      "laterBtn": "稍后再答",
+      "createdTitleFuture": "已预约公开！",
+      "createdBodyFuture": "将于 {{date}} 向两人公开，在此之前对伴侣保密。",
+      "validationTitleEmpty": "请输入问题内容。",
+      "validationTitleTooLong": "问题内容不能超过{{max}}字。",
+      "validationChoicesEmpty": "请填满上下左右全部4个选项。",
+      "validationChoicesTooLong": "每个选项不能超过{{max}}字。",
+      "validationUrlNotAllowed": "不能包含网址或邮箱地址。"
+    },
+    "play": {
+      "scheduledTitle": "将于 {{date}} 公开",
+      "scheduledBody": "到达公开日前伴侣无法看到此题。公开日当天起，你和伴侣可同步作答。",
+      "waitingTitle": "等待 {{name}} 回答",
+      "waitingBody": "双方都完成回答前答案保持保密，{{name}} 回答后将立即揭晓结果。",
+      "yourAnswerLabel": "{{name}} 的回答",
+      "partnerAnswerLabel": "{{name}} 的回答",
+      "matchBanner": "你们的答案完全一致！",
+      "diffBanner": "发现不同视角，聊聊看吧！",
+      "resultHint": "双方均已作答的专属问题也会纳入下次AI契合度报告。",
+      "premiumLockedTitle": "开通高级版即可回答",
+      "premiumLockedBody": "开通双人高级版后即可回答此专属问题并查看对方结果。",
+      "backToList": "返回问题列表"
+    },
+    "errors": {
+      "premiumRequired": "此操作需要开通双人高级版。",
+      "notInPair": "你尚未加入任何配对。",
+      "partnerNotConnected": "请先与伴侣完成配对后再创建问题。",
+      "ugcTermsRequired": "创建问题前请先同意使用规范。",
+      "invalidScheduledDate": "公开日期必须在今天至下月底之间。",
+      "invalidTitleLength": "问题内容需为 1–{{max}} 字。",
+      "invalidChoices": "4个选项均需为 1–{{max}} 字。",
+      "urlNotAllowed": "禁止输入网址或联系方式。",
+      "pairLimitExceeded": "已达到配对保存上限（{{limit}}题），请先删除旧问题。",
+      "dailyLimitExceeded": "今日创建次数已达上限（{{limit}}题），请明天再试。",
+      "monthlyLimitExceeded": "近30天创建次数已达上限（{{limit}}题）。",
+      "notYetAvailable": "尚未到达公开日期，暂不能回答。",
+      "alreadyAnswered": "你已经回答过这道问题了。",
+      "notFound": "未找到该问题。",
+      "forbiddenDelete": "无法删除伴侣创建的问题，请使用隐藏或举报功能。",
+      "reportRateLimited": "举报次数已达上限，请稍后再试。",
+      "generic": "操作失败，请检查网络连接后重试。"
     }
   }
 }

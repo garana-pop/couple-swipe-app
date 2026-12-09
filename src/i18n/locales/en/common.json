@@ -44,7 +44,10 @@
     "history": "Past Answers",
     "settings": "Notifications & Account",
     "authCallback": "Signing in",
-    "quizDemo": "Demo Swipe"
+    "quizDemo": "Demo Swipe",
+    "customQuestions": "Our Custom Questions",
+    "customQuestionCreate": "Create Question",
+    "customQuestionPlay": "Custom Question"
   },
   "directions": {
     "UP": "Swipe Up",
@@ -95,11 +98,17 @@
       "relinkCodeUsed": "This relink code has already been used. Ask your partner for a new one.",
       "relinkCodeExpired": "This relink code has expired (5 min limit). Ask your partner for a new one.",
       "relinkPairChanged": "Could not relink because the pair status changed. Please refresh and try again.",
+      "relinkUseGoogleSignin": "Your partner already linked a Google account. Ask them to restore via Settings > Restore Existing Data with Google Sign-In.",
+      "relinkTargetHasSubscription": "Cannot issue a relink code while your partner holds an active Premium subscription. Please restore via Google Sign-In or purchase restore.",
+      "relinkFinishTodayFirst": "For answer privacy, please finish today's 3 questions and unlock today's results before issuing a relink code.",
+      "relinkRateLimited": "Relink code limit reached. Please wait before trying again.",
+      "pairHasFormerPartnerData": "This pair still contains a former partner's answer history, so a new partner cannot join it. Please leave this pair and create a new one.",
       "cannotRelinkSelf": "You cannot use your own relink code. Enter it on your partner's reinstalled device.",
       "partnerNotConnected": "Relink codes can only be issued while paired with your partner.",
       "pairIsFull": "This pair already has 2 members. To reconnect after reinstalling or switching phones, ask your partner to issue a Partner Relink Code from the menu.",
       "alreadyInPair": "You are already in another pair. Please unpair first.",
-      "generic": "Pairing failed. Please check your connection and try again."
+      "generic": "Pairing failed. Please check your connection and try again.",
+      "pairJoinBlocked": "You cannot join this pair."
     },
     "oauth": {
       "manualLinking": "Please enable 'Manual Linking' in your Supabase Auth settings.",
@@ -137,7 +146,8 @@
         "monthlyLimit": "You've reached the 30-day AI report limit (30 per month). Please try again later.",
         "overloaded": "The AI server is currently busy. Please try again in a moment.",
         "notConfigured": "AI reports are currently under maintenance. Please try again later.",
-        "generic": "Failed to generate AI report. Please try again later."
+        "generic": "Failed to generate AI report. Please try again later.",
+        "unsafeCustomContent": "Some content could not be analyzed due to safety guidelines. Please answer daily questions or review your custom questions and try again."
       }
     }
   },
@@ -282,7 +292,9 @@
       "leaveTitle": "Unpair",
       "leaveSub": "Disconnect from current pair",
       "deleteTitle": "Delete Account",
-      "deleteSub": "Permanently erase all data"
+      "deleteSub": "Permanently erase all data",
+      "customTitle": "Our Custom Questions",
+      "customSub": "Create & schedule your own 4-choice questions"
     },
     "alerts": {
       "codeCopiedTitle": "Invite Code Copied",
@@ -338,6 +350,13 @@
       "copiedBody": "Paste it into your messaging app to invite your partner.",
       "errorTitle": "Share Error",
       "errorBody": "Could not open the share sheet. Please copy the invite code instead."
+    },
+    "customCard": {
+      "title": "Our Custom Questions",
+      "badgePremium": "Premium",
+      "subUnanswered": "{{count}} unanswered question(s) ready",
+      "subReady": "Create custom 4-choice questions & schedule when they appear",
+      "subFree": "Create private 4-choice questions just for the two of you with Premium"
     }
   },
   "quiz": {
@@ -467,8 +486,6 @@
     "shareQuickA11y": "Quick share as text"
   },
   "history": {
-    "headerTitle": "Answer Comparison & Timeline",
-    "headerDesc": "Review past questions and track how your answers match over time.",
     "kpiStreak": "Streak",
     "kpiUnanswered": "Missed",
     "kpiOverallRate": "Avg. Match",
@@ -492,20 +509,7 @@
     "currentAnswerHeading": "Latest Answers",
     "answerLine": "{{name}}: \"{{choice}}\"",
     "firstTimeNotice": "First time answering this question",
-    "firstTimeSub": "It will reappear later so you can compare how your answers evolve",
-    "sectionPastUnanswered": "Missed Past Quizzes",
-    "premiumGuide": {
-      "titlePremiumHasPast_one": "Catch up on {{count}} missed day",
-      "titlePremiumHasPast_other": "Catch up on {{count}} missed days",
-      "titlePremiumNoPast": "Catch up on past days via Calendar",
-      "descPremium": "Tap any missed date in the Answer Calendar to answer it.",
-      "titleFreeHasPast_one": "Unlock {{count}} missed day with Premium",
-      "titleFreeHasPast_other": "Unlock {{count}} missed days with Premium",
-      "titleFreeNoPast": "Catch up on missed days with Premium",
-      "descFreePartnerAnswered_one": "{{partnerName}} already answered {{count}} missed day. Catch up from the calendar to see their results.",
-      "descFreePartnerAnswered_other": "{{partnerName}} already answered {{count}} missed days. Catch up from the calendar to see their results.",
-      "descFree": "Answer missed past days anytime from the calendar and unlock results."
-    }
+    "firstTimeSub": "It will reappear later so you can compare how your answers evolve"
   },
   "calendar": {
     "title": "Answer Calendar",
@@ -568,7 +572,7 @@
   "settings": {
     "reminder": {
       "title": "Daily Quiz Reminder",
-      "subtitle": "Local device notification",
+      "subtitle": "Daily reminder at your chosen time",
       "desc": "Sends a daily reminder on your device at your preferred time when today's 3 questions are ready (questions refresh daily at 0:00).",
       "timeLabel": "Reminder Time",
       "errorTitle": "Notification Error",
@@ -623,6 +627,12 @@
       "terms": "Terms of Service",
       "subscriptions": "Manage Subscription ({{storeName}})",
       "accountDeletion": "Account & Data Deletion Guide"
+    },
+    "customQuestions": {
+      "title": "Custom Question Settings",
+      "subtitle": "Confirmation dialog before creating",
+      "confirmToggleTitle": "Show \"cannot edit\" confirmation before creating",
+      "confirmToggleDesc": "Show a confirmation popup reminding you that custom questions cannot be edited after creation."
     }
   },
   "aiReport": {
@@ -651,35 +661,18 @@
     },
     "loading": "Checking subscription & latest report...",
     "premiumCard": {
-      "titleHasReport": "Latest AI Compatibility Report",
-      "titleNoReport": "Create Your First AI Report",
-      "sharedPartner": "Shared via {{partnerName}}",
-      "activeSub": "Active",
-      "gracePeriod": " · Billing issue (until {{date}})",
-      "nextRenewal": " · Renews {{date}}",
-      "expiresUntil": " · Access until {{date}} (auto-renew off)",
-      "metaAnalyzable": "Analyzable data: {{total}} days ({{revealed}} both answered{{partnerOnlyPart}})",
-      "metaPartnerOnlyPart": " + {{count}} past partner-only",
-      "metaUpdated": "Updated: {{datetime}} ({{answers}} Qs analyzed)",
-      "metaPastUnanswered_one": "* You have {{count}} missed past day. Catch up anytime via Past Answers to unlock partner results.",
-      "metaPastUnanswered_other": "* You have {{count}} missed past days. Catch up anytime via Past Answers to unlock partner results.",
-      "metaPastHint": "* You can catch up on missed past days anytime from Past Answers.",
-      "pastCatchUpBtn_one": "Catch up on {{count}} missed day via Calendar",
-      "pastCatchUpBtn_other": "Catch up on {{count}} missed days via Calendar",
+      "pastCatchUpBtn_one": "Catch up on {{count}} missed day",
+      "pastCatchUpBtn_other": "Catch up on {{count}} missed days",
       "updateReportBtn": "Refresh Report with Latest Data",
       "generateReportBtn": "Generate AI Compatibility Report"
     },
     "paywall": {
       "title": "Couple Premium",
-      "subtitle": "One subscription covers both partners! Unlock missed-day catch-up and deep AI compatibility reports.",
+      "subtitle": "One subscription covers both of you and unlocks all Premium features.",
       "unansweredCallout": "You currently have {{past}} missed past days{{partnerPart}}. Subscribe to catch up immediately on the calendar.",
       "unansweredPartnerPart": " ({{count}} already answered by partner!)",
-      "perk1Bold": "Catch up on missed days & unlock results",
-      "perk1Rest": ": Tap any missed past date on the calendar to answer and reveal your match rate (*today stays hidden until both finish).",
-      "perk2Bold": "Deep AI compatibility reports & archive",
-      "perk2Rest": ": Discover personality chemistry, friction points, and compare past AI reports side by side.",
-      "perk3Bold": "One plan covers both of you",
-      "perk3Rest": ": When either partner subscribes, Premium unlocks automatically for both.",
+      "perk1Bold": "Catch up on missed days via Calendar & reveal results",
+      "perk2Bold": "Deep AI compatibility reports & report archive",
       "subscribeBtn": "Unlock Premium for {{price}}",
       "subscribeBtnGeneric": "Unlock Couple Premium",
       "restoreBtn": "Restore Previous Purchase",
@@ -688,13 +681,13 @@
       "linkTerms": "Terms",
       "linkPrivacy": "Privacy",
       "linkManage": "Manage Plan",
-      "linkDeletion": "Delete Account"
+      "linkDeletion": "Delete Account",
+      "perk4Bold": "Private custom questions with scheduled reveals"
     },
     "archive": {
       "title_one": "AI Report Archive ({{count}})",
       "title_other": "AI Report Archive ({{count}})",
       "backToLatest": "Latest",
-      "hint": "Tap any card to view that report below",
       "viewing": "Viewing",
       "latest": "Latest",
       "scoreUnit": "pts",
@@ -710,17 +703,16 @@
       "riskSampleBadge": "Sample Preview",
       "riskCautionBadge": "Watch-Out Points",
       "riskTitle": "Friction Prevention (AI Forecast)",
-      "riskLead": "Based on your swipe history, here are potential friction triggers and gentle tips to stay aligned.",
       "riskLevel": "Risk: {{level}}",
-      "adviceTitle": "AI Tip"
+      "adviceTitle": "AI Tip",
+      "customExcludedNotice": "* Some custom questions were excluded from analysis under safety guidelines."
     },
     "reflection": {
       "toggle": "Quiet reflection: gently explore friction or breakup insights with AI",
       "title": "Gentle AI Relationship Reflection",
       "meta": "{{datetime}} ({{days}}d · {{answers}} Qs)",
-      "subtitle": "Without blaming anyone, organize gentle insights from your history for what comes next",
-      "leadSolo": "A gentle space to reflect on your relationship or process a breakup.\n* Even if your partner already unpaired, you can still reflect using your remaining history.",
-      "leadDefault": "A gentle space to reflect on your relationship or process a breakup.\n* Available before unpairing or even after your partner has unpaired.",
+      "leadSolo": "A gentle, blame-free AI reflection from your history — still available even after your partner unpaired.",
+      "leadDefault": "A gentle, blame-free AI reflection from your history — available before or after unpairing.",
       "updateBtn": "Refresh Reflection Report",
       "generateBtn": "Generate Gentle AI Reflection",
       "freeNotice": "Below is a sample preview. With Couple Premium, generate a personalized reflection report from your actual history.",
@@ -793,6 +785,169 @@
       "harmony": "Balanced Duo",
       "complementary": "Complementary Duo",
       "discovery": "Discovery Duo"
+    }
+  },
+  "customQuestions": {
+    "title": "Our Custom Questions",
+    "subtitle": "Create private 4-choice questions and answer together on your scheduled date",
+    "createBtn": "Create Question",
+    "premiumBannerTitle": "Premium Feature",
+    "premiumBannerDesc": "With Couple Premium, create up to 30 custom 4-choice questions per month and share them privately with your partner.",
+    "upgradeBtn": "View Premium",
+    "expiredNotice": "Premium is inactive, so creating and answering new custom questions is locked. You can still view and delete existing ones.",
+    "quota": {
+      "summary": "Today {{dailyUsed}}/{{dailyLimit}} · 30d {{monthlyUsed}}/{{monthlyLimit}} · Saved {{active}}/{{activeLimit}}"
+    },
+    "tabs": {
+      "unanswered": "To Answer",
+      "waiting": "Waiting",
+      "revealed": "Revealed",
+      "scheduled": "Scheduled"
+    },
+    "empty": {
+      "unanswered": "No unanswered custom questions right now.",
+      "waiting": "No questions waiting for your partner.",
+      "revealed": "No revealed custom questions yet.",
+      "scheduled": "No scheduled questions (only questions you scheduled appear here).",
+      "noQuestions": "Create your first private question for your partner!"
+    },
+    "badges": {
+      "mine": "Created by you",
+      "partner": "By {{name}}",
+      "scheduledDate": "Scheduled {{date}}",
+      "publishedDate": "Live {{date}}",
+      "waitingPartner": "Waiting for {{name}}",
+      "matched": "Matched!",
+      "different": "Different!",
+      "answerNow": "Tap to answer",
+      "locked": "Unlock with Premium"
+    },
+    "menu": {
+      "delete": "Delete this question",
+      "hide": "Hide from my list",
+      "report": "Report inappropriate content",
+      "blockAndLeave": "Block partner & unpair",
+      "cancel": "Cancel"
+    },
+    "deleteConfirm": {
+      "title": "Delete this question?",
+      "body": "The question and its answers will be permanently deleted. Deleting does not restore your daily or 30-day creation limit (only frees space in the 200-question storage cap).",
+      "confirmBtn": "Delete",
+      "doneTitle": "Deleted",
+      "doneBody": "The custom question has been deleted."
+    },
+    "hideConfirm": {
+      "title": "Hide this question?",
+      "body": "It will be hidden from your screen and excluded from future AI reports.",
+      "confirmBtn": "Hide"
+    },
+    "ugcTerms": {
+      "title": "Custom Question Guidelines",
+      "intro": "Please agree to the following safety rules before creating custom questions.",
+      "rule1": "No harassment, hate speech, abuse, or threats.",
+      "rule2": "No sexually explicit, violent, illegal, or self-harm content.",
+      "rule3": "No URLs, email addresses, social handles, or external links.",
+      "rule4": "You can hide or report any question at any time, and unsafe content is automatically excluded from AI analysis.",
+      "viewTermsLink": "Read full Terms of Service",
+      "agreeBtn": "Agree & Continue"
+    },
+    "report": {
+      "title": "Report Inappropriate Content",
+      "subtitle": "Reporting will immediately hide this question from your screen.",
+      "detailPlaceholder": "Additional details (optional, up to 300 chars)",
+      "submitBtn": "Report & Hide",
+      "doneTitle": "Report Submitted",
+      "doneBody": "The question has been hidden. You can also block your partner and leave the pair if needed.",
+      "blockNowBtn": "Block & Unpair",
+      "closeBtn": "Close",
+      "reasons": {
+        "harassment": "Harassment or bullying",
+        "hate": "Hate speech or discrimination",
+        "sexual": "Inappropriate sexual content",
+        "violence": "Violence or dangerous content",
+        "spam": "Spam or external links",
+        "other": "Other"
+      }
+    },
+    "blockConfirm": {
+      "title": "Block partner and unpair?",
+      "body": "This will disconnect your pair and block future re-pairing with this user. Continue?",
+      "confirmBtn": "Block & Unpair",
+      "doneTitle": "Blocked & Unpaired",
+      "doneBody": "You have left the pair and blocked this user."
+    },
+    "create": {
+      "scheduleLabel": "Reveal Date (when it appears to your partner)",
+      "scheduleHint": "Choose any date from today through end of next month ({{maxDate}}). Hidden from your partner until then; both of you answer starting on that date.",
+      "quickToday": "Today (Immediate)",
+      "quickTomorrow": "Tomorrow",
+      "quickPickDate": "Pick a date",
+      "selectedDateToday": "Today ({{date}}) — live right away for both of you",
+      "selectedDateFuture": "Reveals on {{date}} (secret from your partner until then)",
+      "categoryLabel": "Category",
+      "titleLabel": "Question (max {{max}} chars)",
+      "titlePlaceholder": "e.g., Where should we go for our next anniversary?",
+      "choicesLabel": "4 Swipe Choices (max {{max}} chars each)",
+      "choicePlaceholder": "Enter {{dir}} choice",
+      "matchRuleLabel": "Match Rule",
+      "matchRuleExact": "Exact Match (same choice matches)",
+      "matchRuleExactDesc": "Counts as a match when both pick the same direction.",
+      "matchRuleMirror": "Up/Down Mirror Match",
+      "matchRuleMirrorDesc": "Best for role-paired choices like Me / Partner.",
+      "sameTimingHint": "* Only the question is saved now. Once the reveal date arrives, both of you swipe to answer at the same time.",
+      "urlWarning": "URLs, email addresses, and external links are not allowed.",
+      "submitBtn": "Create Question",
+      "submitting": "Creating...",
+      "confirmTitle": "Cannot Be Edited After Creation",
+      "confirmBodyToday": "Reveal date: Today ({{date}})\nYou cannot edit the question, choices, or reveal date after creation (delete only). Deleting does not restore daily/30-day creation counts. Proceed?",
+      "confirmBodyFuture": "Reveal date: {{date}}\nYou cannot edit the question, choices, or reveal date after creation (delete only). Deleting does not restore daily/30-day creation counts. Proceed?",
+      "dontShowAgain": "Don't show this confirmation again",
+      "confirmCancel": "Review",
+      "confirmSubmit": "Create",
+      "createdTitleToday": "Question Created!",
+      "createdBodyToday": "Your question is live today. Would you like to answer it now?",
+      "answerNowBtn": "Answer Now",
+      "laterBtn": "Later",
+      "createdTitleFuture": "Question Scheduled!",
+      "createdBodyFuture": "Scheduled for {{date}}. It stays hidden from your partner until that day.",
+      "validationTitleEmpty": "Please enter a question.",
+      "validationTitleTooLong": "Question must be {{max}} characters or fewer.",
+      "validationChoicesEmpty": "Please fill in all 4 choices.",
+      "validationChoicesTooLong": "Each choice must be {{max}} characters or fewer.",
+      "validationUrlNotAllowed": "URLs and email addresses are not allowed."
+    },
+    "play": {
+      "scheduledTitle": "Scheduled for {{date}}",
+      "scheduledBody": "Hidden from your partner until the reveal date. Both of you can swipe to answer once that day arrives.",
+      "waitingTitle": "Waiting for {{name}}",
+      "waitingBody": "Answers stay secret until both of you finish. Results will open as soon as {{name}} answers.",
+      "yourAnswerLabel": "{{name}}'s Answer",
+      "partnerAnswerLabel": "{{name}}'s Answer",
+      "matchBanner": "You both matched!",
+      "diffBanner": "Different picks — great conversation starter!",
+      "resultHint": "Both-answered custom questions are also reflected in your next AI compatibility report.",
+      "premiumLockedTitle": "Premium Required to Answer",
+      "premiumLockedBody": "Upgrade to Couple Premium to answer this custom question and unlock the result.",
+      "backToList": "Back to Questions"
+    },
+    "errors": {
+      "premiumRequired": "Couple Premium is required for this action.",
+      "notInPair": "You are not in a pair.",
+      "partnerNotConnected": "You need to be connected with a partner to create custom questions.",
+      "ugcTermsRequired": "Please accept the guidelines before creating a question.",
+      "invalidScheduledDate": "Reveal date must be between today and the end of next month.",
+      "invalidTitleLength": "Question must be between 1 and {{max}} characters.",
+      "invalidChoices": "Each of the 4 choices must be 1 to {{max}} characters.",
+      "urlNotAllowed": "URLs and contact links are not allowed.",
+      "pairLimitExceeded": "Storage limit ({{limit}} questions) reached. Delete older questions to create new ones.",
+      "dailyLimitExceeded": "Daily creation limit ({{limit}}) reached. Try again tomorrow.",
+      "monthlyLimitExceeded": "30-day creation limit ({{limit}}) reached. Please wait before creating more.",
+      "notYetAvailable": "This question is not available until its scheduled date.",
+      "alreadyAnswered": "You have already answered this question.",
+      "notFound": "Question not found.",
+      "forbiddenDelete": "You can't delete your partner's question. Use Hide or Report instead.",
+      "reportRateLimited": "Report limit reached. Please try again later.",
+      "generic": "Something went wrong. Please check your connection and try again."
     }
   }
 }

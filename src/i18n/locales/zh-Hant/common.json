@@ -39,7 +39,10 @@
     "history": "過去回答比較",
     "settings": "通知與帳號設定",
     "authCallback": "驗證中",
-    "quizDemo": "體驗滑動問答"
+    "quizDemo": "體驗滑動問答",
+    "customQuestions": "專屬自訂題目",
+    "customQuestionCreate": "建立題目",
+    "customQuestionPlay": "專屬自訂題目"
   },
   "directions": {
     "UP": "向上滑動",
@@ -90,11 +93,17 @@
       "relinkCodeUsed": "此重新配對碼已經使用過，請讓伴侶重新產生。",
       "relinkCodeExpired": "此重新配對碼已超過 5 分鐘有效期限，請讓伴侶重新產生。",
       "relinkPairChanged": "配對狀態已變更，無法重新配對。請確認最新狀態後再試一次。",
+      "relinkUseGoogleSignin": "伴侶已綁定 Google 帳號，請在新裝置的「設定 > 復原既有資料」中透過 Google 登入復原。",
+      "relinkTargetHasSubscription": "伴侶帳號目前持有有效的進階版訂閱，無法產生重新配對碼。請透過 Google 登入或復原購買找回。",
+      "relinkFinishTodayFirst": "為保護尚未公開的回答，請先完成今天的 3 道題並解鎖今日結果，再產生重新配對碼。",
+      "relinkRateLimited": "重新配對碼的產生或使用次數已達上限，請稍後再試。",
+      "pairHasFormerPartnerData": "此配對仍保留原伴侶的作答紀錄，無法邀請新伴侶加入。請先解除配對後再重新建立。",
       "cannotRelinkSelf": "自己產生的重新配對碼無法在自己的裝置上使用，請在重新安裝的伴侶裝置上輸入。",
       "partnerNotConnected": "必須在與伴侶完成配對的狀態下，才能產生重新配對碼。",
       "pairIsFull": "此配對已經有 2 位成員。若是因重新安裝或換機需要重新連線，請由已連線的伴侶在選單中產生「伴侶重新配對碼」並輸入。",
       "alreadyInPair": "你已經在另一個配對中，請先解除目前的配對。",
-      "generic": "配對失敗，請確認網路連線後再試一次。"
+      "generic": "配對失敗，請確認網路連線後再試一次。",
+      "pairJoinBlocked": "無法加入此配對。"
     },
     "oauth": {
       "manualLinking": "請在 Supabase 的 Auth 設定中開啟「Enable Manual Linking」。",
@@ -132,7 +141,8 @@
         "monthlyLimit": "近 30 天 AI 報告產生次數已達上限（每月 30 次），請過一段時間再試。",
         "overloaded": "目前 AI 伺服器較為忙碌，請稍候再試一次。",
         "notConfigured": "AI 分析功能目前正在維護中，請稍後再試。",
-        "generic": "AI 報告產生失敗，請稍後再試一次。"
+        "generic": "AI 報告產生失敗，請稍後再試一次。",
+        "unsafeCustomContent": "因安全規範限制，部分內容無法完成分析。請先回答每日題目或檢視自訂題目後重試。"
       }
     }
   },
@@ -269,7 +279,9 @@
       "leaveTitle": "解除配對",
       "leaveSub": "解除目前配對以重新配對其他人",
       "deleteTitle": "刪除帳號",
-      "deleteSub": "永久清除所有資料"
+      "deleteSub": "永久清除所有資料",
+      "customTitle": "專屬自訂題目",
+      "customSub": "建立並預約分享兩人的四選一題目"
     },
     "alerts": {
       "codeCopiedTitle": "已複製邀請碼",
@@ -325,6 +337,13 @@
       "copiedBody": "可直接貼上到聊天室傳送給伴侶。",
       "errorTitle": "分享失敗",
       "errorBody": "無法開啟分享選單，請改為複製邀請碼傳送。"
+    },
+    "customCard": {
+      "title": "專屬自訂題目",
+      "badgePremium": "進階版",
+      "subUnanswered": "有 {{count}} 道未回答題目",
+      "subReady": "建立專屬四選一題目，並預約公開日期",
+      "subFree": "升級進階方案即可建立並私密分享兩人的專屬題目"
     }
   },
   "quiz": {
@@ -446,8 +465,6 @@
     "shareQuickA11y": "一鍵分享文字"
   },
   "history": {
-    "headerTitle": "回答比較與時間軸",
-    "headerDesc": "一覽過去出現過的問題與兩人的回答紀錄。",
     "kpiStreak": "連續天數",
     "kpiUnanswered": "未答天數",
     "kpiOverallRate": "累計默契率",
@@ -468,17 +485,7 @@
     "currentAnswerHeading": "本次最新回答",
     "answerLine": "{{name}}：「{{choice}}」",
     "firstTimeNotice": "這是第一次遇到這道題目",
-    "firstTimeSub": "過一段時間後會再次出題，到時就能比較彼此的想法變化",
-    "sectionPastUnanswered": "過去未回答的題目",
-    "premiumGuide": {
-      "titlePremiumHasPast_other": "可補答 {{count}} 天未回答的題目",
-      "titlePremiumNoPast": "可隨時從月曆補答過去日期",
-      "descPremium": "點擊回答月曆中的未作答日期即可進行補答。",
-      "titleFreeHasPast_other": "升級 Premium 補答 {{count}} 天未答題目",
-      "titleFreeNoPast": "升級 Premium 即可補答錯過的日子",
-      "descFreePartnerAnswered_other": "其中有 {{count}} 天 {{partnerName}} 已經回答了，從月曆補答即可解鎖結果。",
-      "descFree": "隨時從月曆補答錯過的過去日期並查看結果。"
-    }
+    "firstTimeSub": "過一段時間後會再次出題，到時就能比較彼此的想法變化"
   },
   "calendar": {
     "title": "回答月曆",
@@ -532,7 +539,7 @@
   "settings": {
     "reminder": {
       "title": "每日問題提醒",
-      "subtitle": "裝置本機通知（不需伺服器）",
+      "subtitle": "每天定時提醒",
       "desc": "每天在設定的時間透過裝置提醒你「今天的 3 個問題已送達」（題目每日 0:00 更新）。",
       "timeLabel": "提醒時間",
       "errorTitle": "通知設定錯誤",
@@ -587,6 +594,12 @@
       "terms": "服務條款",
       "subscriptions": "管理／取消訂閱（{{storeName}}）",
       "accountDeletion": "刪除帳號與資料說明"
+    },
+    "customQuestions": {
+      "title": "自訂題目設定",
+      "subtitle": "建立前的確認視窗",
+      "confirmToggleTitle": "建立前顯示「不可編輯」確認提示",
+      "confirmToggleDesc": "建立自訂題目前彈出提醒，確認送出後無法修改。"
     }
   },
   "aiReport": {
@@ -615,33 +628,17 @@
     },
     "loading": "正在確認訂閱狀態與最新報告...",
     "premiumCard": {
-      "titleHasReport": "最新 AI 契合度報告",
-      "titleNoReport": "建立你們的第一份 AI 報告",
-      "sharedPartner": "共享 {{partnerName}} 的訂閱",
-      "activeSub": "訂閱中",
-      "gracePeriod": " · 付款確認中（至 {{date}}）",
-      "nextRenewal": " · 下次續訂 {{date}}",
-      "expiresUntil": " · 可使用至 {{date}}（已關閉自動續訂）",
-      "metaAnalyzable": "可分析資料：共 {{total}} 天（雙方皆答 {{revealed}} 天{{partnerOnlyPart}}）",
-      "metaPartnerOnlyPart": " ＋ 過去僅對方作答 {{count}} 天",
-      "metaUpdated": "最後更新：{{datetime}}（共分析 {{answers}} 題）",
-      "metaPastUnanswered_other": "※ 尚有 {{count}} 天過去未回答的題目，可前往「過去回答與月曆」補答並查看對方結果。",
-      "metaPastHint": "※ 隨時可在「過去回答與月曆」中補答過去錯過的題目。",
-      "pastCatchUpBtn_other": "從月曆補答未答題目（{{count}} 天）",
+      "pastCatchUpBtn_other": "補答未答題目（{{count}} 天）",
       "updateReportBtn": "以最新資料更新報告",
       "generateReportBtn": "產生 AI 契合度報告"
     },
     "paywall": {
       "title": "雙人 Premium 方案",
-      "subtitle": "只要一人訂閱，兩人皆享完整權益！一次解鎖補答過去題目與深度 AI 契合度分析。",
+      "subtitle": "一人訂閱，兩人同享！完整解鎖所有 Premium 功能。",
       "unansweredCallout": "目前有 {{past}} 天過去未回答的題目{{partnerPart}}，訂閱後即可立刻從回答月曆補答。",
       "unansweredPartnerPart": "（其中 {{count}} 天伴侶已經回答了！）",
-      "perk1Bold": "從回答月曆補答過去題目並解鎖結果",
-      "perk1Rest": "：點選漏答的過去日期即可補答，完成後就能看到對方答案與默契率（※ 當日題目仍維持雙方完成後揭曉）",
-      "perk2Bold": "深度 AI 契合度分析與歷史報告典藏",
-      "perk2Rest": "：由 AI 解析兩人性格特質與磨合預防建議，並可隨時回顧並對照歷次報告",
-      "perk3Bold": "一人訂閱，兩人共享",
-      "perk3Rest": "：只要其中一方訂閱，伴侶端也會自動開通所有 Premium 功能",
+      "perk1Bold": "透過回答月曆補答過去題目並查看結果",
+      "perk2Bold": "深度 AI 契合度分析、磨合建議與歷史典藏",
       "subscribeBtn": "以 {{price}} 解鎖 Premium",
       "subscribeBtnGeneric": "解鎖雙人 Premium 方案",
       "restoreBtn": "復原先前購買項目",
@@ -650,12 +647,12 @@
       "linkTerms": "服務條款",
       "linkPrivacy": "隱私權政策",
       "linkManage": "管理訂閱",
-      "linkDeletion": "刪除帳號"
+      "linkDeletion": "刪除帳號",
+      "perk4Bold": "建立兩人專屬自訂題目並預約公開日"
     },
     "archive": {
       "title_other": "AI 報告典藏（共 {{count}} 份）",
       "backToLatest": "回到最新",
-      "hint": "點擊任一卡片即可切換瀏覽下方的詳細報告",
       "viewing": "檢視中",
       "latest": "最新",
       "scoreUnit": "分",
@@ -671,17 +668,16 @@
       "riskSampleBadge": "範例預覽",
       "riskCautionBadge": "磨合提醒",
       "riskTitle": "摩擦預防指南（AI 預測）",
-      "riskLead": "根據你們過去的滑動紀錄，整理出未來可能產生分歧的關鍵情境與溫柔化解建議。",
       "riskLevel": "留意程度：{{level}}",
-      "adviceTitle": "AI 貼心建議"
+      "adviceTitle": "AI 貼心建議",
+      "customExcludedNotice": "※ 部分自訂題目因安全規範未納入本次AI分析。"
     },
     "reflection": {
       "toggle": "想靜靜回顧時：讓 AI 溫柔梳理相處分歧與分開的原因",
       "title": "AI 溫柔關係回顧",
       "meta": "{{datetime}}（分析 {{days}} 天 · {{answers}} 題）",
-      "subtitle": "不責怪任何一方，從彼此的紀錄中整理出溫柔的體悟，陪你走向下一段旅程",
-      "leadSolo": "當你想重新檢視這段關係，或慢慢整理分開後的心情時，這裡是一處安靜的回顧空間。\n※ 即使對方已經解除配對，你依然可以透過保留下來的回答紀錄進行回顧。",
-      "leadDefault": "當你想重新檢視這段關係，或慢慢整理分開後的心情時，這裡是一處安靜的回顧空間。\n※ 無論是在解除配對前，或對方解除配對後，皆可從現有回答紀錄進行回顧。",
+      "leadSolo": "不帶指責、從保留紀錄出發的溫和 AI 回顧，即使對方已解除配對也能使用。",
+      "leadDefault": "不帶指責、從回答紀錄出發的溫和 AI 回顧，解除配對前後皆可使用。",
       "updateBtn": "以最新資料更新回顧報告",
       "generateBtn": "從回答紀錄溫柔回顧（AI 分析）",
       "freeNotice": "以下為範例預覽。訂閱「雙人 Premium 方案」即可根據你們真實的回答紀錄，產生專屬的溫柔回顧報告。",
@@ -754,6 +750,169 @@
       "harmony": "和諧平衡型",
       "complementary": "互補成長型",
       "discovery": "新鮮探索型"
+    }
+  },
+  "customQuestions": {
+    "title": "專屬自訂題目",
+    "subtitle": "建立原創四選一題目，在約定日期與伴侶同步作答",
+    "createBtn": "建立題目",
+    "premiumBannerTitle": "進階版專屬功能",
+    "premiumBannerDesc": "升級雙人進階方案後，每月最多可建立30道專屬四選一題目並與伴侶私密互動。",
+    "upgradeBtn": "查看進階方案",
+    "expiredNotice": "進階方案已到期，暫無法建立或回答新題目，但仍可檢視與刪除既有紀錄。",
+    "quota": {
+      "summary": "今日 {{dailyUsed}}/{{dailyLimit}} · 30天 {{monthlyUsed}}/{{monthlyLimit}} · 已存 {{active}}/{{activeLimit}}"
+    },
+    "tabs": {
+      "unanswered": "待回答",
+      "waiting": "等對方",
+      "revealed": "已揭曉",
+      "scheduled": "已預約"
+    },
+    "empty": {
+      "unanswered": "目前沒有待回答的專屬題目。",
+      "waiting": "沒有等待伴侶回答的題目。",
+      "revealed": "還沒有已揭曉的專屬題目。",
+      "scheduled": "尚無預約中的題目（僅顯示你本人預約的題目）。",
+      "noQuestions": "來建立你們的第一道專屬題目吧！"
+    },
+    "badges": {
+      "mine": "我建立的",
+      "partner": "{{name}} 建立",
+      "scheduledDate": "{{date}} 公開",
+      "publishedDate": "{{date}} 已公開",
+      "waitingPartner": "等待 {{name}} 回答",
+      "matched": "默契一致！",
+      "different": "不同想法",
+      "answerNow": "點擊回答",
+      "locked": "進階版解鎖回答"
+    },
+    "menu": {
+      "delete": "刪除此題目",
+      "hide": "從我的清單隱藏",
+      "report": "檢舉不當內容",
+      "blockAndLeave": "封鎖並解除配對",
+      "cancel": "取消"
+    },
+    "deleteConfirm": {
+      "title": "確定刪除這道題目嗎？",
+      "body": "題目與回答將永久刪除。刪除不會恢復當日或30天內的建立次數（僅釋出200題儲存上限）。",
+      "confirmBtn": "刪除",
+      "doneTitle": "已刪除",
+      "doneBody": "已刪除該專屬題目。"
+    },
+    "hideConfirm": {
+      "title": "確定隱藏這道題目嗎？",
+      "body": "隱藏後將不再顯示在你的畫面上，也不會納入後續AI分析。",
+      "confirmBtn": "隱藏"
+    },
+    "ugcTerms": {
+      "title": "自訂題目使用規範",
+      "intro": "為保障雙方安心使用，建立題目前請同意以下規則：",
+      "rule1": "禁止騷擾、辱罵、仇恨歧視或威脅內容。",
+      "rule2": "禁止色情低俗、暴力、違法或引導自殘的內容。",
+      "rule3": "禁止輸入網址 URL、電子郵件或外部聯絡方式。",
+      "rule4": "你可隨時隱藏或檢舉不當題目，違規內容也將自動從AI分析中排除。",
+      "viewTermsLink": "查看完整使用條款",
+      "agreeBtn": "同意並繼續"
+    },
+    "report": {
+      "title": "檢舉不當內容",
+      "subtitle": "送出檢舉後，此題目將立即從你的畫面隱藏。",
+      "detailPlaceholder": "補充說明（選填，最多300字）",
+      "submitBtn": "檢舉並隱藏",
+      "doneTitle": "已收到檢舉",
+      "doneBody": "已為你隱藏該題目。如有需要，你也可以封鎖伴侶並解除配對。",
+      "blockNowBtn": "封鎖並解除配對",
+      "closeBtn": "關閉",
+      "reasons": {
+        "harassment": "騷擾或辱罵",
+        "hate": "仇恨或歧視言論",
+        "sexual": "不當色情內容",
+        "violence": "暴力或危險內容",
+        "spam": "垃圾訊息或外連引流",
+        "other": "其他"
+      }
+    },
+    "blockConfirm": {
+      "title": "確定封鎖並解除配對嗎？",
+      "body": "解除配對後，將無法再與該用戶重新連結。確定繼續嗎？",
+      "confirmBtn": "封鎖並解除",
+      "doneTitle": "已封鎖並解除",
+      "doneBody": "已解除配對並阻擋該用戶再次連結。"
+    },
+    "create": {
+      "scheduleLabel": "公開日期（伴侶可見日期）",
+      "scheduleHint": "可選擇今天至下月底（{{maxDate}}）。到達公開日前伴侶不可見，公開日當天起兩人同步作答。",
+      "quickToday": "今天（立即公開）",
+      "quickTomorrow": "明天",
+      "quickPickDate": "選擇日期",
+      "selectedDateToday": "今天（{{date}}）· 立即向兩人公開",
+      "selectedDateFuture": "{{date}} 向兩人公開（此前對伴侶保密）",
+      "categoryLabel": "分類",
+      "titleLabel": "題目內容（最多{{max}}字）",
+      "titlePlaceholder": "例如：下一個紀念日，最想一起去哪裡？",
+      "choicesLabel": "四個方向選項（每項最多{{max}}字）",
+      "choicePlaceholder": "輸入{{dir}}選項",
+      "matchRuleLabel": "一致判定規則",
+      "matchRuleExact": "一般一致（選擇相同方向）",
+      "matchRuleExactDesc": "兩人選擇同一方向即判定為一致。",
+      "matchRuleMirror": "上下鏡像一致（上與下互補一致）",
+      "matchRuleMirrorDesc": "適合「我／對方」等角色對應的題目。",
+      "sameTimingHint": "※ 建立時僅儲存題目，到達公開日後你與伴侶再同步滑動回答。",
+      "urlWarning": "不支援輸入網址、電子郵件或外部連結。",
+      "submitBtn": "建立這道題目",
+      "submitting": "建立中...",
+      "confirmTitle": "建立後無法編輯",
+      "confirmBodyToday": "公開日期：今天（{{date}}）\n建立後題目、選項與公開日皆不可修改（僅可刪除），且刪除不會返還當日／30天建立次數。確定以此內容建立嗎？",
+      "confirmBodyFuture": "公開日期：{{date}}\n建立後題目、選項與公開日皆不可修改（僅可刪除），且刪除不會返還當日／30天建立次數。確定以此內容建立嗎？",
+      "dontShowAgain": "以後不再顯示此確認提示",
+      "confirmCancel": "再檢查一下",
+      "confirmSubmit": "確認建立",
+      "createdTitleToday": "題目已建立！",
+      "createdBodyToday": "已設為今天公開，現在就去回答嗎？",
+      "answerNowBtn": "立即回答",
+      "laterBtn": "稍後再答",
+      "createdTitleFuture": "已預約公開！",
+      "createdBodyFuture": "將於 {{date}} 向兩人公開，在此之前對伴侶保密。",
+      "validationTitleEmpty": "請輸入題目內容。",
+      "validationTitleTooLong": "題目內容不能超過{{max}}字。",
+      "validationChoicesEmpty": "請填滿上下左右全部4個選項。",
+      "validationChoicesTooLong": "每個選項不能超過{{max}}字。",
+      "validationUrlNotAllowed": "不能包含網址或電子郵件地址。"
+    },
+    "play": {
+      "scheduledTitle": "將於 {{date}} 公開",
+      "scheduledBody": "到達公開日前伴侶無法看到此題。公開日當天起，你與伴侶可同步作答。",
+      "waitingTitle": "等待 {{name}} 回答",
+      "waitingBody": "雙方都完成回答前答案保持保密，{{name}} 回答後將立即揭曉結果。",
+      "yourAnswerLabel": "{{name}} 的回答",
+      "partnerAnswerLabel": "{{name}} 的回答",
+      "matchBanner": "你們的答案完全一致！",
+      "diffBanner": "發現不同視角，聊聊看吧！",
+      "resultHint": "雙方皆已作答的專屬題目也會納入下次AI契合度報告。",
+      "premiumLockedTitle": "升級進階版即可回答",
+      "premiumLockedBody": "升級雙人進階方案後即可回答此專屬題目並查看對方結果。",
+      "backToList": "返回題目清單"
+    },
+    "errors": {
+      "premiumRequired": "此操作需要升級雙人進階方案。",
+      "notInPair": "你尚未加入任何配對。",
+      "partnerNotConnected": "請先與伴侶完成配對後再建立題目。",
+      "ugcTermsRequired": "建立題目前請先同意使用規範。",
+      "invalidScheduledDate": "公開日期必須在今天至下月底之間。",
+      "invalidTitleLength": "題目內容需為 1–{{max}} 字。",
+      "invalidChoices": "4個選項皆需為 1–{{max}} 字。",
+      "urlNotAllowed": "禁止輸入網址或聯絡方式。",
+      "pairLimitExceeded": "已達配對儲存上限（{{limit}}題），請先刪除舊題目。",
+      "dailyLimitExceeded": "今日建立次數已達上限（{{limit}}題），請明天再試。",
+      "monthlyLimitExceeded": "近30天建立次數已達上限（{{limit}}題）。",
+      "notYetAvailable": "尚未到達公開日期，暫不能回答。",
+      "alreadyAnswered": "你已經回答過這道題目了。",
+      "notFound": "找不到該題目。",
+      "forbiddenDelete": "無法刪除伴侶建立的題目，請使用隱藏或檢舉功能。",
+      "reportRateLimited": "檢舉次數已達上限，請稍後再試。",
+      "generic": "操作失敗，請檢查網路連線後重試。"
     }
   }
 }

@@ -282,6 +282,11 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   const cardBorderColor = activeColor ?? COLORS.darkCardBorder;
   const cardAccentColor = activeColor ?? COLORS.primary;
 
+  const titleLen = question.title.length;
+  const isVeryLongTitle = titleLen > 32;
+  const isLongLeftChoice = question.choices.LEFT.length > 16;
+  const isLongRightChoice = question.choices.RIGHT.length > 16;
+
   const horizontalSlotTextStyle = [
     styles.slotTextHorizontal,
     isLongText && styles.slotTextHorizontalLong,
@@ -358,6 +363,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Text
           style={[
             ...verticalSlotTextStyle,
+            isLongLeftChoice && styles.slotTextVerticalCompact,
             activeDirection === 'LEFT' && {
               color: COLORS.directions.LEFT.activeText,
               fontWeight: '800',
@@ -394,6 +400,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Text
           style={[
             ...verticalSlotTextStyle,
+            isLongRightChoice && styles.slotTextVerticalCompact,
             activeDirection === 'RIGHT' && {
               color: COLORS.directions.RIGHT.activeText,
               fontWeight: '800',
@@ -508,10 +515,11 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
                   styles.questionTitle,
                   isLongText && styles.questionTitleLong,
                   isThai && styles.questionTitleThai,
+                  isVeryLongTitle && styles.questionTitleCompact,
                 ]}
                 numberOfLines={5}
                 adjustsFontSizeToFit
-                minimumFontScale={0.76}
+                minimumFontScale={0.74}
               >
                 {question.title}
               </Text>
@@ -638,6 +646,10 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 19,
   },
+  slotTextVerticalCompact: {
+    fontSize: 10.5,
+    lineHeight: 15,
+  },
   card: {
     borderRadius: 24,
     backgroundColor: COLORS.darkCard,
@@ -737,6 +749,10 @@ const styles = StyleSheet.create({
   questionTitleThai: {
     fontSize: 16.5,
     lineHeight: 27,
+  },
+  questionTitleCompact: {
+    fontSize: 14.5,
+    lineHeight: 21,
   },
   cardFooter: {
     alignItems: 'center',

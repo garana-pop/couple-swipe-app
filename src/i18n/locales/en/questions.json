@@ -1091,6 +1091,546 @@
         "LEFT": "Explore new states/regions",
         "RIGHT": "Learn a skill or language"
       }
+    },
+    "q121": {
+      "title": "Which symbol do you like best?",
+      "choices": {
+        "UP": "★",
+        "DOWN": "♥",
+        "LEFT": "♦",
+        "RIGHT": "♠"
+      }
+    },
+    "q122": {
+      "title": "In love, playful teaser or teased?",
+      "choices": {
+        "UP": "Teaser (S)",
+        "DOWN": "Not really sure",
+        "LEFT": "Teased (M)",
+        "RIGHT": "I match my partner"
+      }
+    },
+    "q123": {
+      "title": "What's your favorite staple carb?",
+      "choices": {
+        "UP": "Rice",
+        "DOWN": "Bread",
+        "LEFT": "Noodles",
+        "RIGHT": "Potatoes"
+      }
+    },
+    "q124": {
+      "title": "Which household chore do you actually like?",
+      "choices": {
+        "UP": "Cleaning",
+        "DOWN": "Laundry",
+        "LEFT": "Cooking",
+        "RIGHT": "Honestly, none of them!"
+      }
+    },
+    "q125": {
+      "title": "Celebrate anniversaries besides birthdays?",
+      "choices": {
+        "UP": "Celebrate as many as we can!",
+        "DOWN": "Dating & wedding anniversaries",
+        "LEFT": "Birthdays are plenty",
+        "RIGHT": "Every day is an anniversary!"
+      }
+    },
+    "q126": {
+      "title": "What screams 'summer event' to you?",
+      "choices": {
+        "UP": "Fireworks show",
+        "DOWN": "Summer festival",
+        "LEFT": "Swimming at the beach",
+        "RIGHT": "Eating ice cream indoors"
+      }
+    },
+    "q127": {
+      "title": "What screams 'winter event' to you?",
+      "choices": {
+        "UP": "Snow festival",
+        "DOWN": "Winter illuminations",
+        "LEFT": "Brisk dry-towel cold rub!",
+        "RIGHT": "Cozy hot meal at home"
+      }
+    },
+    "q128": {
+      "title": "How often do you like to stay in touch?",
+      "choices": {
+        "UP": "Every day",
+        "DOWN": "Every 2–3 days",
+        "LEFT": "Once a week",
+        "RIGHT": "Only when needed"
+      }
+    },
+    "q129": {
+      "title": "What matters most in friendships?",
+      "choices": {
+        "UP": "Thoughtfulness & care",
+        "DOWN": "Making each other laugh",
+        "LEFT": "Healthy personal space",
+        "RIGHT": "Never lying to each other"
+      }
+    },
+    "q130": {
+      "title": "When tension hits, how do you hear it best?",
+      "choices": {
+        "UP": "After cooling off a bit",
+        "DOWN": "Explain it logically",
+        "LEFT": "Ask what I want first",
+        "RIGHT": "Just keep things normal"
+      }
+    },
+    "q131": {
+      "title": "What do you want to invest in most?",
+      "choices": {
+        "UP": "Experiences & memories",
+        "DOWN": "Knowledge & skills",
+        "LEFT": "Stocks & assets",
+        "RIGHT": "Relationships & people"
+      }
+    },
+    "q132": {
+      "title": "What's your big dream for the future?",
+      "choices": {
+        "UP": "Live a long life",
+        "DOWN": "Become wealthy",
+        "LEFT": "Leave creative work behind",
+        "RIGHT": "Live happily with smiles"
+      }
+    },
+    "q133": {
+      "title": "If we're going out to eat tonight...",
+      "choices": {
+        "UP": "Hearty & filling feast",
+        "DOWN": "Stylish & chic spot",
+        "LEFT": "Lively tavern / pub",
+        "RIGHT": "Actually, let's eat at home"
+      }
+    },
+    "q134": {
+      "title": "When life gets hectic, how do we make time?",
+      "choices": {
+        "UP": "Make do with phone calls",
+        "DOWN": "Cheer each other via chat",
+        "LEFT": "Work hard to shorten the rush",
+        "RIGHT": "Don't force it when swamped"
+      }
+    },
+    "q135": {
+      "title": "Which color vibe feels most like you?",
+      "choices": {
+        "UP": "Reds & pinks",
+        "DOWN": "Blues & sky tones",
+        "LEFT": "Greens & earth tones",
+        "RIGHT": "Black & white monochrome"
+      }
+    },
+    "q136": {
+      "title": "Rolled omelet style—sweet or savory?",
+      "choices": {
+        "UP": "Sweet style",
+        "DOWN": "Savory / broth style",
+        "LEFT": "Add ketchup on top",
+        "RIGHT": "Soft scrambled eggs win!"
+      }
+    },
+    "q137": {
+      "title": "Your go-to potato chip flavor?",
+      "choices": {
+        "UP": "Classic lightly salted",
+        "DOWN": "Savory consommé / BBQ",
+        "LEFT": "Seaweed & salt",
+        "RIGHT": "Quirky limited editions"
+      }
+    },
+    "q138": {
+      "title": "If you could pick your last meal ever?",
+      "choices": {
+        "UP": "Top-tier sushi or steak",
+        "DOWN": "Classic comfort home cooking",
+        "LEFT": "A memorable meal we shared",
+        "RIGHT": "All-my-favorites buffet!"
+      }
+    },
+    "q139": {
+      "title": "At a BBQ grill, what excites you most?",
+      "choices": {
+        "UP": "Salted beef tongue",
+        "DOWN": "Juicy short rib / skirt",
+        "LEFT": "Offal & specialty cuts",
+        "RIGHT": "Secretly the cold noodles"
+      }
+    },
+    "q140": {
+      "title": "Your favorite rice ball (onigiri) filling?",
+      "choices": {
+        "UP": "Grilled salmon",
+        "DOWN": "Tuna mayo",
+        "LEFT": "Pickled plum or kelp",
+        "RIGHT": "Plain salted rules all"
+      }
+    },
+    "q141": {
+      "title": "What kind of weather makes you happiest?",
+      "choices": {
+        "UP": "Crisp sunny blue skies",
+        "DOWN": "Cool & overcast",
+        "LEFT": "Gentle cozy rain",
+        "RIGHT": "Exciting snowy day"
+      }
+    },
+    "q142": {
+      "title": "When you want to be clingy, what do you do?",
+      "choices": {
+        "UP": "Just cuddle right up",
+        "DOWN": "Playfully poke or tease",
+        "LEFT": "Quietly stay close by",
+        "RIGHT": "Act cool & slightly aloof"
+      }
+    },
+    "q143": {
+      "title": "Do you like taking the lead in romance?",
+      "choices": {
+        "UP": "I like taking the lead",
+        "DOWN": "I prefer being led",
+        "LEFT": "Take turns depending on mood",
+        "RIGHT": "Just go with the flow together"
+      }
+    },
+    "q144": {
+      "title": "How often do you want to hear 'I love you'?",
+      "choices": {
+        "UP": "Every day, non-stop!",
+        "DOWN": "Randomly out of the blue",
+        "LEFT": "Special occasions are enough",
+        "RIGHT": "Show me through actions"
+      }
+    },
+    "q145": {
+      "title": "What makes you blush when your partner does it?",
+      "choices": {
+        "UP": "Staring straight into my eyes",
+        "DOWN": "Giving a super sincere compliment",
+        "LEFT": "Getting affectionate in public",
+        "RIGHT": "Honestly, I rarely blush"
+      }
+    },
+    "q146": {
+      "title": "Which partner detail do you catch yourself admiring?",
+      "choices": {
+        "UP": "Their smile & eyes",
+        "DOWN": "Their hands & fingers",
+        "LEFT": "Their voice & way of talking",
+        "RIGHT": "A candid profile or silhouette"
+      }
+    },
+    "q147": {
+      "title": "Best moment for a hug or touch?",
+      "choices": {
+        "UP": "Good morning & good night",
+        "DOWN": "Chilling at home together",
+        "LEFT": "Right before saying goodbye",
+        "RIGHT": "Whenever the mood strikes"
+      }
+    },
+    "q148": {
+      "title": "Which chore do you dread the most?",
+      "choices": {
+        "UP": "Dishes & sink cleanup",
+        "DOWN": "Folding the laundry",
+        "LEFT": "Sorting & taking out trash",
+        "RIGHT": "Deciding what to cook"
+      }
+    },
+    "q149": {
+      "title": "Getting ready in the morning: early or last-minute?",
+      "choices": {
+        "UP": "Up an hour+ early, zero rush",
+        "DOWN": "Efficient with just the basics",
+        "LEFT": "Battling the snooze button",
+        "RIGHT": "Full speedrun every morning"
+      }
+    },
+    "q150": {
+      "title": "At what phone battery % do you start panicking?",
+      "choices": {
+        "UP": "Under 50% makes me nervous",
+        "DOWN": "Red icon at 20% = panic",
+        "LEFT": "Living on the edge under 5%",
+        "RIGHT": "Power bank always in my bag"
+      }
+    },
+    "q151": {
+      "title": "What's your shopping style?",
+      "choices": {
+        "UP": "Research first, then snipe it",
+        "DOWN": "Browse around & buy on impulse",
+        "LEFT": "Read every single review",
+        "RIGHT": "Overthink & leave empty-handed"
+      }
+    },
+    "q152": {
+      "title": "How messy a room can you tolerate?",
+      "choices": {
+        "UP": "Tables must stay spotless",
+        "DOWN": "Lived-in cozy clutter is fine",
+        "LEFT": "As long as I can walk through",
+        "RIGHT": "Cleanable in 10 min for guests"
+      }
+    },
+    "q153": {
+      "title": "If you could have one superpower?",
+      "choices": {
+        "UP": "Teleportation (bye, commute!)",
+        "DOWN": "Lightly read your mind",
+        "LEFT": "Rewind time by 5 minutes",
+        "RIGHT": "Eat anything, never gain weight"
+      }
+    },
+    "q154": {
+      "title": "What screams 'spring event' to you?",
+      "choices": {
+        "UP": "Cherry blossoms & picnic",
+        "DOWN": "Strawberry picking & treats",
+        "LEFT": "Fresh spring room makeover",
+        "RIGHT": "Battling pollen allergies..."
+      }
+    },
+    "q155": {
+      "title": "What screams 'autumn event' to you?",
+      "choices": {
+        "UP": "Autumn foliage drive",
+        "DOWN": "Fall sweets & food crawl",
+        "LEFT": "Halloween costumes & party",
+        "RIGHT": "Cool weather = endless naps"
+      }
+    },
+    "q156": {
+      "title": "Your classic New Year's holiday vibe?",
+      "choices": {
+        "UP": "Shrine visit & fortune slips",
+        "DOWN": "Feast & lounge all day",
+        "LEFT": "Hit the New Year sales",
+        "RIGHT": "Sleep in with TV specials"
+      }
+    },
+    "q157": {
+      "title": "How do you enjoy Valentine's Day?",
+      "choices": {
+        "UP": "Try baking homemade treats",
+        "DOWN": "Hunt down luxury chocolates",
+        "LEFT": "Buy my own fave 'to share'",
+        "RIGHT": "Skip sweets, go for dinner"
+      }
+    },
+    "q158": {
+      "title": "If you could direct your own dream birthday?",
+      "choices": {
+        "UP": "Luxury hotel or getaway",
+        "DOWN": "Feast of only my fave foods",
+        "LEFT": "Royal treatment all day long",
+        "RIGHT": "Chill day at home with you"
+      }
+    },
+    "q159": {
+      "title": "Best excuse for a mini celebration on a random day?",
+      "choices": {
+        "UP": "Survived a tough work/study day",
+        "DOWN": "Something good happened",
+        "LEFT": "Fun date numbers (like 11/11)",
+        "RIGHT": "Who needs a reason at all!"
+      }
+    },
+    "q160": {
+      "title": "Your natural role in a conversation?",
+      "choices": {
+        "UP": "Non-stop storyteller",
+        "DOWN": "Warm, attentive listener",
+        "LEFT": "Curious interviewer",
+        "RIGHT": "Random topic switcher"
+      }
+    },
+    "q161": {
+      "title": "How much do you use stickers & emojis in chat?",
+      "choices": {
+        "UP": "Loads of expressive ones!",
+        "DOWN": "Just a touch at the end",
+        "LEFT": "Whole chats in stickers only",
+        "RIGHT": "Mostly plain clean text"
+      }
+    },
+    "q162": {
+      "title": "When sharing how you truly feel, you...",
+      "choices": {
+        "UP": "Say it straight away",
+        "DOWN": "Wait for the right moment",
+        "LEFT": "Drop subtle hints instead",
+        "RIGHT": "Bottle it up till I burst"
+      }
+    },
+    "q163": {
+      "title": "Your partner says 'Hey, listen!'—your first move?",
+      "choices": {
+        "UP": "Drop everything & listen",
+        "DOWN": "Grab coffee or snacks first",
+        "LEFT": "Lean in: 'What happened?!'",
+        "RIGHT": "Start brainstorming solutions"
+      }
+    },
+    "q164": {
+      "title": "What are you like when meeting someone new?",
+      "choices": {
+        "UP": "Instant friendly chatter",
+        "DOWN": "Polite & quiet at first",
+        "LEFT": "Chameleon—match their vibe",
+        "RIGHT": "Secretly super nervous inside"
+      }
+    },
+    "q165": {
+      "title": "Which feels easier: phone calls or texting?",
+      "choices": {
+        "UP": "Quick voice call",
+        "DOWN": "Text at my own pace",
+        "LEFT": "Call if urgent, text normally",
+        "RIGHT": "Talking face-to-face is best!"
+      }
+    },
+    "q166": {
+      "title": "Your biggest 'take my money' splurge?",
+      "choices": {
+        "UP": "Good food & dining out",
+        "DOWN": "Clothes, skincare & style",
+        "LEFT": "Hobbies, fandoms & gadgets",
+        "RIGHT": "Trips & live experiences"
+      }
+    },
+    "q167": {
+      "title": "Surprise $1,000 bonus lands today—what do you do?",
+      "choices": {
+        "UP": "Treat us to a trip or dinner",
+        "DOWN": "Buy that wish-list item now",
+        "LEFT": "Quietly save or invest it",
+        "RIGHT": "Vanishes into daily bills"
+      }
+    },
+    "q168": {
+      "title": "What do you treasure most in life?",
+      "choices": {
+        "UP": "Good health & energy",
+        "DOWN": "Time with loved ones",
+        "LEFT": "Freedom & excitement",
+        "RIGHT": "Financial peace of mind"
+      }
+    },
+    "q169": {
+      "title": "What matters most when choosing a job?",
+      "choices": {
+        "UP": "Great pay & benefits",
+        "DOWN": "Passion & fulfillment",
+        "LEFT": "Awesome coworkers",
+        "RIGHT": "Low stress & time off"
+      }
+    },
+    "q170": {
+      "title": "Dream place you'd love to live someday?",
+      "choices": {
+        "UP": "Beach resort with ocean views",
+        "DOWN": "High-rise with skyline views",
+        "LEFT": "A stylish city abroad",
+        "RIGHT": "Right near where we live now"
+      }
+    },
+    "q171": {
+      "title": "Blissful weekend afternoon moment?",
+      "choices": {
+        "UP": "Guilt-free afternoon nap",
+        "DOWN": "Chilling at a favorite café",
+        "LEFT": "Lost in hobbies or games",
+        "RIGHT": "Early drinks before sunset"
+      }
+    },
+    "q172": {
+      "title": "How do you watch a new show or series?",
+      "choices": {
+        "UP": "Binge the whole season at once",
+        "DOWN": "Savor 1–2 episodes a day",
+        "LEFT": "2x speed & spoilers? Fine!",
+        "RIGHT": "Fall asleep & rewatch 3 times"
+      }
+    },
+    "q173": {
+      "title": "What's your karaoke personality?",
+      "choices": {
+        "UP": "Belt out crowd-pleasing hits",
+        "DOWN": "Soulful emotional ballads",
+        "LEFT": "Hype crew on the tambourine",
+        "RIGHT": "Listen & raid the drink bar"
+      }
+    },
+    "q174": {
+      "title": "A totally 'no-plans' day off—how do you feel?",
+      "choices": {
+        "UP": "Love it! Total freedom",
+        "DOWN": "Let's at least pick lunch",
+        "LEFT": "We'll just lounge all day",
+        "RIGHT": "I want at least one plan"
+      }
+    },
+    "q175": {
+      "title": "Favorite time of day to go for a walk?",
+      "choices": {
+        "UP": "Crisp early morning",
+        "DOWN": "Warm sunny afternoon",
+        "LEFT": "Golden sunset hour",
+        "RIGHT": "Quiet evening stroll"
+      }
+    },
+    "q176": {
+      "title": "Unexpected travel hiccup! Your reaction?",
+      "choices": {
+        "UP": "Laugh—it makes a great story!",
+        "DOWN": "Instantly Google Plan B",
+        "LEFT": "Low-key panic a little",
+        "RIGHT": "Shrug—it'll all work out"
+      }
+    },
+    "q177": {
+      "title": "Pick an 'adult field trip' for the two of us!",
+      "choices": {
+        "UP": "Factory tour with tastings",
+        "DOWN": "Dreamy planetarium show",
+        "LEFT": "Historic castle or museum",
+        "RIGHT": "Explore a giant market"
+      }
+    },
+    "q178": {
+      "title": "Who gets scared more easily?",
+      "choices": {
+        "UP": "Definitely me",
+        "DOWN": "Definitely my partner",
+        "LEFT": "We both jump at anything",
+        "RIGHT": "We're both pretty fearless"
+      }
+    },
+    "q179": {
+      "title": "How do you feel meeting your partner's friends/family?",
+      "choices": {
+        "UP": "Excited to get along!",
+        "DOWN": "A little nervous, but happy",
+        "LEFT": "Shy mode—totally stiff",
+        "RIGHT": "Love seeing a new side of you"
+      }
+    },
+    "q180": {
+      "title": "If our relationship were a food, what would it be?",
+      "choices": {
+        "UP": "Daily comforting steamed rice",
+        "DOWN": "Sweet melty dessert",
+        "LEFT": "Zesty spiced curry",
+        "RIGHT": "Warm soothing miso soup"
+      }
     }
   }
 }

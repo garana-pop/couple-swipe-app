@@ -22,6 +22,7 @@
 | 2026/12/05 | 本コミット | 共有・導線・評価 | **一致率カードのワンタップ画像シェア（`react-native-view-shot` + `expo-sharing`）**: 結果画面のシェアモーダルから、プライバシー配慮の一致率カードを PNG 画像としてそのまま OS 共有シートへ1タップ送信可能に（Web はテキスト共有へ安全フォールバック） |
 | 2026/12/05 | 本コミット | オンボーディング | **招待リンクのディープリンク自動入力（`?code=XXXX`）**: `couple-swipe-app://?code=XXXX` および LP 招待リンク（`https://garana-pop.github.io/couple-swipe-app/?code=XXXX` → Android Intent ハンドオフ）から起動すると招待コード欄へ自動入力され、控えめな案内を表示（全8言語対応） |
 | 2026/12/05 | 本コミット | ASO・評価 | **インアプリレビュー誘導（`expo-store-review`）**: 連続 **5日・30日・100日** 達成時の当日結果表示直後に、OS 標準インアプリレビューをマイルストーンごとに最大1回だけ控えめに案内（`app.json` に `playStoreUrl` 設定済み） |
+| 2026/12/08 | 本コミット | コンテンツ拡充 | **質問を120問→180問へ拡充（全8言語対応）**: ライトな好みから季節イベント・恋愛・コミュニケーション・将来観まで60問（`q121`〜`q180`）を新規追加し、AIレポート用サーバー辞書（`bundledQuestions.ts`）および出題上限拡張マイグレーション（`20261208000000_expand_bundled_questions_180.sql`）を更新 |
 | （追記欄） | `TBD` | — | *12/9 までに追加した改善・修正をここに追記* |
 
 ---
@@ -60,7 +61,12 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 - [x] DB マイグレーション `20261202000001_scale_query_optimization.sql` 本番適用済み確認（2026/12/05 Supabase `list_migrations` で確認）
 - [x] Edge Functions 4関数すべて `ACTIVE` かつローカル最新コードと完全一致を確認（2026/12/05 実測：`generate-ai-report` v17 / `notify-partner-answered` v9 / `revenuecat-webhook` v8 / `sync-subscription` v7、いずれも 2026/12/02 20:24〜20:26 JST デプロイ済み）
 - **補足（稼働・容量チェック 2026/12/05 時点）**: `pg_cron` ジョブ `cleanup-inactive-pairs-weekly` は `active: true` で稼働中。DB 使用量は `13 MB / 500 MB`、Security / Performance Advisor ともに `ERROR` 0 件。
-- **補足（パートナー回答通知トグル・共有／レビュー／ディープリンクについて）**: `b049b48` の ON/OFF トグルは既存 RPC を利用し、1タップ画像シェア（`react-native-view-shot` / `expo-sharing`）・招待ディープリンク自動入力・インアプリレビュー（`expo-store-review`）はいずれもクライアント完結（12/9 の EAS 本番 AAB ビルドに自動同梱）のため、**追加のマイグレーションや Edge Function 改修は不要**です。
+- **補足（パートナー回答通知トグル・共有／レビュー／ディープリンクについて）**: `b049b48` の ON/OFF トグルは既存 RPC を利用し、1タップ画像シェア（`react-native-view-shot` / `expo-sharing`）・招待ディープリンク自動入力・インアプリレビュー（`expo-store-review`）はいずれもクライアント完結（12/9 の EAS 本番 AAB ビルドに自動同梱）です。
+- [ ] **セキュリティ強化 v2 ＆ 質問180問拡張の反映（詳細手順は [SECURITY_DEPLOY_CHECKLIST.md](./SECURITY_DEPLOY_CHECKLIST.md) を参照）**:
+  - [ ] Edge Functions 4関数を再デプロイ（`generate-ai-report`※180問版 `bundledQuestions.ts` 同梱 / `notify-partner-answered` / `revenuecat-webhook` / `sync-subscription`）
+  - [ ] DB マイグレーション `supabase/migrations/20261205000000_security_hardening_v2.sql` → `supabase/migrations/20261208000000_expand_bundled_questions_180.sql` を `v1.0.2` 配信と合わせて順に適用（※`v1.0.1` 端末に `q121`〜`q180` が出題されないよう、`v1.0.2` 配信後に適用）
+  - [ ] `web-legal/`（`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認
+  - [ ] （本番一般公開時）Supabase Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定
 - ※ 今後の追加改善で DB スキーマや Edge Function を変更した場合は、この欄に適用チェック項目を追記してください。
 
 ---
@@ -102,6 +108,7 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 ```xml
 <ja-JP>
 v1.0.2 の主な改善内容：
+・質問を120問から180問へ大幅拡充！好み・恋愛・イベントなど60問を追加
 ・ホーム画面の配色を調整し「今日の3問」をより見やすく改善
 ・毎日 0:00 の質問更新を各画面に明記し、リマインダー時刻変更とパートナー通知 ON/OFF トグル化を実施
 ・一致率カードのワンタップ画像シェアに対応し、招待リンク（?code=）からのコード自動入力も追加
@@ -109,6 +116,7 @@ v1.0.2 の主な改善内容：
 </ja-JP>
 <en-US>
 What's new in v1.0.2:
+- Expanded the question bank from 120 to 180 questions (+60 fun & deeper prompts!)
 - Toned down Home's catch-up button and clarified daily 0:00 question refreshes
 - Updated reminder presets (02:00/07:00/12:00/18:00/22:00) and switched partner alerts to an ON/OFF toggle
 - Added 1-tap Match Card image sharing and invite link deep-link code auto-fill
@@ -116,6 +124,7 @@ What's new in v1.0.2:
 </en-US>
 <fr-FR>
 Nouveautés v1.0.2 :
+- Questions étendues de 120 à 180 (+60 nouveaux thèmes fun et profonds !)
 - Accueil affiné et mise à jour quotidienne à 0:00 clarifiée
 - Rappels mis à jour (02:00/07:00/12:00/18:00/22:00) et interrupteur ON/OFF pour les alertes partenaire
 - Partage en 1 tap de la carte de match en image et remplissage auto du code via lien d'invitation
@@ -123,6 +132,7 @@ Nouveautés v1.0.2 :
 </fr-FR>
 <ko-KR>
 v1.0.2 주요 업데이트:
+- 질문을 120문항에서 180문항으로 대폭 확대! 취향·연애·이벤트 등 60문항 추가
 - 홈 화면 배색을 차분하게 정리하고 매일 0:00 질문 업데이트 안내를 명기
 - 알림 시간(02:00/07:00/12:00/18:00/22:00) 개편 및 파트너 알림 ON/OFF 토글화
 - 일치율 카드 원탭 이미지 공유 및 초대 링크(?code=) 자동 입력 추가
@@ -130,6 +140,7 @@ v1.0.2 주요 업데이트:
 </ko-KR>
 <ru-RU>
 Новое в v1.0.2:
+- Вопросов стало больше: со 120 до 180 (+60 новых лёгких и глубоких тем!)
 - Спокойный акцент на вопросах дня и чёткое указание обновления в 0:00
 - Новые пресеты напоминаний (02:00/07:00/12:00/18:00/22:00) и переключатель уведомлений о партнёре
 - Отправка карточки совпадений картинкой в 1 касание и автозаполнение кода по ссылке
@@ -137,6 +148,7 @@ v1.0.2 주요 업데이트:
 </ru-RU>
 <th-TH>
 อัปเดตใหม่ใน v1.0.2:
+- เพิ่มคลังคำถามจาก 120 เป็น 180 ข้อ (+60 คำถามใหม่ทั้งแนวสนุกและเจาะลึก!)
 - ปรับโทนปุ่มหน้าหลักให้เรียบขึ้นและระบุเวลาอัปเดตคำถาม 0:00 ชัดเจน
 - ปรับเวลาแจ้งเตือน (02:00/07:00/12:00/18:00/22:00) และเปลี่ยนแจ้งเตือนคนรักเป็นสวิตช์เปิด/ปิด
 - เพิ่มการแชร์การ์ดความเข้ากันเป็นรูปภาพในแตะเดียว และกรอกรหัสเชิญอัตโนมัติจากลิงก์
@@ -144,6 +156,7 @@ v1.0.2 주요 업데이트:
 </th-TH>
 <zh-CN>
 v1.0.2 更新内容：
+- 题库由 120 题大幅扩充至 180 题，新增 60 道趣味与恋爱价值观新题！
 - 调整首页配色突出“今日3题”，并在各页面明确标注每日 0:00 更新
 - 优化提醒时间（02:00/07:00/12:00/18:00/22:00），伴侣通知改为 ON/OFF 开关
 - 新增默契度卡片一键图片分享，以及通过邀请链接（?code=）自动填入邀请码
@@ -151,6 +164,7 @@ v1.0.2 更新内容：
 </zh-CN>
 <zh-TW>
 v1.0.2 更新內容：
+- 題庫從 120 題大幅擴充至 180 題，新增 60 道趣味與戀愛價值觀新題！
 - 調整首頁配色突顯「今日 3 題」，並在各頁面明確標註每日 0:00 更新
 - 調整提醒時間（02:00/07:00/12:00/18:00/22:00），伴侶通知改為 ON/OFF 開關
 - 新增默契度卡片一鍵圖片分享，以及透過邀請連結（?code=）自動填入邀請碼
@@ -185,6 +199,7 @@ Play Console で「公開済み（クローズドテスト）」になったら�
 - [ ] **インアプリレビュー誘導（連続 5・30・100 日達成時）**:
   - 通常の当日結果画面でクラッシュや不要な表示がなく、連続 5 日・30 日・100 日達成時のみマイルストーンごとに最大1回だけ Google Play 標準レビュー導線が発火する設計になっていることを確認（※Google Play 側のクォータ仕様によりクローズドテスト環境ではダイアログ非表示になる場合があります）
 - [ ] **通信・画面更新の安定性**: 待機画面での相手回答待ちや、フォアグラウンド復帰時の最新データ反映がスムーズに動作する
+- [ ] **質問180問拡充の反映確認**: `v1.0.2` 配信後に `20261208000000_expand_bundled_questions_180.sql` を適用し、新規追加質問（`q121`〜`q180`）がスワイプカードで表示崩れなく回答・結果表示・AI診断に反映されることを確認
 - [ ] *（今後追加した改善の確認項目をここに追記）*
 
 ---
@@ -199,6 +214,7 @@ Play Console で「公開済み（クローズドテスト）」になったら�
 いただいたご意見や検証結果をもとに、最新バージョン（v1.0.2）を配信しました。
 
 ■ 主なアップデート内容
+・質問数を120問から180問へ大幅拡充しました（ライトな好みから恋愛・季節イベント・価値観まで60問を追加！）
 ・ホーム画面のボタン配色を調整し、「今日の3問」の回答・結果確認がより分かりやすくなりました
 ・毎日の質問が「0:00」に更新されることを、ホーム画面・結果画面・通知設定・使い方ガイドに分かりやすく明記しました
 ・毎日の質問リマインダーの時間選択を「02:00 / 07:00 / 12:00 / 18:00 / 22:00」に見直し、設定画面をすっきり整理しました
@@ -223,6 +239,6 @@ Google Play ストアで「Kotaeai」を開き、「更新」ボタンをタッ�
 本番アクセス申請時の **「クローズドテスト中にどのような変更・改善を行ったか」** の設問へそのまま使える記録です（12/9 までの追加改善を随時追記）：
 
 - **日本語メモ**:
-  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) ホーム画面で「今日の3問」のメイン操作が埋もれないよう過去未回答カードのボタンを控えめなサブデザインへ調整、(2) 毎日 0:00 に質問が更新される仕様をホーム画面（日付サブタイトルおよび双方回答完了時のボタン下案内）・当日結果画面・リマインダー設定・チュートリアルへ明記、(3) 毎日の質問リマインダーの時刻プリセットを生活リズム（02:00 / 07:00 / 12:00 / 18:00 / 22:00）に合わせて刷新し不要なテスト通知ボタンを削除、(4) パートナーの回答通知を技術的なトークン登録ボタンから直感的な ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）へ改善、(5) 「過去の回答比較」画面下部のボタン表記と遷移を「ホームへ戻る」に統一、(6) パートナー招待の1タップ共有＆ディープリンク（`?code=XXXX`）自動入力、および診断結果の一致率カード PNG ワンタップ画像シェアを追加しオンボーディングと共有体験を向上、(7) 連続 5 日・30 日・100 日達成時に OS 標準インアプリレビューを控えめに案内する仕組みを導入、(8) クライアントの通信頻度・キャッシュとバックエンド SQL・セキュリティを最適化し、応答性と安定性を向上させました。
+  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) 質問コンテンツを120問から180問へ大幅拡充（ライトな好みから恋愛・季節イベント・コミュニケーション・将来観まで60問を全8言語およびAI診断辞書へ追加）、(2) ホーム画面で「今日の3問」のメイン操作が埋もれないよう過去未回答カードのボタンを控えめなサブデザインへ調整、(3) 毎日 0:00 に質問が更新される仕様をホーム画面（日付サブタイトルおよび双方回答完了時のボタン下案内）・当日結果画面・リマインダー設定・チュートリアルへ明記、(4) 毎日の質問リマインダーの時刻プリセットを生活リズム（02:00 / 07:00 / 12:00 / 18:00 / 22:00）に合わせて刷新し不要なテスト通知ボタンを削除、(5) パートナーの回答通知を技術的なトークン登録ボタンから直感的な ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）へ改善、(6) 「過去の回答比較」画面下部のボタン表記と遷移を「ホームへ戻る」に統一、(7) パートナー招待の1タップ共有＆ディープリンク（`?code=XXXX`）自動入力、および診断結果の一致率カード PNG ワンタップ画像シェアを追加しオンボーディングと共有体験を向上、(8) 連続 5 日・30 日・100 日達成時に OS 標準インアプリレビューを控えめに案内する仕組みを導入、(9) クライアントの通信頻度・キャッシュとバックエンド SQL・セキュリティを最適化し、応答性と安定性を向上させました。
 - **English note**:
-  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) toned down the secondary past catch-up button on the Home screen so the primary daily quiz CTA clearly stands out; (2) clearly communicated the daily 0:00 question refresh time across the Home card (date subtitle and post-completion note), today's Results screen, Reminder settings, and Tutorial; (3) updated the daily reminder time presets to 02:00, 07:00, 12:00, 18:00, and 22:00 and removed the redundant test notification button; (4) replaced the technical manual push-token button with an intuitive ON/OFF toggle (enabled by default, automatically managing token registration and removal behind the scenes); (5) standardized the bottom button on the Past Answers Comparison screen to "Back to Home" with reliable root navigation; (6) added 1-tap invite sharing with `?code=XXXX` deep-link auto-fill plus 1-tap PNG image sharing for privacy-safe Match Cards; (7) added subtle native in-app review prompts on 5-, 30-, and 100-day streak milestones; and (8) optimized client polling/caching along with backend SQL queries and security hardening for faster, more reliable performance.
+  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) expanded the bundled question bank from 120 to 180 questions (+60 new lighthearted and deeper relationship prompts across all 8 languages and the AI compatibility report catalog); (2) toned down the secondary past catch-up button on the Home screen so the primary daily quiz CTA clearly stands out; (3) clearly communicated the daily 0:00 question refresh time across the Home card (date subtitle and post-completion note), today's Results screen, Reminder settings, and Tutorial; (4) updated the daily reminder time presets to 02:00, 07:00, 12:00, 18:00, and 22:00 and removed the redundant test notification button; (5) replaced the technical manual push-token button with an intuitive ON/OFF toggle (enabled by default, automatically managing token registration and removal behind the scenes); (6) standardized the bottom button on the Past Answers Comparison screen to "Back to Home" with reliable root navigation; (7) added 1-tap invite sharing with `?code=XXXX` deep-link auto-fill plus 1-tap PNG image sharing for privacy-safe Match Cards; (8) added subtle native in-app review prompts on 5-, 30-, and 100-day streak milestones; and (9) optimized client polling/caching along with backend SQL queries and security hardening for faster, more reliable performance.

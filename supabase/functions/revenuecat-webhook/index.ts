@@ -2,11 +2,17 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_REQUEST_BODY_BYTES = 64 * 1024;
+const RC_API_TIMEOUT_MS = 10_000;
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
@@ -23,11 +29,15 @@ function getAdminKey(): string {
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
+// 長さによるタイミング漏洩を防ぐため、SHA-256 ダイジェスト長固定で定数時間比較
+async function timingSafeEqual(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const ab = new Uint8Array(ha);
+  const bb = new Uint8Array(hb);
   let diff = 0;
   for (let i = 0; i < ab.length; i++) {
     diff |= ab[i] ^ bb[i];
@@ -38,6 +48,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 interface RevenueCatEvent {
   id?: string;
   type?: string;
+  environment?: string | null;
   event_timestamp_ms?: number | null;
   app_user_id?: string;
   original_app_user_id?: string;
@@ -69,6 +80,7 @@ interface RcSubscriberPayload {
         expires_date?: string | null;
         unsubscribe_detected_at?: string | null;
         billing_issues_detected_at?: string | null;
+        refunded_at?: string | null;
       }
     >;
   };
@@ -99,6 +111,7 @@ async function syncUserFromRevenueCatApi(
           Authorization: `Bearer ${rcKey}`,
           Accept: "application/json",
         },
+        signal: AbortSignal.timeout(RC_API_TIMEOUT_MS),
       }
     );
     if (!res.ok) {
@@ -110,34 +123,25 @@ async function syncUserFromRevenueCatApi(
     const subscriptions = json?.subscriber?.subscriptions ?? {};
     const now = Date.now();
 
-    const orderedEntries: [
-      string,
-      {
-        expires_date?: string | null;
-        product_identifier?: string | null;
-        grace_period_expires_date?: string | null;
-      },
-    ][] = [];
-    if (entitlements.premium) {
-      orderedEntries.push(["premium", entitlements.premium]);
-    }
-    for (const [k, v] of Object.entries(entitlements)) {
-      if (k !== "premium") orderedEntries.push([k, v]);
-    }
-
-    for (const [entitlementId, ent] of orderedEntries) {
+    const ent = entitlements.premium;
+    if (ent) {
       const expMs = ent.expires_date ? Date.parse(ent.expires_date) : null;
+      const validExpMs =
+        ent.expires_date && (expMs === null || Number.isNaN(expMs)) ? -1 : expMs;
       const graceMs = ent.grace_period_expires_date
         ? Date.parse(ent.grace_period_expires_date)
         : null;
+      const validGraceMs = graceMs !== null && !Number.isNaN(graceMs) ? graceMs : null;
       const effectiveExpMs =
-        graceMs !== null && !Number.isNaN(graceMs) && (expMs === null || graceMs > expMs)
-          ? graceMs
-          : expMs;
+        validGraceMs !== null && (validExpMs === null || validGraceMs > validExpMs)
+          ? validGraceMs
+          : validExpMs;
 
-      if (effectiveExpMs === null || Number.isNaN(effectiveExpMs) || effectiveExpMs > now) {
-        const prodId = ent.product_identifier ?? null;
-        const subMeta = prodId ? subscriptions[prodId] : undefined;
+      const prodId = ent.product_identifier ?? null;
+      const subMeta = prodId ? subscriptions[prodId] : undefined;
+      const isRefunded = Boolean(subMeta?.refunded_at);
+
+      if (!isRefunded && (effectiveExpMs === null || effectiveExpMs > now)) {
         const inGrace = Boolean(subMeta?.billing_issues_detected_at);
         const willRenew = !subMeta?.unsubscribe_detected_at;
         const status = inGrace ? "grace_period" : "active";
@@ -145,12 +149,12 @@ async function syncUserFromRevenueCatApi(
         await admin.from("user_subscriptions").upsert(
           {
             user_id: userId,
-            entitlement_id: entitlementId,
+            entitlement_id: "premium",
             product_id: prodId,
             store: subMeta?.store ?? "PLAY_STORE",
             status,
             expires_at:
-              effectiveExpMs !== null && !Number.isNaN(effectiveExpMs)
+              effectiveExpMs !== null
                 ? new Date(effectiveExpMs).toISOString()
                 : ent.expires_date ?? null,
             will_renew: willRenew,
@@ -199,7 +203,7 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = (req.headers.get("Authorization") ?? "").trim();
   const providedKey = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : authHeader;
-  if (!providedKey || !timingSafeEqual(providedKey, expectedKey)) {
+  if (!providedKey || !(await timingSafeEqual(providedKey, expectedKey))) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
@@ -209,9 +213,18 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Server configuration missing" }, 500);
   }
 
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isNaN(contentLength) && contentLength > MAX_REQUEST_BODY_BYTES) {
+    return jsonResponse({ error: "Payload too large" }, 413);
+  }
+
   let event: RevenueCatEvent;
   try {
-    const payload = (await req.json()) as { event?: RevenueCatEvent };
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).length > MAX_REQUEST_BODY_BYTES) {
+      return jsonResponse({ error: "Payload too large" }, 413);
+    }
+    const payload = JSON.parse(rawBody) as { event?: RevenueCatEvent };
     event = payload?.event ?? {};
   } catch {
     return jsonResponse({ error: "Invalid JSON body" }, 400);
@@ -220,6 +233,12 @@ Deno.serve(async (req: Request) => {
   const eventType = (event.type ?? "").toUpperCase();
   if (eventType === "TEST") {
     return jsonResponse({ ok: true, received: "TEST" });
+  }
+
+  // 本番公開時に REJECT_SANDBOX_WEBHOOKS=true を設定することで、SANDBOX テストレシートによる無料課金付与を遮断可能
+  const rejectSandbox = (Deno.env.get("REJECT_SANDBOX_WEBHOOKS") ?? "").trim().toLowerCase() === "true";
+  if (rejectSandbox && (event.environment ?? "").toUpperCase() === "SANDBOX") {
+    return jsonResponse({ ok: true, ignored: "sandbox_rejected" });
   }
 
   const admin = createClient(supabaseUrl, adminKey, {
@@ -340,18 +359,47 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: true, ignored: eventType });
   }
 
-  const entitlementId =
-    (Array.isArray(event.entitlement_ids) &&
-      (event.entitlement_ids.includes("premium") ? "premium" : event.entitlement_ids[0])) ||
-    event.entitlement_id ||
-    "premium";
+  // premium Entitlement を対象とするイベントのみ許可（空配列や別Entitlementによる誤付与を防止）
+  const hasPremiumEntitlement =
+    (Array.isArray(event.entitlement_ids) && event.entitlement_ids.includes("premium")) ||
+    event.entitlement_id === "premium";
+
+  if (!hasPremiumEntitlement) {
+    return jsonResponse({ ok: true, ignored: "non_premium_entitlement", eventType });
+  }
+
+  const entitlementId = "premium";
 
   const eventTsMs =
     typeof event.event_timestamp_ms === "number" && Number.isFinite(event.event_timestamp_ms)
       ? Math.trunc(event.event_timestamp_ms)
       : null;
 
-  // [H-4] 遅延リトライされた古いイベントによる最新状態の上書き（解約後の誤復活等）を防止
+  // [HIGH-1] アトミック単調 Upsert RPC により並列 Webhook 到着時の TOCTOU 巻き戻りを完全防止
+  const { data: monoRes, error: monoErr } = await admin.rpc(
+    "upsert_user_subscription_monotonic",
+    {
+      p_user_id: userId,
+      p_entitlement_id: entitlementId,
+      p_product_id: event.product_id ?? null,
+      p_store: event.store ?? "PLAY_STORE",
+      p_status: status,
+      p_expires_at: expiresAt,
+      p_will_renew: willRenew,
+      p_revenuecat_app_user_id: event.app_user_id ?? userId,
+      p_event_timestamp_ms: eventTsMs,
+    }
+  );
+
+  if (!monoErr && monoRes && typeof monoRes === "object") {
+    const r = monoRes as { applied?: boolean; reason?: string };
+    if (!r.applied) {
+      return jsonResponse({ ok: true, ignored: r.reason ?? "skipped", userId, eventType });
+    }
+    return jsonResponse({ ok: true, userId, status, eventType });
+  }
+
+  // マイグレーション v2 適用前 DB との後方互換フォールバック
   if (eventTsMs !== null) {
     const existingRes = await admin
       .from("user_subscriptions")
@@ -384,7 +432,6 @@ Deno.serve(async (req: Request) => {
     { onConflict: "user_id" }
   );
 
-  // マイグレーション適用前 DB との後方互換フォールバック（last_event_timestamp_ms 未存在時）
   if (error && eventTsMs !== null && error.message?.includes("last_event_timestamp_ms")) {
     const fallbackRes = await admin
       .from("user_subscriptions")
@@ -393,11 +440,11 @@ Deno.serve(async (req: Request) => {
   }
 
   if (error) {
-    // すでに退会済みのユーザー（auth.users FK 不一致）は 200 で正常終了させ不要リトライを防止
     if (error.code === "23503") {
       return jsonResponse({ ok: true, ignored: "unknown_user", userId, eventType });
     }
-    return jsonResponse({ error: "Database upsert failed", detail: error.message }, 500);
+    console.error("[revenuecat-webhook] DB upsert failed:", error.code, error.message);
+    return jsonResponse({ error: "Database upsert failed" }, 500);
   }
 
   return jsonResponse({ ok: true, userId, status, eventType });

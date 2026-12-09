@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; connect-src https://zfnbyxntyxgmoebvvifu.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none';"
+  />
   <title>Account &amp; Data Deletion | Kotaeai</title>
   <style>
     :root { --bg: #FAF6F1; --card: #FFFFFF; --text: #3A322C; --muted: #6E635B; --primary: #D97559; --danger: #B84A39; --border: #EADFD4; }
@@ -71,73 +76,6 @@
     crossorigin="anonymous"
     referrerpolicy="no-referrer"
   ></script>
-  <script>
-    const SUPABASE_URL = 'https://zfnbyxntyxgmoebvvifu.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ZJC-JNxuIha9NsSLhw5IGA_Vo_2_td9';
-
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { detectSessionInUrl: true, persistSession: true }
-    });
-
-    const signedOutView = document.getElementById('signed-out-view');
-    const signedInView = document.getElementById('signed-in-view');
-    const userInfo = document.getElementById('user-info');
-    const statusEl = document.getElementById('status');
-    const btnLogin = document.getElementById('btn-login');
-    const btnDelete = document.getElementById('btn-delete');
-    const btnLogout = document.getElementById('btn-logout');
-
-    function setStatus(msg, isError) {
-      statusEl.textContent = msg;
-      statusEl.className = isError ? 'err' : 'ok';
-    }
-
-    async function renderSession() {
-      const { data: { session } } = await client.auth.getSession();
-      if (session && session.user) {
-        signedOutView.style.display = 'none';
-        signedInView.style.display = 'block';
-        userInfo.textContent = `Signed in as: ${session.user.email || session.user.id}`;
-      } else {
-        signedOutView.style.display = 'block';
-        signedInView.style.display = 'none';
-      }
-    }
-
-    btnLogin.addEventListener('click', async () => {
-      setStatus('Redirecting to Google Sign-In...', false);
-      const { error } = await client.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin + window.location.pathname }
-      });
-      if (error) setStatus('Failed to start sign-in: ' + error.message, true);
-    });
-
-    btnLogout.addEventListener('click', async () => {
-      await client.auth.signOut();
-      setStatus('Signed out.', false);
-      await renderSession();
-    });
-
-    btnDelete.addEventListener('click', async () => {
-      if (!window.confirm('Are you sure you want to permanently delete your account and all data? This cannot be undone.')) {
-        return;
-      }
-      btnDelete.disabled = true;
-      setStatus('Deleting account...', false);
-      const { error } = await client.rpc('delete_my_account');
-      if (error) {
-        btnDelete.disabled = false;
-        setStatus('Deletion failed: ' + error.message, true);
-        return;
-      }
-      await client.auth.signOut();
-      setStatus('Your account and all associated data have been permanently deleted. Thank you for using Kotaeai.', false);
-      await renderSession();
-    });
-
-    client.auth.onAuthStateChange(() => { void renderSession(); });
-    void renderSession();
-  </script>
+  <script src="../account-deletion.js" defer></script>
 </body>
 </html>

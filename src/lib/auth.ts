@@ -8,6 +8,34 @@ import { supabase } from './supabase';
 // Web で OAuth ポップアップ/リダイレクトから復帰した際のセッション完了処理
 WebBrowser.maybeCompleteAuthSession();
 
+const OAUTH_PENDING_TTL_MS = 10 * 60 * 1000; // 10分以内の自アプリ起点 OAuth のみコールバックを受理
+let oauthFlowStartedAtMs = 0;
+
+export function markOAuthFlowStarted(): void {
+  oauthFlowStartedAtMs = Date.now();
+}
+
+export function clearOAuthFlowPending(): void {
+  oauthFlowStartedAtMs = 0;
+}
+
+export function isOAuthFlowPending(): boolean {
+  if (oauthFlowStartedAtMs <= 0) return false;
+  if (Date.now() - oauthFlowStartedAtMs > OAUTH_PENDING_TTL_MS) {
+    oauthFlowStartedAtMs = 0;
+    return false;
+  }
+  return true;
+}
+
+function isTrustedAuthCallbackUrl(url: string): boolean {
+  if (!url) return false;
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return url.startsWith(`${window.location.origin}/`);
+  }
+  return /^couple-swipe-app:\/\/auth\/callback(?:[?#]|$)/i.test(url);
+}
+
 function parseRedirectParams(url: string): Record<string, string> {
   const result: Record<string, string> = {};
   const [withoutHash, hashPart] = url.split('#');
@@ -64,7 +92,7 @@ export function getAuthRedirectUrl(): string {
   });
 }
 
-function formatOAuthError(rawMessage: string): string {
+function formatOAuthError(rawMessage: string, allowRawDetail = true): string {
   const lower = rawMessage.toLowerCase();
   if (lower.includes('manual linking') || lower.includes('manual_linking')) {
     return i18n.t('errors.oauth.manualLinking');
@@ -79,11 +107,17 @@ function formatOAuthError(rawMessage: string): string {
   ) {
     return i18n.t('errors.oauth.identityAlreadyExists');
   }
-  return i18n.t('errors.oauth.generic', { detail: rawMessage });
+  if (!allowRawDetail) {
+    return i18n.t('errors.oauth.receiveFailed');
+  }
+  return i18n.t('errors.oauth.generic', { detail: rawMessage.slice(0, 120) });
 }
 
 /**
- * OAuth リダイレクト URL から PKCE code または access_token を受け取り、セッションを確定する
+ * OAuth リダイレクト URL から PKCE code を検証してセッションを確定する
+ * セキュリティ対策:
+ * - 外部ディープリンク経由の任意 access_token / refresh_token 注入（セッション固定化攻撃）を完全拒否
+ * - 信頼されたコールバック URL かつ PKCE (exchangeCodeForSession) のみ受理
  */
 export async function completeAuthFromUrl(
   url: string
@@ -92,39 +126,45 @@ export async function completeAuthFromUrl(
     return { ok: false, error: i18n.t('errors.supabaseNotConfigured') };
   }
 
+  if (!isTrustedAuthCallbackUrl(url)) {
+    return { ok: false, error: i18n.t('errors.oauth.receiveFailed') };
+  }
+
   const params = parseRedirectParams(url);
   if (params.error || params.error_description || params.error_code) {
+    // 外部URL由来エラー文字列の無加工表示によるフィッシング誘導を防ぐため既知エラーのみ変換
     return {
       ok: false,
       error: formatOAuthError(
-        params.error_description ?? params.error_code ?? params.error ?? 'unknown_error'
+        params.error_code ?? params.error ?? params.error_description ?? 'unknown_error',
+        false
       ),
     };
   }
 
+  // PKCE 認可コードのみ受理（ローカルに保存された code_verifier と一致しない外部コードは Supabase が拒否する）
   if (params.code) {
     const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+    clearOAuthFlowPending();
     if (error) {
-      return { ok: false, error: formatOAuthError(error.message) };
+      return { ok: false, error: formatOAuthError(error.message, true) };
     }
     return { ok: true };
   }
 
-  if (params.access_token && params.refresh_token) {
-    const { error } = await supabase.auth.setSession({
-      access_token: params.access_token,
-      refresh_token: params.refresh_token,
-    });
-    if (error) {
-      return { ok: false, error: formatOAuthError(error.message) };
-    }
-    return { ok: true };
+  // implicit flow の生トークン（access_token / refresh_token）によるセッション上書きはセキュリティ上拒否する
+  if (params.access_token || params.refresh_token) {
+    clearOAuthFlowPending();
+    return { ok: false, error: i18n.t('errors.oauth.receiveFailed') };
   }
 
-  // linkIdentity 完了時に既にセッションが更新されているケースを確認
-  const { data: userData } = await supabase.auth.getUser();
-  if (userData.user) {
-    return { ok: true };
+  // linkIdentity 完了時に既にセッションが更新されているケースを確認（自アプリ起点のOAuth中のみ）
+  if (isOAuthFlowPending()) {
+    clearOAuthFlowPending();
+    const { data: userData } = await supabase.auth.getUser();
+    if (userData.user) {
+      return { ok: true };
+    }
   }
 
   return { ok: false, error: i18n.t('errors.oauth.receiveFailed') };
@@ -145,6 +185,7 @@ export async function linkGoogleIdentity(): Promise<{
 
   const redirectTo = getAuthRedirectUrl();
   const isWeb = Platform.OS === 'web';
+  markOAuthFlowStarted();
 
   const { data, error } = await supabase.auth.linkIdentity({
     provider: 'google',
@@ -155,6 +196,7 @@ export async function linkGoogleIdentity(): Promise<{
   });
 
   if (error) {
+    clearOAuthFlowPending();
     return { ok: false, error: formatOAuthError(error.message) };
   }
 
@@ -163,14 +205,17 @@ export async function linkGoogleIdentity(): Promise<{
   }
 
   if (!data?.url) {
+    clearOAuthFlowPending();
     return { ok: false, error: i18n.t('errors.oauth.authUrlFailed') };
   }
 
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (res.type === 'cancel' || res.type === 'dismiss') {
+    clearOAuthFlowPending();
     return { ok: false, cancelled: true };
   }
   if (res.type !== 'success' || !res.url) {
+    clearOAuthFlowPending();
     return { ok: false, error: i18n.t('errors.oauth.linkCancelled') };
   }
 
@@ -197,6 +242,7 @@ export async function signInWithGoogleAccount(): Promise<{
 
   const redirectTo = getAuthRedirectUrl();
   const isWeb = Platform.OS === 'web';
+  markOAuthFlowStarted();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -207,6 +253,7 @@ export async function signInWithGoogleAccount(): Promise<{
   });
 
   if (error) {
+    clearOAuthFlowPending();
     return { ok: false, error: formatOAuthError(error.message) };
   }
 
@@ -215,14 +262,17 @@ export async function signInWithGoogleAccount(): Promise<{
   }
 
   if (!data?.url) {
+    clearOAuthFlowPending();
     return { ok: false, error: i18n.t('errors.oauth.loginUrlFailed') };
   }
 
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (res.type === 'cancel' || res.type === 'dismiss') {
+    clearOAuthFlowPending();
     return { ok: false, cancelled: true };
   }
   if (res.type !== 'success' || !res.url) {
+    clearOAuthFlowPending();
     return { ok: false, error: i18n.t('errors.oauth.loginCancelled') };
   }
 

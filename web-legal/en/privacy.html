@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"
+  />
   <title>Privacy Policy | Kotaeai</title>
   <style>
     :root { --bg: #FAF6F1; --card: #FFFFFF; --text: #3A322C; --muted: #6E635B; --primary: #D97559; --border: #EADFD4; }
@@ -24,14 +29,14 @@
     <a class="back" href="./index.html">← Back to Support Home</a>
     <div class="card">
       <h1>Privacy Policy</h1>
-      <div class="meta">Last Updated: November 25, 2026 · App: Kotaeai</div>
+      <div class="meta">Last Updated: December 9, 2026 · App: Kotaeai</div>
 
       <p>This Privacy Policy explains how <strong>Kotaeai</strong> ("the App") collects, uses, stores, and protects user information.</p>
 
       <h2>1. Information We Collect</h2>
       <ul>
         <li><strong>Account Identifiers</strong>: An automatically generated user ID via anonymous authentication. Only if you choose to link a Google account for backup/device transfer do we collect your Google email address and authentication identifier.</li>
-        <li><strong>User-Provided Data</strong>: Your display name (nickname), pair invite code, daily quiz swipe selections (Up/Down/Left/Right), and device language/time zone settings used to localize notifications and daily resets.</li>
+        <li><strong>User-Provided Data</strong>: Your display name (nickname), pair invite code, daily quiz swipe selections (Up/Down/Left/Right), private custom questions created under Couple Premium (question text, 4 choices, scheduled reveal date, and answers), in-app moderation reports/block settings, and device language/time zone settings.</li>
         <li><strong>Push Notification Tokens</strong>: An Expo Push Token to deliver partner activity notifications (only when you grant notification permission).</li>
         <li><strong>Subscription Status</strong>: Active status, expiration date, and product identifier for Couple Premium. Payment card details are processed exclusively by Google Play or Apple App Store and are never stored by the App.</li>
       </ul>
@@ -50,7 +55,7 @@
         <li><strong>Supabase</strong> (Database, authentication, and server functions)</li>
         <li><strong>Expo / Firebase Cloud Messaging (FCM) / APNs</strong> (Push notification delivery)</li>
         <li><strong>Google Play Billing / Apple App Store / RevenueCat</strong> (Subscription billing and verification)</li>
-        <li><strong>Google Gemini API</strong> (Only when a Couple Premium user requests an AI report are answer-history texts sent for analysis. Free users' data is never sent to AI APIs.)</li>
+        <li><strong>Google Gemini API</strong> (Only when a Couple Premium user requests an AI report are daily quiz answers and revealed, both-answered, non-hidden, non-reported custom questions sent for analysis. Free users' data and scheduled/hidden/reported custom questions are never sent to AI APIs.)</li>
       </ul>
 
       <h2>4. Data Retention &amp; Automatic Deletion</h2>

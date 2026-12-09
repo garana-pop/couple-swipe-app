@@ -7,8 +7,18 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+};
+
 const EXPO_PUSH_TOKEN_REGEX = /^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,128}\]$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_REQUEST_BODY_BYTES = 1024;
+const ANSWER_RECENCY_WINDOW_MS = 10 * 60 * 1000; // 回答完了直後（10分以内）のみ通知送信を許可（過去日リプレイ爆撃を防止）
+const BURST_LIMIT_10MIN = 5;
+const DAILY_LIMIT_24H = 15;
+const EXPO_PUSH_TIMEOUT_MS = 10_000;
 
 type SupportedLocale = "ja" | "en" | "fr" | "ko" | "ru" | "th" | "zh-Hans" | "zh-Hant";
 
@@ -220,6 +230,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
     status,
     headers: {
       ...CORS_HEADERS,
+      ...SECURITY_HEADERS,
       "Content-Type": "application/json",
     },
   });
@@ -274,11 +285,22 @@ Deno.serve(async (req: Request) => {
 
   const senderId = user.id;
 
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isNaN(contentLength) && contentLength > MAX_REQUEST_BODY_BYTES) {
+    return jsonResponse({ error: "Payload too large" }, 413);
+  }
+
   let requestedDate: string | null = null;
   try {
-    const body = (await req.json()) as { quizDate?: unknown };
-    if (typeof body?.quizDate === "string" && DATE_REGEX.test(body.quizDate)) {
-      requestedDate = body.quizDate;
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).length > MAX_REQUEST_BODY_BYTES) {
+      return jsonResponse({ error: "Payload too large" }, 413);
+    }
+    if (rawBody.trim()) {
+      const body = JSON.parse(rawBody) as { quizDate?: unknown };
+      if (typeof body?.quizDate === "string" && DATE_REGEX.test(body.quizDate)) {
+        requestedDate = body.quizDate;
+      }
     }
   } catch {
     // 空ボディでも許容
@@ -322,6 +344,9 @@ Deno.serve(async (req: Request) => {
   }).format(new Date());
 
   const quizDate = requestedDate || todayDate;
+  if (quizDate > todayDate) {
+    return jsonResponse({ sent: false, reason: "invalid_future_date" });
+  }
   const isPastDay = quizDate < todayDate;
 
   const { data: dailySet } = await admin
@@ -341,22 +366,55 @@ Deno.serve(async (req: Request) => {
 
   const { data: dayAnswers } = await admin
     .from("answers")
-    .select("user_id, question_id")
+    .select("user_id, question_id, created_at")
     .eq("pair_id", pairId)
     .eq("quiz_date", quizDate);
 
   const questionSet = new Set(questionIds);
   const senderAnswered = new Set<string>();
   const partnerAnswered = new Set<string>();
+  let latestSenderAnswerMs = 0;
 
   for (const row of dayAnswers ?? []) {
     if (!questionSet.has(row.question_id)) continue;
-    if (row.user_id === senderId) senderAnswered.add(row.question_id);
+    if (row.user_id === senderId) {
+      senderAnswered.add(row.question_id);
+      const ts = row.created_at ? Date.parse(row.created_at as string) : 0;
+      if (!Number.isNaN(ts) && ts > latestSenderAnswerMs) {
+        latestSenderAnswerMs = ts;
+      }
+    }
     if (row.user_id === partnerId) partnerAnswered.add(row.question_id);
   }
 
   if (senderAnswered.size < questionIds.length) {
     return jsonResponse({ sent: false, reason: "sender_not_completed" });
+  }
+
+  // [HIGH-2] 過去日の回答リプレイによる通知スパム爆撃を防止（直近10分以内に回答完了した日のみ送信許可）
+  const nowMs = Date.now();
+  if (latestSenderAnswerMs <= 0 || nowMs - latestSenderAnswerMs > ANSWER_RECENCY_WINDOW_MS) {
+    return jsonResponse({ sent: false, reason: "answer_not_recent" });
+  }
+
+  // [HIGH-2] 同一日・同一送信者からの二重通知（partner_completed + both_completed 連発）およびバースト乱発を防止
+  const { data: recentSenderLogs } = await admin
+    .from("push_notification_logs")
+    .select("quiz_date, sent_at")
+    .eq("pair_id", pairId)
+    .eq("sender_id", senderId)
+    .gte("sent_at", new Date(nowMs - 24 * 60 * 60 * 1000).toISOString());
+
+  const logsList = recentSenderLogs ?? [];
+  if (logsList.some((l) => l.quiz_date === quizDate)) {
+    return jsonResponse({ sent: false, reason: "already_sent" });
+  }
+  const recent10MinCount = logsList.filter((l) => {
+    const t = l.sent_at ? Date.parse(l.sent_at as string) : 0;
+    return !Number.isNaN(t) && nowMs - t <= 10 * 60 * 1000;
+  }).length;
+  if (recent10MinCount >= BURST_LIMIT_10MIN || logsList.length >= DAILY_LIMIT_24H) {
+    return jsonResponse({ sent: false, reason: "rate_limited" }, 429);
   }
 
   const partnerCompleted = partnerAnswered.size >= questionIds.length;
@@ -435,6 +493,7 @@ Deno.serve(async (req: Request) => {
   const pushRes = await fetch("https://exp.host/--/api/v2/push/send", {
     method: "POST",
     headers: expoHeaders,
+    signal: AbortSignal.timeout(EXPO_PUSH_TIMEOUT_MS),
     body: JSON.stringify({
       to: partnerToken,
       sound: "default",

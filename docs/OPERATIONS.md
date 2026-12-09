@@ -133,9 +133,11 @@ from public.pairs;
 1. **Google AI Studio / GCP 予算上限**: `GEMINI_API_KEY` に紐づく請求アカウントに月間予算アラート・上限を設定してください。
 2. **Expo Push Enhanced Security**: Expo ダッシュボードで有効化し、Supabase Edge Functions Secrets に `EXPO_ACCESS_TOKEN` を設定してください。
 3. **Firebase API キー制限**: Google Cloud Console で `google-services.json` の API キーに対し Android パッケージ名（`com.garanapop.coupleswipeapp`）＋リリース署名 SHA-1 の制限を設定してください。
-4. **マイグレーション / Edge Functions 反映手順**:
-   - SQL マイグレーション適用: `supabase/migrations/20261202000000_security_hardening.sql` → `20261202000001_scale_query_optimization.sql` の順に適用
-   - Edge Functions デプロイ: `generate-ai-report`, `revenuecat-webhook`, `sync-subscription`, `notify-partner-answered` を `supabase/config.toml` に従って再デプロイ
+4. **本番公開時の RevenueCat Sandbox 遮断**: クローズドテスト終了後、本番公開時に Supabase Edge Functions Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定してください（テスト中は未設定または `false` で可）。
+5. **Supabase Auth 匿名サインイン保護**: Supabase ダッシュボード（Authentication > Rate Limits / Attack Protection）で匿名サインインの IP レート制限および必要に応じて CAPTCHA 保護を有効化してください。
+6. **マイグレーション / Edge Functions 反映手順**:
+   - SQL マイグレーション適用: `supabase/migrations/20261202000000_security_hardening.sql` → `20261202000001_scale_query_optimization.sql` → `20261205000000_security_hardening_v2.sql` の順に適用（※`join_pair` の試行回数制限修正に伴い、クライアント `v1.0.2` と同時に適用推奨）
+   - Edge Functions デプロイ: `generate-ai-report`（同梱 `bundledQuestions.ts` 含む）, `revenuecat-webhook`, `sync-subscription`, `notify-partner-answered` を `supabase/config.toml` に従って再デプロイ
 
 ---
 

@@ -126,16 +126,6 @@ export default function AiReportScreen() {
   const [generating, setGenerating] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
 
-  const formatPlanName = useCallback(
-    (productId: string | null | undefined): string => {
-      const raw = (productId ?? '').toLowerCase();
-      if (raw.includes('year') || raw.includes('annual')) return t('aiReport.plans.yearly');
-      if (raw.includes('month')) return t('aiReport.plans.monthly');
-      return t('aiReport.plans.premium');
-    },
-    [t]
-  );
-
   const sampleReport = useMemo<AiReportData>(
     () => ({
       overallScore: 84,
@@ -564,20 +554,32 @@ export default function AiReportScreen() {
 
         <View style={styles.coupleTypes}>
           <View style={styles.typeBox}>
-            <Text style={styles.typeUser} numberOfLines={1}>
-              {myName}
+            <View style={styles.typeUserPill}>
+              <Text style={styles.typeUser} numberOfLines={1}>
+                {myName}
+              </Text>
+            </View>
+            <Text style={styles.typeTag} textBreakStrategy="balanced">
+              {displayReport.myType.tag}
             </Text>
-            <Text style={styles.typeTag}>{displayReport.myType.tag}</Text>
             <Text style={styles.typeDesc}>{displayReport.myType.desc}</Text>
           </View>
-          <View style={styles.plusSign}>
-            <Text style={styles.plusText}>×</Text>
+          <View style={styles.chemistryDivider}>
+            <View style={styles.chemistryDividerLine} />
+            <View style={styles.plusSign}>
+              <Text style={styles.plusText}>×</Text>
+            </View>
+            <View style={styles.chemistryDividerLine} />
           </View>
           <View style={styles.typeBox}>
-            <Text style={styles.typeUser} numberOfLines={1}>
-              {partnerName}
+            <View style={styles.typeUserPill}>
+              <Text style={styles.typeUser} numberOfLines={1}>
+                {partnerName}
+              </Text>
+            </View>
+            <Text style={styles.typeTag} textBreakStrategy="balanced">
+              {displayReport.partnerType.tag}
             </Text>
-            <Text style={styles.typeTag}>{displayReport.partnerType.tag}</Text>
             <Text style={styles.typeDesc}>{displayReport.partnerType.desc}</Text>
           </View>
         </View>
@@ -600,8 +602,6 @@ export default function AiReportScreen() {
           </View>
           <Text style={styles.riskTitle}>{t('aiReport.reportCard.riskTitle')}</Text>
         </View>
-
-        <Text style={styles.riskLead}>{t('aiReport.reportCard.riskLead')}</Text>
 
         {displayReport.riskPoints.map((risk, idx) => {
           const levelKey = normalizeRiskLevel(risk.level);
@@ -633,6 +633,12 @@ export default function AiReportScreen() {
             <Text style={styles.nextActionText}>{displayReport.nextActionTip}</Text>
           </View>
         ) : null}
+
+        {!isShowingSample && displayReport.customQuestionsExcluded ? (
+          <Text style={styles.customExcludedNotice}>
+            {t('aiReport.reportCard.customExcludedNotice')}
+          </Text>
+        ) : null}
       </View>
     </>
     );
@@ -661,64 +667,6 @@ export default function AiReportScreen() {
         </View>
       ) : isPremium ? (
         <View style={[styles.card, SHADOWS.card, styles.premiumControlCard]}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="sparkles" size={18} color="#4A7C59" />
-            <Text style={styles.cardTitle}>
-              {latestReportRecord
-                ? t('aiReport.premiumCard.titleHasReport')
-                : t('aiReport.premiumCard.titleNoReport')}
-            </Text>
-          </View>
-          {entitlement && (
-            <View style={styles.subStatusPill}>
-              <Ionicons name="diamond" size={13} color="#4A7C59" />
-              <Text style={styles.subStatusPillText}>
-                {formatPlanName(entitlement.productId)} (
-                {entitlement.paidByPartner && !entitlement.paidByMe
-                  ? t('aiReport.premiumCard.sharedPartner', { partnerName })
-                  : t('aiReport.premiumCard.activeSub')}
-                )
-                {entitlement.expiresAt
-                  ? entitlement.status === 'grace_period'
-                    ? t('aiReport.premiumCard.gracePeriod', {
-                        date: formatDateOnlyFromIso(entitlement.expiresAt, locale),
-                      })
-                    : entitlement.willRenew
-                      ? t('aiReport.premiumCard.nextRenewal', {
-                          date: formatDateOnlyFromIso(entitlement.expiresAt, locale),
-                        })
-                      : t('aiReport.premiumCard.expiresUntil', {
-                          date: formatDateOnlyFromIso(entitlement.expiresAt, locale),
-                        })
-                  : ''}
-              </Text>
-            </View>
-          )}
-          <Text style={styles.premiumMetaText}>
-            {t('aiReport.premiumCard.metaAnalyzable', {
-              total: entitlement?.analyzableDaysCount ?? 0,
-              revealed: entitlement?.revealedDaysCount ?? 0,
-              partnerOnlyPart:
-                (entitlement?.pastPartnerOnlyDaysCount ?? 0) > 0
-                  ? t('aiReport.premiumCard.metaPartnerOnlyPart', {
-                      count: entitlement?.pastPartnerOnlyDaysCount ?? 0,
-                    })
-                  : '',
-            })}
-            {latestReportRecord
-              ? `\n${t('aiReport.premiumCard.metaUpdated', {
-                  datetime: formatDateTimeFromIso(latestReportRecord.createdAt, locale),
-                  answers: latestReportRecord.analyzedAnswers,
-                })}`
-              : ''}
-            {'\n'}
-            {(entitlement?.pastUnansweredDaysCount ?? 0) > 0
-              ? t('aiReport.premiumCard.metaPastUnanswered', {
-                  count: entitlement?.pastUnansweredDaysCount ?? 0,
-                })
-              : t('aiReport.premiumCard.metaPastHint')}
-          </Text>
-
           {(entitlement?.pastUnansweredDaysCount ?? 0) > 0 && (
             <TouchableOpacity
               style={styles.pastCatchUpBtn}
@@ -790,24 +738,15 @@ export default function AiReportScreen() {
           <View style={styles.perksBox}>
             <View style={styles.perkRow}>
               <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
-              <Text style={styles.perkText}>
-                <Text style={styles.perkBold}>{t('aiReport.paywall.perk1Bold')}</Text>
-                {t('aiReport.paywall.perk1Rest')}
-              </Text>
+              <Text style={styles.perkText}>{t('aiReport.paywall.perk1Bold')}</Text>
             </View>
             <View style={styles.perkRow}>
               <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
-              <Text style={styles.perkText}>
-                <Text style={styles.perkBold}>{t('aiReport.paywall.perk2Bold')}</Text>
-                {t('aiReport.paywall.perk2Rest')}
-              </Text>
+              <Text style={styles.perkText}>{t('aiReport.paywall.perk2Bold')}</Text>
             </View>
             <View style={styles.perkRow}>
               <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
-              <Text style={styles.perkText}>
-                <Text style={styles.perkBold}>{t('aiReport.paywall.perk3Bold')}</Text>
-                {t('aiReport.paywall.perk3Rest')}
-              </Text>
+              <Text style={styles.perkText}>{t('aiReport.paywall.perk4Bold')}</Text>
             </View>
           </View>
 
@@ -924,7 +863,6 @@ export default function AiReportScreen() {
               </TouchableOpacity>
             )}
           </View>
-          <Text style={styles.archiveHint}>{t('aiReport.archive.hint')}</Text>
 
           <ScrollView
             horizontal
@@ -1090,9 +1028,7 @@ export default function AiReportScreen() {
                     answers: latestReflectionRecord.analyzedAnswers,
                   })}
                 </Text>
-              ) : (
-                <Text style={styles.reflectionSubtitle}>{t('aiReport.reflection.subtitle')}</Text>
-              )}
+              ) : null}
             </View>
 
             <Text style={styles.reflectionLead}>
@@ -1252,31 +1188,7 @@ const styles = StyleSheet.create({
   premiumControlCard: {
     backgroundColor: '#F4FAF6',
     borderColor: '#C8E2D1',
-  },
-  subStatusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#E8F4EC',
-    borderWidth: 1,
-    borderColor: '#C4E0CD',
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginBottom: 10,
-  },
-  subStatusPillText: {
-    flex: 1,
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2F593C',
-    lineHeight: 18,
-  },
-  premiumMetaText: {
-    fontSize: 12,
-    color: '#3B6347',
-    marginBottom: 12,
-    lineHeight: 19,
+    padding: 14,
   },
   pastCatchUpBtn: {
     flexDirection: 'row',
@@ -1348,12 +1260,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
   cardHeaderBetween: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1394,48 +1300,70 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   coupleTypes: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    justifyContent: 'space-between',
     marginBottom: 14,
   },
   typeBox: {
-    flex: 1,
     backgroundColor: COLORS.surface,
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  typeUserPill: {
+    backgroundColor: '#FAF6F0',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginBottom: 6,
+    maxWidth: '100%',
   },
   typeUser: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.textMuted,
-    marginBottom: 4,
-    lineHeight: 17,
+    lineHeight: 16,
   },
   typeTag: {
-    fontSize: 13,
+    width: '100%',
+    fontSize: 14.5,
     fontWeight: '800',
     color: COLORS.primaryDark,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: 6,
+    lineHeight: 20,
+    marginBottom: 4,
   },
   typeDesc: {
-    fontSize: 11,
+    width: '100%',
+    fontSize: 12,
     color: COLORS.textMuted,
-    textAlign: 'center',
-    lineHeight: 17,
+    lineHeight: 18,
+  },
+  chemistryDivider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 7,
+    paddingHorizontal: 12,
+  },
+  chemistryDividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.border,
   },
   plusSign: {
-    paddingHorizontal: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.primaryLight,
+    borderWidth: 1,
+    borderColor: '#F3D7CC',
+    alignItems: 'center',
     justifyContent: 'center',
+    marginHorizontal: 10,
   },
   plusText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textMuted,
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.primaryDark,
+    lineHeight: 16,
   },
   chemistryNote: {
     backgroundColor: '#F2F7F4',
@@ -1461,7 +1389,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   riskHeader: {
-    marginBottom: 8,
+    marginBottom: 12,
   },
   riskBadge: {
     flexDirection: 'row',
@@ -1485,12 +1413,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.text,
     lineHeight: 22,
-  },
-  riskLead: {
-    fontSize: 13,
-    color: COLORS.textMuted,
-    lineHeight: 20,
-    marginBottom: 14,
   },
   riskItem: {
     backgroundColor: '#FDF6F4',
@@ -1615,18 +1537,15 @@ const styles = StyleSheet.create({
   },
   perkRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 8,
   },
   perkText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: COLORS.text,
-    lineHeight: 19,
-  },
-  perkBold: {
-    fontWeight: '800',
-    color: COLORS.text,
+    lineHeight: 18,
   },
   planSelector: {
     flexDirection: 'row',
@@ -1757,13 +1676,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 4,
-  },
-  archiveHint: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    lineHeight: 17,
-    marginBottom: 9,
+    marginBottom: 10,
   },
   archiveTitleRow: {
     flexDirection: 'row',
@@ -1951,11 +1864,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#4F3E4B',
     lineHeight: 21,
-  },
-  reflectionSubtitle: {
-    fontSize: 11.5,
-    color: '#7E6E7A',
-    lineHeight: 18,
   },
   reflectionMeta: {
     fontSize: 11,
@@ -2161,5 +2069,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#5B463B',
     lineHeight: 19,
+  },
+  customExcludedNotice: {
+    marginTop: 10,
+    fontSize: 11.5,
+    color: COLORS.textMuted,
+    lineHeight: 17,
   },
 });

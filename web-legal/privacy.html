@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"
+  />
   <title>プライバシーポリシー | Kotaeai</title>
   <style>
     :root { --bg: #FAF6F1; --card: #FFFFFF; --text: #3A322C; --muted: #6E635B; --primary: #D97559; --border: #EADFD4; }
@@ -24,14 +29,14 @@
     <a class="back" href="./index.html">← トップへ戻る</a>
     <div class="card">
       <h1>プライバシーポリシー</h1>
-      <div class="meta">最終改定日: 2026年11月25日 ／ 対象アプリ: Kotaeai</div>
+      <div class="meta">最終改定日: 2026年12月9日 ／ 対象アプリ: Kotaeai</div>
 
       <p>本プライバシーポリシーは、アプリ「Kotaeai」（以下「本アプリ」）におけるユーザー情報の取り扱いについて定めるものです。</p>
 
       <h2>1. 取得する情報</h2>
       <ul>
         <li><strong>アカウント識別子</strong>：匿名認証により自動発行されるユーザーID。機種変更引き継ぎのために Google アカウント連携を行った場合のみ、Google アカウントのメールアドレス・認証識別子を取得します。</li>
-        <li><strong>ユーザーが入力する情報</strong>：表示名（ニックネーム）、ペア招待コード、日々の質問に対する選択方向（上下左右）の回答履歴。</li>
+        <li><strong>ユーザーが入力する情報</strong>：表示名（ニックネーム）、ペア招待コード、日々の質問に対する選択方向（上下左右）の回答履歴、有料プランで作成したふたり専用カスタム質問（質問文・4択選択肢・公開予定日・回答履歴）、および不適切コンテンツの通報内容・ブロック設定。</li>
         <li><strong>通知用トークン</strong>：パートナーの回答完了通知を配信するための Expo Push Token（プッシュ通知を許可した端末のみ）。</li>
         <li><strong>課金ステータス情報</strong>：有料プラン（「ふたりプレミアムプラン」）の契約状態・有効期限・商品識別子（決済カード情報自体は Google Play が処理し、本アプリでは保持しません）。</li>
       </ul>
@@ -50,7 +55,7 @@
         <li><strong>Supabase</strong>（データベース・認証・サーバー処理）</li>
         <li><strong>Expo / Firebase Cloud Messaging (FCM)</strong>（プッシュ通知配信）</li>
         <li><strong>Google Play Billing / RevenueCat</strong>（サブスクリプション決済および購入状態の検証）</li>
-        <li><strong>Google Gemini API</strong>（有料プラン加入ペアが AI 相性レポート生成を実行した場合に限り、回答履歴テキストを分析のために送信します。無料ユーザーのデータは AI API へ送信されません）</li>
+        <li><strong>Google Gemini API</strong>（有料プラン加入ペアが AI 相性レポート生成を実行した場合に限り、公式質問および公開済み・双方回答済み・未通報/未非表示のふたり専用カスタム質問の回答履歴テキストを分析のために送信します。無料ユーザーのデータおよび公開前・非表示・通報済みのカスタム質問は AI API へ送信されません）</li>
       </ul>
 
       <h2>4. データの保管期間と自動削除</h2>

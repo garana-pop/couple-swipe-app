@@ -57,6 +57,7 @@ export default function HomeScreen() {
     isMyCompleted,
     isPartnerCompleted,
     isPairPremium,
+    unansweredCustomQuestionsCount,
     matchSummary,
     pairStats,
     isTutorialVisible,
@@ -585,6 +586,43 @@ export default function HomeScreen() {
 
             {renderActionCard()}
 
+            {/* ふたり専用カスタム質問カード */}
+            <TouchableOpacity
+              style={[styles.customEntryCard, SHADOWS.cardSmall]}
+              activeOpacity={0.82}
+              onPress={() => router.push('/custom-questions')}
+            >
+              <View style={styles.customEntryIconBox}>
+                <Ionicons name="create-outline" size={20} color={COLORS.primaryDark} />
+              </View>
+              <View style={styles.customEntryTexts}>
+                <View style={styles.customEntryTitleRow}>
+                  <Text style={styles.customEntryTitle}>{t('home.customCard.title')}</Text>
+                  {!isPairPremium ? (
+                    <View style={styles.customEntryPremiumPill}>
+                      <Ionicons name="diamond" size={10} color="#9E6B24" />
+                      <Text style={styles.customEntryPremiumPillText}>
+                        {t('home.customCard.badgePremium')}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={styles.customEntrySub} numberOfLines={2}>
+                  {unansweredCustomQuestionsCount > 0
+                    ? t('home.customCard.subUnanswered', { count: unansweredCustomQuestionsCount })
+                    : isPairPremium
+                      ? t('home.customCard.subReady')
+                      : t('home.customCard.subFree')}
+                </Text>
+              </View>
+              {unansweredCustomQuestionsCount > 0 ? (
+                <View style={styles.customEntryBadge}>
+                  <Text style={styles.customEntryBadgeText}>{unansweredCustomQuestionsCount}</Text>
+                </View>
+              ) : null}
+              <Ionicons name="chevron-forward" size={16} color={COLORS.textLight} />
+            </TouchableOpacity>
+
             {/* 過去の未回答日がある場合 */}
             {pairStats.myPastUnansweredDays > 0 && (
               <View style={[styles.pastCatchUpCard, SHADOWS.cardSmall]}>
@@ -906,6 +944,31 @@ export default function HomeScreen() {
                   <View style={styles.menuUnansweredBadge}>
                     <Text style={styles.menuUnansweredBadgeText}>
                       {t('home.unansweredDays', { count: pairStats.myUnansweredDays })}
+                    </Text>
+                  </View>
+                )}
+                <Ionicons name="chevron-forward" size={16} color={COLORS.textLight} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.menuItem}
+                activeOpacity={0.7}
+                onPress={() => {
+                  setIsMenuOpen(false);
+                  router.push('/custom-questions');
+                }}
+              >
+                <View style={styles.menuItemIconBox}>
+                  <Ionicons name="create-outline" size={20} color="#5C504A" />
+                </View>
+                <View style={styles.menuItemTextBox}>
+                  <Text style={styles.menuItemTitle}>{t('home.menu.customTitle')}</Text>
+                  <Text style={styles.menuItemSubtext}>{t('home.menu.customSub')}</Text>
+                </View>
+                {unansweredCustomQuestionsCount > 0 && (
+                  <View style={styles.menuUnansweredBadge}>
+                    <Text style={styles.menuUnansweredBadgeText}>
+                      {unansweredCustomQuestionsCount}
                     </Text>
                   </View>
                 )}
@@ -2227,5 +2290,75 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#9E6B24',
     lineHeight: 14,
+  },
+  customEntryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.card,
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    marginBottom: 14,
+  },
+  customEntryIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  customEntryTexts: {
+    flex: 1,
+    gap: 2,
+  },
+  customEntryTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexWrap: 'wrap',
+  },
+  customEntryTitle: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  customEntryPremiumPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#FDF7EC',
+    borderWidth: 1,
+    borderColor: '#EAD7B7',
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+  },
+  customEntryPremiumPillText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#9E6B24',
+  },
+  customEntrySub: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    lineHeight: 17,
+  },
+  customEntryBadge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  customEntryBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
 });

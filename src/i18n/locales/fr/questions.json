@@ -1091,6 +1091,546 @@
         "LEFT": "Explorer de nouvelles régions",
         "RIGHT": "Apprendre une langue ou un art"
       }
+    },
+    "q121": {
+      "title": "Quel symbole préfères-tu ?",
+      "choices": {
+        "UP": "★",
+        "DOWN": "♥",
+        "LEFT": "♦",
+        "RIGHT": "♠"
+      }
+    },
+    "q122": {
+      "title": "En amour, plutôt taquin(e) ou taquiné(e) ?",
+      "choices": {
+        "UP": "Taquin(e) (S)",
+        "DOWN": "Je ne sais pas trop",
+        "LEFT": "Taquiné(e) (M)",
+        "RIGHT": "Je m'adapte à l'autre"
+      }
+    },
+    "q123": {
+      "title": "Ton féculent préféré ?",
+      "choices": {
+        "UP": "Riz",
+        "DOWN": "Pain",
+        "LEFT": "Pâtes / nouilles",
+        "RIGHT": "Pommes de terre"
+      }
+    },
+    "q124": {
+      "title": "Quelle tâche ménagère préfères-tu ?",
+      "choices": {
+        "UP": "Le ménage",
+        "DOWN": "La lessive",
+        "LEFT": "La cuisine",
+        "RIGHT": "Rien du tout, merci !"
+      }
+    },
+    "q125": {
+      "title": "Fêter d'autres dates que les anniversaires ?",
+      "choices": {
+        "UP": "En fêter plein !",
+        "DOWN": "Notre rencontre et mariage",
+        "LEFT": "Les anniversaires suffisent",
+        "RIGHT": "Chaque jour est une fête !"
+      }
+    },
+    "q126": {
+      "title": "L'événement qui fait le plus « été » ?",
+      "choices": {
+        "UP": "Feu d'artifice",
+        "DOWN": "Festival d'été",
+        "LEFT": "Baignade à la plage",
+        "RIGHT": "Manger une glace au frais"
+      }
+    },
+    "q127": {
+      "title": "L'événement qui fait le plus « hiver » ?",
+      "choices": {
+        "UP": "Festival de neige",
+        "DOWN": "Illuminations d'hiver",
+        "LEFT": "Friction à la serviette sèche !",
+        "RIGHT": "Plat bien chaud à la maison"
+      }
+    },
+    "q128": {
+      "title": "Quelle fréquence de messages te convient ?",
+      "choices": {
+        "UP": "Tous les jours",
+        "DOWN": "Tous les 2–3 jours",
+        "LEFT": "Une fois par semaine",
+        "RIGHT": "Seulement quand c'est utile"
+      }
+    },
+    "q129": {
+      "title": "Le plus important en amitié selon toi ?",
+      "choices": {
+        "UP": "La bienveillance",
+        "DOWN": "Rire et se raconter des blagues",
+        "LEFT": "Garder une bonne distance",
+        "RIGHT": "Ne jamais se mentir"
+      }
+    },
+    "q130": {
+      "title": "En cas de malaise, comment préfères-tu en parler ?",
+      "choices": {
+        "UP": "Après avoir pris du recul",
+        "DOWN": "M'expliquer logiquement",
+        "LEFT": "Me demander d'abord mon avis",
+        "RIGHT": "Comme d'habitude, sans drame"
+      }
+    },
+    "q131": {
+      "title": "Dans quoi veux-tu surtout investir ?",
+      "choices": {
+        "UP": "Expériences et souvenirs",
+        "DOWN": "Savoir et compétences",
+        "LEFT": "Actions et placements",
+        "RIGHT": "Relations humaines"
+      }
+    },
+    "q132": {
+      "title": "Ton grand rêve pour l'avenir ?",
+      "choices": {
+        "UP": "Vivre très longtemps",
+        "DOWN": "Devenir riche",
+        "LEFT": "Laisser une œuvre au monde",
+        "RIGHT": "Vivre avec le sourire"
+      }
+    },
+    "q133": {
+      "title": "Si on sort manger ensemble ce soir ?",
+      "choices": {
+        "UP": "Copieux et généreux",
+        "DOWN": "Chic et tendance",
+        "LEFT": "Bistrot ou pub animé",
+        "RIGHT": "Finalement, restons manger ici"
+      }
+    },
+    "q134": {
+      "title": "Quand on est débordés, comment se voir ?",
+      "choices": {
+        "UP": "Se contenter d'appels",
+        "DOWN": "S'encourager par messages",
+        "LEFT": "Réduire la période chargée",
+        "RIGHT": "Ne pas forcer quand ça déborde"
+      }
+    },
+    "q135": {
+      "title": "Ta palette de couleurs préférée ?",
+      "choices": {
+        "UP": "Rouge et rose",
+        "DOWN": "Bleu et bleu ciel",
+        "LEFT": "Vert et tons terre",
+        "RIGHT": "Noir et blanc minimaliste"
+      }
+    },
+    "q136": {
+      "title": "L'omelette roulée, plutôt sucrée ou salée ?",
+      "choices": {
+        "UP": "Version sucrée",
+        "DOWN": "Version salée / bouillon",
+        "LEFT": "Avec du ketchup dessus",
+        "RIGHT": "Œufs brouillés baveux, point !"
+      }
+    },
+    "q137": {
+      "title": "Ta saveur de chips préférée ?",
+      "choices": {
+        "UP": "Nature légèrement salée",
+        "DOWN": "Consommé / barbecue",
+        "LEFT": "Algues et sel",
+        "RIGHT": "Éditions limitées insolites"
+      }
+    },
+    "q138": {
+      "title": "Si tu pouvais choisir ton tout dernier repas ?",
+      "choices": {
+        "UP": "Sushis ou viande d'exception",
+        "DOWN": "Un bon plat maison classique",
+        "LEFT": "Un repas souvenir à deux",
+        "RIGHT": "Buffet avec tout ce que j'aime"
+      }
+    },
+    "q139": {
+      "title": "Au barbecue, qu'est-ce qui te fait le plus envie ?",
+      "choices": {
+        "UP": "Langue de bœuf salée",
+        "DOWN": "Bavette ou entrecôte",
+        "LEFT": "Abats et morceaux spéciaux",
+        "RIGHT": "En secret, les nouilles froides"
+      }
+    },
+    "q140": {
+      "title": "Ta garniture d'onigiri préférée ?",
+      "choices": {
+        "UP": "Saumon grillé",
+        "DOWN": "Thon mayonnaise",
+        "LEFT": "Prune salée ou algue",
+        "RIGHT": "Nature au sel, imbattable"
+      }
+    },
+    "q141": {
+      "title": "Quel temps te met le plus de bonne humeur ?",
+      "choices": {
+        "UP": "Grand soleil bien sec",
+        "DOWN": "Ciel nuageux et frais",
+        "LEFT": "Pluie douce et cosy",
+        "RIGHT": "Neige qui met en joie"
+      }
+    },
+    "q142": {
+      "title": "Quand tu veux te faire câliner, tu fais quoi ?",
+      "choices": {
+        "UP": "Je me blottis tout simplement",
+        "DOWN": "Je taquine un peu",
+        "LEFT": "Je reste tout près sans parler",
+        "RIGHT": "Je fais semblant d'être distant"
+      }
+    },
+    "q143": {
+      "title": "En amour, aimes-tu mener la danse ?",
+      "choices": {
+        "UP": "J'aime prendre les devants",
+        "DOWN": "J'aime me laisser guider",
+        "LEFT": "Chacun son tour selon le moment",
+        "RIGHT": "On se laisse porter ensemble"
+      }
+    },
+    "q144": {
+      "title": "À quelle fréquence veux-tu entendre « je t'aime » ?",
+      "choices": {
+        "UP": "Tous les jours, sans limite !",
+        "DOWN": "Par surprise de temps en temps",
+        "LEFT": "Les jours spéciaux suffisent",
+        "RIGHT": "Plutôt par des actes"
+      }
+    },
+    "q145": {
+      "title": "Qu'est-ce qui te fait rougir chez ton/ta partenaire ?",
+      "choices": {
+        "UP": "Me regarder droit dans les yeux",
+        "DOWN": "Un compliment très sérieux",
+        "LEFT": "Des câlins en public",
+        "RIGHT": "Franchement, pas grand-chose"
+      }
+    },
+    "q146": {
+      "title": "Quel détail aimes-tu observer chez ton/ta partenaire ?",
+      "choices": {
+        "UP": "Son sourire et son regard",
+        "DOWN": "Ses mains et ses doigts",
+        "LEFT": "Sa voix et sa façon de parler",
+        "RIGHT": "Son profil pris sur le vif"
+      }
+    },
+    "q147": {
+      "title": "Le meilleur moment pour un geste tendre ?",
+      "choices": {
+        "UP": "Le matin et avant de dormir",
+        "DOWN": "En mode détente à la maison",
+        "LEFT": "Juste avant de se quitter",
+        "RIGHT": "Dès que l'envie passe"
+      }
+    },
+    "q148": {
+      "title": "Quelle corvée te pèse le plus ?",
+      "choices": {
+        "UP": "Vaisselle et évier",
+        "DOWN": "Plier le linge",
+        "LEFT": "Trier et sortir les poubelles",
+        "RIGHT": "Trouver les idées de repas"
+      }
+    },
+    "q149": {
+      "title": "Préparation du matin : large ou dernière minute ?",
+      "choices": {
+        "UP": "Debout 1h+ avant, tranquille",
+        "DOWN": "Efficace avec le minimum",
+        "LEFT": "Combat contre le bouton snooze",
+        "RIGHT": "Contre-la-montre chaque matin"
+      }
+    },
+    "q150": {
+      "title": "À quel % de batterie commences-tu à stresser ?",
+      "choices": {
+        "UP": "Sous 50 %, déjà inquiet(e)",
+        "DOWN": "À 20 % quand ça passe au rouge",
+        "LEFT": "Sous 5 %, j'aime le frisson",
+        "RIGHT": "Toujours ma batterie externe"
+      }
+    },
+    "q151": {
+      "title": "Quel est ton style de shopping ?",
+      "choices": {
+        "UP": "Repérage précis puis achat",
+        "DOWN": "Flâner et acheter au feeling",
+        "LEFT": "Lire tous les avis clients",
+        "RIGHT": "Trop hésiter et repartir vide"
+      }
+    },
+    "q152": {
+      "title": "Quel niveau de désordre tolères-tu chez toi ?",
+      "choices": {
+        "UP": "Tables toujours vides et nettes",
+        "DOWN": "Un peu de vie, c'est rassurant",
+        "LEFT": "Tant qu'on peut circuler",
+        "RIGHT": "Rangeable en 10 min si visite"
+      }
+    },
+    "q153": {
+      "title": "Si tu pouvais avoir un seul super-pouvoir ?",
+      "choices": {
+        "UP": "Téléportation (adieu trajets !)",
+        "DOWN": "Lire un peu dans ses pensées",
+        "LEFT": "Remonter le temps de 5 minutes",
+        "RIGHT": "Manger à volonté sans grossir"
+      }
+    },
+    "q154": {
+      "title": "L'événement qui fait le plus « printemps » ?",
+      "choices": {
+        "UP": "Pique-nique sous les cerisiers",
+        "DOWN": "Fraises et douceurs de saison",
+        "LEFT": "Nouveau look pour la maison",
+        "RIGHT": "La lutte contre le pollen..."
+      }
+    },
+    "q155": {
+      "title": "L'événement qui fait le plus « automne » ?",
+      "choices": {
+        "UP": "Balade dans les feuilles d'or",
+        "DOWN": "Gourmandises d'automne",
+        "LEFT": "Soirée déguisée d'Halloween",
+        "RIGHT": "Il fait frais : siestes à fond"
+      }
+    },
+    "q156": {
+      "title": "Ta tradition du Nouvel An ?",
+      "choices": {
+        "UP": "Vœux du temple et prédictions",
+        "DOWN": "Festin et farniente à la maison",
+        "LEFT": "Chasse aux soldes du Nouvel An",
+        "RIGHT": "Grasse mat' devant la télé"
+      }
+    },
+    "q157": {
+      "title": "Comment profites-tu de la Saint-Valentin ?",
+      "choices": {
+        "UP": "Préparer des douceurs maison",
+        "DOWN": "Viser des chocolats de luxe",
+        "LEFT": "Acheter mon péché mignon à deux",
+        "RIGHT": "Un bon dîner plutôt que choco"
+      }
+    },
+    "q158": {
+      "title": "Si tu organisais librement ton anniversaire ?",
+      "choices": {
+        "UP": "Hôtel ou escapade dépaysante",
+        "DOWN": "Festin de mes plats préférés",
+        "LEFT": "Traité(e) comme un roi/reine",
+        "RIGHT": "Journée tranquille à deux"
+      }
+    },
+    "q159": {
+      "title": "Meilleur prétexte pour fêter un jour banal ?",
+      "choices": {
+        "UP": "Après une grosse journée",
+        "DOWN": "Une bonne nouvelle du jour",
+        "LEFT": "Une date rigolote (ex. 11/11)",
+        "RIGHT": "Pas besoin de raison du tout !"
+      }
+    },
+    "q160": {
+      "title": "Ton rôle naturel dans une conversation ?",
+      "choices": {
+        "UP": "Moulin à paroles passionné",
+        "DOWN": "Oreille attentive et calme",
+        "LEFT": "Interviewer plein de questions",
+        "RIGHT": "Je change de sujet d'un coup"
+      }
+    },
+    "q161": {
+      "title": "Stickers et emojis dans tes messages ?",
+      "choices": {
+        "UP": "Plein, avec beaucoup d'émotion",
+        "DOWN": "Juste une touche à la fin",
+        "LEFT": "Des discussions 100 % stickers",
+        "RIGHT": "Presque que du texte simple"
+      }
+    },
+    "q162": {
+      "title": "Pour dire le fond de ta pensée, tu es plutôt...",
+      "choices": {
+        "UP": "Cash et direct(e) tout de suite",
+        "DOWN": "J'attends le bon moment",
+        "LEFT": "Je glisse des sous-entendus",
+        "RIGHT": "Je garde tout puis j'explose"
+      }
+    },
+    "q163": {
+      "title": "Ton/ta partenaire dit « Écoute-moi ! » : réflexe ?",
+      "choices": {
+        "UP": "Je stoppe tout pour écouter",
+        "DOWN": "Je prépare café ou goûter",
+        "LEFT": "Curieux : « Il se passe quoi ? »",
+        "RIGHT": "Je cherche déjà des solutions"
+      }
+    },
+    "q164": {
+      "title": "Avec quelqu'un que tu rencontres, tu es comment ?",
+      "choices": {
+        "UP": "Tout de suite très sociable",
+        "DOWN": "Sage et discret(e) au début",
+        "LEFT": "Caméléon selon la personne",
+        "RIGHT": "Très stressé(e) à l'intérieur"
+      }
+    },
+    "q165": {
+      "title": "Qu'est-ce qui te met le plus à l'aise ?",
+      "choices": {
+        "UP": "Un appel rapide de vive voix",
+        "DOWN": "Des messages à mon rythme",
+        "LEFT": "Appel si urgent, sinon textos",
+        "RIGHT": "Se parler en vrai, rien de mieux"
+      }
+    },
+    "q166": {
+      "title": "Ton plus gros craquage niveau dépenses ?",
+      "choices": {
+        "UP": "Bons restos et gastronomie",
+        "DOWN": "Mode, beauté et style",
+        "LEFT": "Loisirs, passions et gadgets",
+        "RIGHT": "Voyages et expériences"
+      }
+    },
+    "q167": {
+      "title": "Prime surprise de 1 000 € : tu en fais quoi ?",
+      "choices": {
+        "UP": "Beau resto ou week-end à deux",
+        "DOWN": "J'achète ce dont je rêvais",
+        "LEFT": "Épargne ou placement discret",
+        "RIGHT": "Ça fond dans le quotidien"
+      }
+    },
+    "q168": {
+      "title": "Ce qui compte le plus dans ta vie ?",
+      "choices": {
+        "UP": "La santé et la forme",
+        "DOWN": "Le temps avec mes proches",
+        "LEFT": "Ma liberté et l'aventure",
+        "RIGHT": "La sécurité financière"
+      }
+    },
+    "q169": {
+      "title": "Critère n°1 pour choisir un travail ?",
+      "choices": {
+        "UP": "Salaire et avantages",
+        "DOWN": "Passion et sens du métier",
+        "LEFT": "Bonne entente avec l'équipe",
+        "RIGHT": "Congés et peu de stress"
+      }
+    },
+    "q170": {
+      "title": "L'endroit de rêve où tu aimerais vivre ?",
+      "choices": {
+        "UP": "Station balnéaire vue mer",
+        "DOWN": "Dernier étage vue sur la ville",
+        "LEFT": "Une belle ville à l'étranger",
+        "RIGHT": "Mon quartier actuel me rassure"
+      }
+    },
+    "q171": {
+      "title": "Ton moment préféré d'un après-midi de repos ?",
+      "choices": {
+        "UP": "Sieste sans culpabilité",
+        "DOWN": "Pause dans mon café favori",
+        "LEFT": "Plongé(e) dans mes hobbies",
+        "RIGHT": "Apéro tôt en fin d'après-midi"
+      }
+    },
+    "q172": {
+      "title": "Comment regardes-tu une série ?",
+      "choices": {
+        "UP": "Tout d'une traite le week-end",
+        "DOWN": "1 ou 2 épisodes par jour",
+        "LEFT": "Vitesse x2 et spoilers, OK !",
+        "RIGHT": "Je m'endors et revois 3 fois"
+      }
+    },
+    "q173": {
+      "title": "Ton style au karaoké ?",
+      "choices": {
+        "UP": "Tubes à fond pour l'ambiance",
+        "DOWN": "Ballades pleines d'émotion",
+        "LEFT": "Ambianceur au tambourin",
+        "RIGHT": "Public fidèle près du bar"
+      }
+    },
+    "q174": {
+      "title": "Une journée de repos « zéro programme » ?",
+      "choices": {
+        "UP": "Génial ! Liberté totale",
+        "DOWN": "Choisissons au moins le midi",
+        "LEFT": "Ça va finir en mode canapé",
+        "RIGHT": "J'aime garder au moins un plan"
+      }
+    },
+    "q175": {
+      "title": "Meilleur moment pour aller se promener ?",
+      "choices": {
+        "UP": "Tôt le matin à la fraîche",
+        "DOWN": "Début d'après-midi au soleil",
+        "LEFT": "À l'heure dorée du coucher",
+        "RIGHT": "Balade calme en soirée"
+      }
+    },
+    "q176": {
+      "title": "Imprévu en voyage ! Ta réaction ?",
+      "choices": {
+        "UP": "J'en ris : ça fait un souvenir !",
+        "DOWN": "Je cherche vite un plan B",
+        "LEFT": "Un petit moment de panique",
+        "RIGHT": "Bah, ça va s'arranger !"
+      }
+    },
+    "q177": {
+      "title": "Choisis une « sortie découverte » à deux !",
+      "choices": {
+        "UP": "Visite d'usine et dégustation",
+        "DOWN": "Séance au planétarium",
+        "LEFT": "Château historique ou musée",
+        "RIGHT": "Explorer un grand marché"
+      }
+    },
+    "q178": {
+      "title": "Qui est le plus peureux des deux ?",
+      "choices": {
+        "UP": "Clairement moi",
+        "DOWN": "Clairement mon/ma partenaire",
+        "LEFT": "On sursaute tous les deux",
+        "RIGHT": "On n'a pas froid aux yeux"
+      }
+    },
+    "q179": {
+      "title": "Rencontrer les amis ou la famille de ton/ta partenaire ?",
+      "choices": {
+        "UP": "Hâte de bien m'entendre !",
+        "DOWN": "Un peu tendu(e), mais content(e)",
+        "LEFT": "Timidité max, tout(e) raide",
+        "RIGHT": "J'adore voir une autre facette"
+      }
+    },
+    "q180": {
+      "title": "Si notre couple était un plat, ce serait...",
+      "choices": {
+        "UP": "Du riz blanc qu'on aime toujours",
+        "DOWN": "Un dessert doux et fondant",
+        "LEFT": "Un curry épicé plein de peps",
+        "RIGHT": "Une soupe miso réconfortante"
+      }
     }
   }
 }

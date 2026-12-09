@@ -6,6 +6,8 @@ on:
     - cron: '0 19 * * 0'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -38,9 +40,11 @@ jobs:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
+          umask 077
           TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
           OUT_FILE="couple-swipe-public-${TIMESTAMP}.sql.gz.gpg"
 
+          # パスフレーズをコマンドライン引数（/proc/cmdline）へ露出させず FD 経由で渡し、強力な S2K 鍵導出を使用
           pg_dump "$SUPABASE_DB_URL" \
             --schema=public \
             --no-owner \
@@ -48,8 +52,10 @@ jobs:
             --format=plain \
             | gzip -9 \
             | gpg --batch --yes --symmetric --cipher-algo AES256 \
-                  --passphrase "$BACKUP_PASSPHRASE" \
-                  --output "$OUT_FILE"
+                  --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 \
+                  --passphrase-fd 3 \
+                  --output "$OUT_FILE" \
+                  3<<<"$BACKUP_PASSPHRASE"
 
           ls -lh "$OUT_FILE"
           echo "artifact_file=${OUT_FILE}" >> "$GITHUB_OUTPUT"

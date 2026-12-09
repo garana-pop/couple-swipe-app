@@ -139,11 +139,6 @@ export default function HistoryScreen() {
           },
         ]}
       >
-        <View style={styles.headerSection}>
-          <Text style={styles.headerTitle}>{t('history.headerTitle')}</Text>
-          <Text style={styles.headerDesc}>{t('history.headerDesc')}</Text>
-        </View>
-
         {/* 連続回答ストリーク ＆ 自身の未回答日数 ＆ カテゴリ別一致率カード */}
         <View style={[styles.card, SHADOWS.cardSmall, styles.statsCard]}>
           <View style={styles.statsKpiRow}>
@@ -384,60 +379,6 @@ export default function HistoryScreen() {
           })}
         </View>
 
-        {/* 過去の未回答お題 */}
-        <Text style={styles.sectionLabel}>{t('history.sectionPastUnanswered')}</Text>
-
-        {isPairPremium ? (
-          <TouchableOpacity
-            style={[styles.premiumGuideCard, SHADOWS.cardSmall]}
-            activeOpacity={0.85}
-            onPress={handleOpenCalendar}
-          >
-            <View style={styles.premiumGuideHeader}>
-              <View style={styles.premiumGuideTitleRow}>
-                <Ionicons name="diamond" size={14} color="#9E6B24" />
-                <Text style={styles.premiumGuideTitle}>
-                  {pairStats.myPastUnansweredDays > 0
-                    ? t('history.premiumGuide.titlePremiumHasPast', {
-                        count: pairStats.myPastUnansweredDays,
-                      })
-                    : t('history.premiumGuide.titlePremiumNoPast')}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={15} color="#9E6B24" />
-            </View>
-            <Text style={styles.premiumGuideText}>{t('history.premiumGuide.descPremium')}</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={[styles.premiumGuideCard, SHADOWS.cardSmall]}
-            activeOpacity={0.85}
-            onPress={() => router.push({ pathname: '/ai-report', params: { focus: 'plans' } })}
-          >
-            <View style={styles.premiumGuideHeader}>
-              <View style={styles.premiumGuideTitleRow}>
-                <Ionicons name="diamond" size={14} color="#9E6B24" />
-                <Text style={styles.premiumGuideTitle}>
-                  {pairStats.myPastUnansweredDays > 0
-                    ? t('history.premiumGuide.titleFreeHasPast', {
-                        count: pairStats.myPastUnansweredDays,
-                      })
-                    : t('history.premiumGuide.titleFreeNoPast')}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={15} color="#9E6B24" />
-            </View>
-            <Text style={styles.premiumGuideText}>
-              {pairStats.pastPartnerAnsweredUnansweredDays > 0
-                ? t('history.premiumGuide.descFreePartnerAnswered', {
-                    partnerName,
-                    count: pairStats.pastPartnerAnsweredUnansweredDays,
-                  })
-                : t('history.premiumGuide.descFree')}
-            </Text>
-          </TouchableOpacity>
-        )}
-
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.8}
@@ -494,21 +435,6 @@ const styles = StyleSheet.create({
   contentContainer: {
     padding: 18,
     paddingBottom: 40,
-  },
-  headerSection: {
-    marginBottom: 16,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: COLORS.text,
-    lineHeight: 28,
-    marginBottom: 6,
-  },
-  headerDesc: {
-    fontSize: 13,
-    color: COLORS.textMuted,
-    lineHeight: 20,
   },
   statsCard: {
     marginBottom: 18,
@@ -695,40 +621,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: COLORS.textMuted,
     lineHeight: 18,
-  },
-  premiumGuideCard: {
-    backgroundColor: '#FFFBF3',
-    borderRadius: 14,
-    padding: 13,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#EED9B7',
-  },
-  premiumGuideHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-    marginBottom: 5,
-  },
-  premiumGuideTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    flex: 1,
-    minWidth: 0,
-  },
-  premiumGuideTitle: {
-    flex: 1,
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: '#8C5A1B',
-    lineHeight: 19,
-  },
-  premiumGuideText: {
-    fontSize: 11.5,
-    color: '#7A5B32',
-    lineHeight: 19,
   },
   list: {
     gap: 14,

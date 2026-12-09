@@ -1,11 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { RemoteQuestionRecord } from '../types';
+import {
+  CustomQuestionItem,
+  CustomQuestionsSyncState,
+  RemoteQuestionRecord,
+} from '../types';
 
 const KEYS = {
   HAS_SEEN_TUTORIAL: 'couple_swipe:has_seen_tutorial',
   DISPLAY_NAME: 'couple_swipe:display_name',
   EXTRA_QUESTIONS: 'couple_swipe:extra_questions_v1',
   EXTRA_QUESTIONS_SYNC: 'couple_swipe:extra_questions_sync_v1',
+  CUSTOM_QUESTIONS: 'couple_swipe:custom_questions_v1',
+  CUSTOM_QUESTIONS_SYNC: 'couple_swipe:custom_questions_sync_v1',
+  SKIP_CUSTOM_Q_CONFIRM: 'couple_swipe:skip_custom_q_confirm_v1',
   DAILY_REMINDER: 'couple_swipe:daily_reminder_v1',
   PARTNER_NOTIFICATION_ENABLED: 'couple_swipe:partner_notification_enabled_v1',
   REVIEW_PROMPTED_MILESTONES: 'couple_swipe:review_prompted_milestones_v1',
@@ -170,5 +177,96 @@ export async function markReviewMilestonesPrompted(milestones: number[]): Promis
     await AsyncStorage.setItem(KEYS.REVIEW_PROMPTED_MILESTONES, JSON.stringify(merged));
   } catch {
     // ストレージ保存失敗時は無視
+  }
+}
+
+export const DEFAULT_CUSTOM_QUESTIONS_SYNC_STATE: CustomQuestionsSyncState = {
+  pairId: null,
+  serverCursor: null,
+  lastSyncedPairDate: null,
+  lastCheckedAt: 0,
+  todayDate: null,
+  maxScheduledDate: null,
+  ugcTermsVersion: null,
+  quota: null,
+};
+
+export async function getCachedCustomQuestions(): Promise<CustomQuestionItem[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.CUSTOM_QUESTIONS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CustomQuestionItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function setCachedCustomQuestions(items: CustomQuestionItem[]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.CUSTOM_QUESTIONS, JSON.stringify(items));
+  } catch {
+    // ストレージ保存失敗時は無視
+  }
+}
+
+export async function getCustomQuestionsSyncState(): Promise<CustomQuestionsSyncState> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.CUSTOM_QUESTIONS_SYNC);
+    if (!raw) return { ...DEFAULT_CUSTOM_QUESTIONS_SYNC_STATE };
+    const parsed = JSON.parse(raw) as Partial<CustomQuestionsSyncState>;
+    return {
+      pairId: typeof parsed.pairId === 'string' ? parsed.pairId : null,
+      serverCursor: typeof parsed.serverCursor === 'string' ? parsed.serverCursor : null,
+      lastSyncedPairDate:
+        typeof parsed.lastSyncedPairDate === 'string' ? parsed.lastSyncedPairDate : null,
+      lastCheckedAt: typeof parsed.lastCheckedAt === 'number' ? parsed.lastCheckedAt : 0,
+      todayDate: typeof parsed.todayDate === 'string' ? parsed.todayDate : null,
+      maxScheduledDate:
+        typeof parsed.maxScheduledDate === 'string' ? parsed.maxScheduledDate : null,
+      ugcTermsVersion:
+        typeof parsed.ugcTermsVersion === 'string' ? parsed.ugcTermsVersion : null,
+      quota: parsed.quota && typeof parsed.quota === 'object' ? parsed.quota : null,
+    };
+  } catch {
+    return { ...DEFAULT_CUSTOM_QUESTIONS_SYNC_STATE };
+  }
+}
+
+export async function setCustomQuestionsSyncState(
+  state: CustomQuestionsSyncState
+): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.CUSTOM_QUESTIONS_SYNC, JSON.stringify(state));
+  } catch {
+    // ストレージ保存失敗時は無視
+  }
+}
+
+export async function clearCustomQuestionsCache(): Promise<void> {
+  try {
+    await Promise.all([
+      AsyncStorage.removeItem(KEYS.CUSTOM_QUESTIONS),
+      AsyncStorage.removeItem(KEYS.CUSTOM_QUESTIONS_SYNC),
+    ]);
+  } catch {
+    // ignore
+  }
+}
+
+export async function getSkipCustomQuestionConfirm(): Promise<boolean> {
+  try {
+    const val = await AsyncStorage.getItem(KEYS.SKIP_CUSTOM_Q_CONFIRM);
+    return val === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function setSkipCustomQuestionConfirmStorage(skip: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.SKIP_CUSTOM_Q_CONFIRM, skip ? 'true' : 'false');
+  } catch {
+    // ignore
   }
 }

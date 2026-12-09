@@ -102,6 +102,8 @@ export interface AiReportRiskPoint {
 
 export interface AiReportData {
   reportType?: 'compatibility';
+  customQuestionsIncluded?: boolean;
+  customQuestionsExcluded?: boolean;
   overallScore: number;
   myType: { tag: string; desc: string };
   partnerType: { tag: string; desc: string };
@@ -130,6 +132,8 @@ export interface BreakupReflectionData {
   reportType: 'breakup_reflection';
   isSoloRemaining?: boolean;
   hasPartnerAnswers?: boolean;
+  customQuestionsIncluded?: boolean;
+  customQuestionsExcluded?: boolean;
   warmMessage: string;
   goodMemoriesSummary: string;
   rootCauses: BreakupCausePoint[];
@@ -192,4 +196,52 @@ export interface PairStats {
   overallMatchRate: number | null;
   totalBothAnsweredQuestions: number;
   categoryStats: CategoryMatchStat[];
+}
+
+export type UgcReportReason =
+  | 'harassment'
+  | 'hate'
+  | 'sexual'
+  | 'violence'
+  | 'spam'
+  | 'other';
+
+export interface CustomQuestionQuota {
+  dailyUsed: number;
+  dailyLimit: number;
+  dailyRemaining: number;
+  monthlyUsed: number;
+  monthlyLimit: number;
+  monthlyRemaining: number;
+  pairActiveCount: number;
+  pairActiveLimit: number;
+}
+
+export interface CustomQuestionItem {
+  id: string;
+  pairId: string;
+  createdBy: string | null;
+  isMine: boolean;
+  categoryKey: QuestionCategoryKey;
+  title: string;
+  choices: Record<SwipeDirection, string>;
+  matchRule: MatchRule;
+  scheduledDate: string; // YYYY-MM-DD（ペア基準TZ）
+  createdAt: string;
+  updatedAt: string;
+  myAnswer: SwipeDirection | null;
+  partnerAnswer: SwipeDirection | null;
+  partnerAnswered: boolean;
+  isRevealed: boolean;
+}
+
+export interface CustomQuestionsSyncState {
+  pairId: string | null;
+  serverCursor: string | null;
+  lastSyncedPairDate: string | null;
+  lastCheckedAt: number;
+  todayDate: string | null;
+  maxScheduledDate: string | null;
+  ugcTermsVersion: string | null;
+  quota: CustomQuestionQuota | null;
 }

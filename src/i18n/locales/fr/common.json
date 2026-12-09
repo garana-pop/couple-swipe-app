@@ -44,7 +44,10 @@
     "history": "Réponses passées",
     "settings": "Notifications & compte",
     "authCallback": "Connexion...",
-    "quizDemo": "Essai de swipe"
+    "quizDemo": "Essai de swipe",
+    "customQuestions": "Nos questions perso",
+    "customQuestionCreate": "Créer une question",
+    "customQuestionPlay": "Question perso"
   },
   "directions": {
     "UP": "Glisser en haut",
@@ -95,11 +98,17 @@
       "relinkCodeUsed": "Ce code de reconnexion a déjà été utilisé. Demande-lui d'en créer un nouveau.",
       "relinkCodeExpired": "Ce code de reconnexion a expiré (limite de 5 min). Demande-lui d'en créer un nouveau.",
       "relinkPairChanged": "Reconnexion impossible car le statut du duo a changé. Actualise et réessaie.",
+      "relinkUseGoogleSignin": "Ton/ta partenaire a déjà lié un compte Google. Demande-lui de restaurer ses données via Paramètres > Restaurer des données existantes.",
+      "relinkTargetHasSubscription": "Impossible de créer un code de reconnexion tant que ton/ta partenaire a un abonnement Premium actif. Utilise la connexion Google ou la restauration d'achat.",
+      "relinkFinishTodayFirst": "Pour préserver la confidentialité des réponses, termine d'abord les 3 questions du jour avant de créer un code de reconnexion.",
+      "relinkRateLimited": "Limite de codes de reconnexion atteinte. Patiente un peu avant de réessayer.",
+      "pairHasFormerPartnerData": "Ce duo contient l'historique d'un(e) ancien(ne) partenaire. Quitte ce duo et crées-en un nouveau pour inviter quelqu'un.",
       "cannotRelinkSelf": "Tu ne peux pas utiliser ton propre code de reconnexion. Saisis-le sur le téléphone de ton/ta partenaire.",
       "partnerNotConnected": "Un code de reconnexion ne peut être créé que lorsque vous êtes reliés en duo.",
       "pairIsFull": "Ce duo compte déjà 2 membres. Pour te reconnecter après une réinstallation ou un changement de téléphone, demande à ton/ta partenaire un code de reconnexion depuis le menu.",
       "alreadyInPair": "Tu fais déjà partie d'un autre duo. Quitte-le d'abord.",
-      "generic": "Échec de l'association. Vérifie ta connexion et réessaie."
+      "generic": "Échec de l'association. Vérifie ta connexion et réessaie.",
+      "pairJoinBlocked": "Impossible de rejoindre ce duo."
     },
     "oauth": {
       "manualLinking": "Active « Manual Linking » dans les paramètres Supabase Auth.",
@@ -137,7 +146,8 @@
         "monthlyLimit": "Tu as atteint la limite sur 30 jours de rapports IA (30 par mois). Réessaie plus tard.",
         "overloaded": "Le serveur IA est très sollicité en ce moment. Réessaie dans un instant.",
         "notConfigured": "Les rapports IA sont en maintenance. Réessaie plus tard.",
-        "generic": "Impossible de générer le rapport IA. Réessaie plus tard."
+        "generic": "Impossible de générer le rapport IA. Réessaie plus tard.",
+        "unsafeCustomContent": "Certains contenus ne peuvent pas être analysés selon nos règles de sécurité. Répondez aux questions du jour ou vérifiez vos questions perso."
       }
     }
   },
@@ -282,7 +292,9 @@
       "leaveTitle": "Quitter le duo",
       "leaveSub": "Se dissocier du duo actuel",
       "deleteTitle": "Supprimer le compte",
-      "deleteSub": "Effacer définitivement toutes les données"
+      "deleteSub": "Effacer définitivement toutes les données",
+      "customTitle": "Nos questions perso",
+      "customSub": "Créer et planifier vos questions à 4 choix"
     },
     "alerts": {
       "codeCopiedTitle": "Code d'invitation copié",
@@ -338,6 +350,13 @@
       "copiedBody": "Collez-le dans votre messagerie pour inviter votre partenaire.",
       "errorTitle": "Erreur de partage",
       "errorBody": "Impossible d'ouvrir le menu de partage. Copiez le code d'invitation à la place."
+    },
+    "customCard": {
+      "title": "Nos questions perso",
+      "badgePremium": "Premium",
+      "subUnanswered": "{{count}} question(s) en attente de réponse",
+      "subReady": "Créez vos propres questions à 4 choix et planifiez leur date",
+      "subFree": "Créez des questions privées à 4 choix pour votre duo avec Premium"
     }
   },
   "quiz": {
@@ -467,8 +486,6 @@
     "shareQuickA11y": "Partager rapidement en texte"
   },
   "history": {
-    "headerTitle": "Comparaison & historique",
-    "headerDesc": "Retrouve les questions passées et observe comment vos réponses évoluent dans le temps.",
     "kpiStreak": "Série",
     "kpiUnanswered": "Manqués",
     "kpiOverallRate": "Match moy.",
@@ -492,20 +509,7 @@
     "currentAnswerHeading": "Dernières réponses",
     "answerLine": "{{name}} : « {{choice}} »",
     "firstTimeNotice": "Première fois pour cette question",
-    "firstTimeSub": "Elle reviendra plus tard pour comparer l'évolution de vos réponses",
-    "sectionPastUnanswered": "Quiz passés manqués",
-    "premiumGuide": {
-      "titlePremiumHasPast_one": "Rattraper {{count}} jour manqué",
-      "titlePremiumHasPast_other": "Rattraper {{count}} jours manqués",
-      "titlePremiumNoPast": "Rattrapage libre via le calendrier",
-      "descPremium": "Touche n'importe quelle date manquée dans le calendrier pour y répondre.",
-      "titleFreeHasPast_one": "Débloquer {{count}} jour manqué avec Premium",
-      "titleFreeHasPast_other": "Débloquer {{count}} jours manqués avec Premium",
-      "titleFreeNoPast": "Rattrape les jours manqués avec Premium",
-      "descFreePartnerAnswered_one": "{{partnerName}} a déjà répondu à {{count}} jour manqué. Rattrape-le depuis le calendrier pour voir ses résultats.",
-      "descFreePartnerAnswered_other": "{{partnerName}} a déjà répondu à {{count}} jours manqués. Rattrape-les depuis le calendrier pour voir ses résultats.",
-      "descFree": "Réponds aux jours manqués quand tu veux depuis le calendrier et débloque les résultats."
-    }
+    "firstTimeSub": "Elle reviendra plus tard pour comparer l'évolution de vos réponses"
   },
   "calendar": {
     "title": "Calendrier des réponses",
@@ -568,7 +572,7 @@
   "settings": {
     "reminder": {
       "title": "Rappel quotidien du quiz",
-      "subtitle": "Notification locale sur l'appareil",
+      "subtitle": "Rappel quotidien à l'heure choisie",
       "desc": "Envoie un rappel chaque jour à l'heure de ton choix dès que les 3 questions du jour sont prêtes (renouvelées chaque jour à 0:00).",
       "timeLabel": "Heure du rappel",
       "errorTitle": "Erreur de notification",
@@ -623,6 +627,12 @@
       "terms": "Conditions d'utilisation",
       "subscriptions": "Gérer l'abonnement ({{storeName}})",
       "accountDeletion": "Suppression du compte et des données"
+    },
+    "customQuestions": {
+      "title": "Questions personnalisées",
+      "subtitle": "Confirmation avant création",
+      "confirmToggleTitle": "Afficher l’alerte « non modifiable »",
+      "confirmToggleDesc": "Affiche une fenêtre de confirmation rappelant qu’une question créée ne peut plus être modifiée."
     }
   },
   "aiReport": {
@@ -651,35 +661,18 @@
     },
     "loading": "Vérification de l'abonnement et du dernier rapport...",
     "premiumCard": {
-      "titleHasReport": "Dernier rapport de compatibilité IA",
-      "titleNoReport": "Crée votre premier rapport IA",
-      "sharedPartner": "Partagé via {{partnerName}}",
-      "activeSub": "Actif",
-      "gracePeriod": " · Problème de paiement (jusqu'au {{date}})",
-      "nextRenewal": " · Renouvellement le {{date}}",
-      "expiresUntil": " · Accès jusqu'au {{date}} (renouvellement coupé)",
-      "metaAnalyzable": "Données analysables : {{total}} jours ({{revealed}} en duo{{partnerOnlyPart}})",
-      "metaPartnerOnlyPart": " + {{count}} passés côté partenaire",
-      "metaUpdated": "Mis à jour : {{datetime}} ({{answers}} Q analysées)",
-      "metaPastUnanswered_one": "* Tu as {{count}} jour passé manqué. Rattrape-le dans Réponses passées pour voir les résultats de ton/ta partenaire.",
-      "metaPastUnanswered_other": "* Tu as {{count}} jours passés manqués. Rattrape-les dans Réponses passées pour voir les résultats de ton/ta partenaire.",
-      "metaPastHint": "* Tu peux rattraper les jours manqués à tout moment dans Réponses passées.",
-      "pastCatchUpBtn_one": "Rattraper {{count}} jour manqué (Calendrier)",
-      "pastCatchUpBtn_other": "Rattraper {{count}} jours manqués (Calendrier)",
+      "pastCatchUpBtn_one": "Rattraper {{count}} jour manqué",
+      "pastCatchUpBtn_other": "Rattraper {{count}} jours manqués",
       "updateReportBtn": "Actualiser avec les dernières données",
       "generateReportBtn": "Générer le rapport de compatibilité IA"
     },
     "paywall": {
       "title": "Duo Premium",
-      "subtitle": "Un seul abonnement pour vous deux ! Débloque le rattrapage des jours manqués et les rapports IA approfondis.",
+      "subtitle": "Un seul abonnement pour vous deux, débloquant toutes les fonctions Premium.",
       "unansweredCallout": "Tu as actuellement {{past}} jours passés manqués{{partnerPart}}. Abonne-toi pour les rattraper aussitôt dans le calendrier.",
       "unansweredPartnerPart": " (dont {{count}} déjà faits par ton/ta partenaire !)",
-      "perk1Bold": "Rattrapage des jours manqués & résultats",
-      "perk1Rest": " : touche une date manquée au calendrier pour y répondre et voir votre taux de match (*le jour même reste secret jusqu'à vos deux réponses).",
-      "perk2Bold": "Rapports IA approfondis & archives",
-      "perk2Rest": " : découvre votre alchimie, les points de friction et compare vos rapports IA au fil du temps.",
-      "perk3Bold": "Un seul abonnement pour le duo",
-      "perk3Rest": " : dès que l'un de vous s'abonne, Duo Premium s'active automatiquement pour vous deux.",
+      "perk1Bold": "Rattrapage des jours manqués via le calendrier",
+      "perk2Bold": "Rapports IA approfondis et archives",
       "subscribeBtn": "Débloquer Premium · {{price}}",
       "subscribeBtnGeneric": "Débloquer Duo Premium",
       "restoreBtn": "Restaurer un achat précédent",
@@ -688,13 +681,13 @@
       "linkTerms": "CGU",
       "linkPrivacy": "Confidentialité",
       "linkManage": "Gérer l'offre",
-      "linkDeletion": "Supprimer compte"
+      "linkDeletion": "Supprimer compte",
+      "perk4Bold": "Questions perso privées avec date planifiée"
     },
     "archive": {
       "title_one": "Archives des rapports IA ({{count}})",
       "title_other": "Archives des rapports IA ({{count}})",
       "backToLatest": "Dernier",
-      "hint": "Touche une carte pour afficher ce rapport ci-dessous",
       "viewing": "Affiché",
       "latest": "Dernier",
       "scoreUnit": "pts",
@@ -710,17 +703,16 @@
       "riskSampleBadge": "Aperçu exemple",
       "riskCautionBadge": "Points d'attention",
       "riskTitle": "Prévention des frictions (IA)",
-      "riskLead": "D'après votre historique de swipes, voici les sources possibles de tension et des conseils doux pour rester en phase.",
       "riskLevel": "Risque : {{level}}",
-      "adviceTitle": "Conseil IA"
+      "adviceTitle": "Conseil IA",
+      "customExcludedNotice": "* Certaines questions personnalisées ont été exclues de l’analyse par mesure de sécurité."
     },
     "reflection": {
       "toggle": "Bilan en douceur : comprendre tensions ou séparation avec l'IA",
       "title": "Bilan IA de la relation en douceur",
       "meta": "{{datetime}} ({{days}} j · {{answers}} Q)",
-      "subtitle": "Sans blâmer personne, tire des enseignements bienveillants de votre parcours pour la suite",
-      "leadSolo": "Un espace apaisé pour prendre du recul sur la relation ou traverser une séparation.\n* Même si ton/ta partenaire a déjà quitté le duo, tu peux faire ce bilan à partir de l'historique restant.",
-      "leadDefault": "Un espace apaisé pour prendre du recul sur la relation ou traverser une séparation.\n* Accessible avant de quitter le duo ou même après le départ de ton/ta partenaire.",
+      "leadSolo": "Un bilan IA bienveillant et sans reproche à partir de l'historique restant, même après le départ de ton/ta partenaire.",
+      "leadDefault": "Un bilan IA bienveillant et sans reproche à partir de votre historique, accessible avant ou après avoir quitté le duo.",
       "updateBtn": "Actualiser le bilan IA",
       "generateBtn": "Générer mon bilan IA en douceur",
       "freeNotice": "Voici un aperçu d'exemple. Avec Duo Premium, génère un bilan personnalisé à partir de votre vrai historique.",
@@ -793,6 +785,169 @@
       "harmony": "Duo harmonieux",
       "complementary": "Duo complémentaire",
       "discovery": "Duo découverte"
+    }
+  },
+  "customQuestions": {
+    "title": "Nos questions perso",
+    "subtitle": "Créez des questions à 4 choix et répondez ensemble à la date prévue",
+    "createBtn": "Créer une question",
+    "premiumBannerTitle": "Fonction Premium",
+    "premiumBannerDesc": "Avec Duo Premium, créez jusqu’à 30 questions à 4 choix par mois et partagez-les en privé avec votre partenaire.",
+    "upgradeBtn": "Voir Premium",
+    "expiredNotice": "Premium est inactif : la création et les nouvelles réponses sont verrouillées. Vous pouvez toujours consulter ou supprimer les anciennes questions.",
+    "quota": {
+      "summary": "Jour {{dailyUsed}}/{{dailyLimit}} · 30j {{monthlyUsed}}/{{monthlyLimit}} · Stock {{active}}/{{activeLimit}}"
+    },
+    "tabs": {
+      "unanswered": "À répondre",
+      "waiting": "En attente",
+      "revealed": "Révélées",
+      "scheduled": "Planifiées"
+    },
+    "empty": {
+      "unanswered": "Aucune question perso en attente de réponse.",
+      "waiting": "Aucune question en attente de votre partenaire.",
+      "revealed": "Aucune question perso révélée pour le moment.",
+      "scheduled": "Aucune question planifiée (seules vos questions apparaissent ici).",
+      "noQuestions": "Créez votre première question privée à deux !"
+    },
+    "badges": {
+      "mine": "Créée par vous",
+      "partner": "Par {{name}}",
+      "scheduledDate": "Prévue le {{date}}",
+      "publishedDate": "Publiée le {{date}}",
+      "waitingPartner": "En attente de {{name}}",
+      "matched": "Accord !",
+      "different": "Différence",
+      "answerNow": "Toucher pour répondre",
+      "locked": "Débloquer avec Premium"
+    },
+    "menu": {
+      "delete": "Supprimer cette question",
+      "hide": "Masquer de ma liste",
+      "report": "Signaler un contenu inapproprié",
+      "blockAndLeave": "Bloquer et quitter le duo",
+      "cancel": "Annuler"
+    },
+    "deleteConfirm": {
+      "title": "Supprimer cette question ?",
+      "body": "La question et ses réponses seront supprimées définitivement. La suppression ne rend pas le quota quotidien ou mensuel (seul le quota de 200 questions enregistrées est libéré).",
+      "confirmBtn": "Supprimer",
+      "doneTitle": "Supprimée",
+      "doneBody": "La question personnalisée a été supprimée."
+    },
+    "hideConfirm": {
+      "title": "Masquer cette question ?",
+      "body": "Elle disparaîtra de votre écran et sera exclue des prochaines analyses IA.",
+      "confirmBtn": "Masquer"
+    },
+    "ugcTerms": {
+      "title": "Règles des questions perso",
+      "intro": "Veuillez accepter ces règles avant de créer des questions personnalisées.",
+      "rule1": "Aucun harcèlement, discours haineux, insulte ou menace.",
+      "rule2": "Aucun contenu sexuel explicite, violent, illégal ou dangereux.",
+      "rule3": "Aucun lien URL, adresse e-mail ou identifiant externe.",
+      "rule4": "Vous pouvez masquer ou signaler une question à tout moment ; les contenus sensibles sont exclus de l’IA.",
+      "viewTermsLink": "Lire les conditions d’utilisation",
+      "agreeBtn": "Accepter et continuer"
+    },
+    "report": {
+      "title": "Signaler un contenu",
+      "subtitle": "Le signalement masque immédiatement cette question de votre écran.",
+      "detailPlaceholder": "Précisions éventuelles (facultatif, 300 car. max)",
+      "submitBtn": "Signaler et masquer",
+      "doneTitle": "Signalement envoyé",
+      "doneBody": "La question a été masquée. Vous pouvez également bloquer votre partenaire et quitter le duo.",
+      "blockNowBtn": "Bloquer et quitter",
+      "closeBtn": "Fermer",
+      "reasons": {
+        "harassment": "Harcèlement",
+        "hate": "Discours haineux",
+        "sexual": "Contenu sexuel inapproprié",
+        "violence": "Violence ou danger",
+        "spam": "Spam ou lien externe",
+        "other": "Autre"
+      }
+    },
+    "blockConfirm": {
+      "title": "Bloquer et quitter le duo ?",
+      "body": "Le duo sera dissous et cet utilisateur ne pourra plus vous rejoindre. Continuer ?",
+      "confirmBtn": "Bloquer et quitter",
+      "doneTitle": "Bloqué et dissocié",
+      "doneBody": "Vous avez quitté le duo et bloqué cet utilisateur."
+    },
+    "create": {
+      "scheduleLabel": "Date de publication (visible par le partenaire)",
+      "scheduleHint": "Choisissez entre aujourd’hui et la fin du mois prochain ({{maxDate}}). Invisible pour votre partenaire avant cette date ; vous répondez tous les deux à partir de ce jour.",
+      "quickToday": "Aujourd’hui",
+      "quickTomorrow": "Demain",
+      "quickPickDate": "Choisir une date",
+      "selectedDateToday": "Aujourd’hui ({{date}}) — visible immédiatement",
+      "selectedDateFuture": "Publiée le {{date}} (secrète jusque-là)",
+      "categoryLabel": "Catégorie",
+      "titleLabel": "Question ({{max}} car. max)",
+      "titlePlaceholder": "Ex. : Où aimerais-tu fêter notre prochain anniversaire ?",
+      "choicesLabel": "4 choix (max {{max}} car. chacun)",
+      "choicePlaceholder": "Choix {{dir}}",
+      "matchRuleLabel": "Règle de correspondance",
+      "matchRuleExact": "Correspondance exacte",
+      "matchRuleExactDesc": "Accord lorsque vous choisissez la même direction.",
+      "matchRuleMirror": "Miroir Haut / Bas",
+      "matchRuleMirrorDesc": "Idéal pour les rôles complémentaires (Moi / Toi).",
+      "sameTimingHint": "* Seule la question est créée maintenant. Le jour J, vous répondrez tous les deux au même moment.",
+      "urlWarning": "Les liens URL et adresses e-mail sont interdits.",
+      "submitBtn": "Créer la question",
+      "submitting": "Création...",
+      "confirmTitle": "Non modifiable après création",
+      "confirmBodyToday": "Publication : Aujourd’hui ({{date}})\nImpossible de modifier la question, les choix ou la date après création (suppression uniquement). La suppression ne restaure pas le quota. Continuer ?",
+      "confirmBodyFuture": "Publication : {{date}}\nImpossible de modifier la question, les choix ou la date après création (suppression uniquement). La suppression ne restaure pas le quota. Continuer ?",
+      "dontShowAgain": "Ne plus afficher cette confirmation",
+      "confirmCancel": "Vérifier",
+      "confirmSubmit": "Créer",
+      "createdTitleToday": "Question créée !",
+      "createdBodyToday": "Elle est publiée aujourd’hui. Voulez-vous y répondre maintenant ?",
+      "answerNowBtn": "Répondre maintenant",
+      "laterBtn": "Plus tard",
+      "createdTitleFuture": "Question planifiée !",
+      "createdBodyFuture": "Elle apparaîtra pour vous deux le {{date}}. Elle reste secrète d’ici là.",
+      "validationTitleEmpty": "Veuillez saisir une question.",
+      "validationTitleTooLong": "La question ne doit pas dépasser {{max}} caractères.",
+      "validationChoicesEmpty": "Veuillez remplir les 4 choix.",
+      "validationChoicesTooLong": "Chaque choix ne doit pas dépasser {{max}} caractères.",
+      "validationUrlNotAllowed": "Les URL et adresses e-mail sont interdites."
+    },
+    "play": {
+      "scheduledTitle": "Prévue pour le {{date}}",
+      "scheduledBody": "Cette question reste cachée de votre partenaire jusqu’à la date prévue. Vous pourrez tous les deux y répondre ce jour-là.",
+      "waitingTitle": "En attente de {{name}}",
+      "waitingBody": "Les réponses restent secrètes jusqu’à ce que {{name}} réponde également.",
+      "yourAnswerLabel": "Réponse de {{name}}",
+      "partnerAnswerLabel": "Réponse de {{name}}",
+      "matchBanner": "Même réponse !",
+      "diffBanner": "Des avis différents — lancez la discussion !",
+      "resultHint": "Les questions perso complétées par vous deux enrichissent aussi le prochain rapport IA.",
+      "premiumLockedTitle": "Premium requis pour répondre",
+      "premiumLockedBody": "Passez à Duo Premium pour répondre à cette question et révéler vos réponses.",
+      "backToList": "Retour à la liste"
+    },
+    "errors": {
+      "premiumRequired": "Duo Premium est requis pour cette action.",
+      "notInPair": "Vous n’êtes dans aucun duo.",
+      "partnerNotConnected": "Connectez-vous d’abord avec votre partenaire pour créer une question.",
+      "ugcTermsRequired": "Veuillez accepter les règles avant de créer une question.",
+      "invalidScheduledDate": "La date doit être comprise entre aujourd’hui et la fin du mois prochain.",
+      "invalidTitleLength": "La question doit contenir entre 1 et {{max}} caractères.",
+      "invalidChoices": "Chaque choix doit contenir entre 1 et {{max}} caractères.",
+      "urlNotAllowed": "Les URL et coordonnées externes sont interdites.",
+      "pairLimitExceeded": "Limite de {{limit}} questions atteinte. Supprimez d’anciennes questions pour continuer.",
+      "dailyLimitExceeded": "Limite quotidienne ({{limit}}) atteinte. Réessayez demain.",
+      "monthlyLimitExceeded": "Limite sur 30 jours ({{limit}}) atteinte.",
+      "notYetAvailable": "Cette question n’est pas encore publiée.",
+      "alreadyAnswered": "Vous avez déjà répondu à cette question.",
+      "notFound": "Question introuvable.",
+      "forbiddenDelete": "Impossible de supprimer la question du partenaire. Utilisez Masquer ou Signaler.",
+      "reportRateLimited": "Limite de signalements atteinte. Réessayez plus tard.",
+      "generic": "Une erreur est survenue. Vérifiez votre connexion et réessayez."
     }
   }
 }

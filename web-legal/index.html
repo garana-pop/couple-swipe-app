@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';"
+  />
   <title>Kotaeai（コタエアイ）| カップル・夫婦の毎日3問 価値観スワイプ診断</title>
   <meta name="description" content="カップル・同棲中・夫婦が1日3問・4方向スワイプで価値観を答え合うAndroidアプリ「Kotaeai（コタエアイ）」。お互いが答え終わるまで秘密だから本音がわかり、毎日の会話やAI相性診断でふたりの距離が深まります。" />
   <link rel="icon" type="image/png" href="./assets/app-icon.png" />
@@ -555,39 +560,6 @@
 
     <footer>&copy; 2026 Kotaeai (garana-pop)</footer>
   </main>
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var raw = params.get('code') || params.get('invite') || '';
-      var code = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length < 4 || code.length > 16) return;
-
-      var banner = document.getElementById('invite-banner');
-      var codeEl = document.getElementById('invite-code-val');
-      var copyBtn = document.getElementById('invite-copy-btn');
-      var openBtn = document.getElementById('invite-open-btn');
-      if (!banner || !codeEl || !copyBtn || !openBtn) return;
-
-      var storeUrl = 'https://play.google.com/store/apps/details?id=com.garanapop.coupleswipeapp';
-      var isAndroid = /Android/i.test(navigator.userAgent || '');
-      var encodedCode = encodeURIComponent(code);
-      var deepLink = isAndroid
-        ? 'intent://?code=' + encodedCode + '#Intent;scheme=couple-swipe-app;package=com.garanapop.coupleswipeapp;S.browser_fallback_url=' + encodeURIComponent(storeUrl) + ';end'
-        : 'couple-swipe-app://?code=' + encodedCode;
-
-      codeEl.textContent = code;
-      openBtn.setAttribute('href', deepLink);
-      banner.classList.add('visible');
-
-      copyBtn.addEventListener('click', function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(function () {
-            copyBtn.textContent = 'コピー済み';
-            setTimeout(function () { copyBtn.textContent = 'コピー'; }, 2000);
-          }).catch(function () {});
-        }
-      });
-    })();
-  </script>
+  <script src="./invite-banner.js" defer></script>
 </body>
 </html>

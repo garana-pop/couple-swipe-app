@@ -93,6 +93,14 @@ export const LEGAL_URLS = {
 } as const;
 
 export async function openExternalLink(url: string, label: string): Promise<void> {
+  if (!/^https:\/\//i.test(url)) {
+    showAlert(
+      i18n.t('links.openErrorTitle'),
+      i18n.t('links.openErrorBody', { label, url: '' })
+    );
+    return;
+  }
+
   try {
     if (Platform.OS === 'web') {
       await Linking.openURL(url);

@@ -3,6 +3,7 @@ import { AppState, AppStateStatus, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   SwipeDirection,
+  MatchRule,
   Question,
   QuestionCategoryKey,
   RemoteQuestionRecord,
@@ -11,6 +12,9 @@ import {
   DayQuizData,
   CategoryMatchStat,
   PairStats,
+  CustomQuestionItem,
+  CustomQuestionQuota,
+  UgcReportReason,
 } from '../types';
 import {
   buildQuestionCatalog,
@@ -32,6 +36,18 @@ import {
 } from '../lib/billing';
 import { syncExtraQuestions } from '../lib/extraQuestions';
 import {
+  UGC_TERMS_CURRENT_VERSION,
+  acceptServerUgcTerms,
+  answerServerCustomQuestion,
+  computeFallbackMaxScheduledDate,
+  createServerCustomQuestion,
+  deleteServerCustomQuestion,
+  hideServerCustomQuestion,
+  reportServerCustomQuestion,
+  sortCustomQuestions,
+  syncPairCustomQuestions,
+} from '../lib/customQuestions';
+import {
   AccountAuthInfo,
   extractAccountAuthInfo,
   linkGoogleIdentity,
@@ -52,6 +68,9 @@ import {
   DEFAULT_DAILY_REMINDER,
   DEFAULT_PARTNER_NOTIFICATION_ENABLED,
   DailyReminderSettings,
+  clearCustomQuestionsCache,
+  getCachedCustomQuestions,
+  getCustomQuestionsSyncState,
   getHasSeenTutorial,
   setHasSeenTutorialStorage,
   getCachedDisplayName,
@@ -59,7 +78,11 @@ import {
   getCachedExtraQuestions,
   getDailyReminderSettings,
   getPartnerNotificationEnabled,
+  getSkipCustomQuestionConfirm,
+  setCachedCustomQuestions,
+  setCustomQuestionsSyncState,
   setPartnerNotificationEnabled,
+  setSkipCustomQuestionConfirmStorage,
 } from '../lib/storage';
 
 interface MatchSummary {
@@ -181,6 +204,45 @@ interface AppContextType {
   closeTutorial: () => void;
   getQuestionsById: () => Record<string, Question>;
   matchSummary: MatchSummary;
+  customQuestions: CustomQuestionItem[];
+  customQuota: CustomQuestionQuota | null;
+  customMaxScheduledDate: string;
+  ugcTermsAccepted: boolean;
+  unansweredCustomQuestionsCount: number;
+  isCustomQuestionsSyncing: boolean;
+  skipCustomQuestionConfirm: boolean;
+  setSkipCustomQuestionConfirm: (skip: boolean) => Promise<void>;
+  syncCustomQuestions: (options?: { force?: boolean; fullRefresh?: boolean }) => Promise<void>;
+  acceptUgcTerms: () => Promise<{ ok: boolean; error?: string }>;
+  createCustomQuestion: (input: {
+    categoryKey: QuestionCategoryKey;
+    title: string;
+    choices: Record<SwipeDirection, string>;
+    matchRule: MatchRule;
+    scheduledDate: string;
+  }) => Promise<{
+    ok: boolean;
+    question?: CustomQuestionItem;
+    errorCode?: string;
+    error?: string;
+  }>;
+  answerCustomQuestion: (
+    questionId: string,
+    direction: SwipeDirection
+  ) => Promise<{
+    ok: boolean;
+    question?: CustomQuestionItem;
+    errorCode?: string;
+    error?: string;
+  }>;
+  deleteCustomQuestion: (questionId: string) => Promise<{ ok: boolean; error?: string }>;
+  hideCustomQuestion: (questionId: string) => Promise<{ ok: boolean; error?: string }>;
+  reportCustomQuestion: (
+    questionId: string,
+    reasonCode: UgcReportReason,
+    detail: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  leavePairAndBlock: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -206,6 +268,24 @@ function formatJoinError(message: string): string {
   }
   if (message.includes('RELINK_PAIR_CHANGED')) {
     return i18n.t('errors.join.relinkPairChanged');
+  }
+  if (message.includes('RELINK_USE_GOOGLE_SIGNIN')) {
+    return i18n.t('errors.join.relinkUseGoogleSignin');
+  }
+  if (message.includes('RELINK_TARGET_HAS_SUBSCRIPTION')) {
+    return i18n.t('errors.join.relinkTargetHasSubscription');
+  }
+  if (message.includes('RELINK_FINISH_TODAY_FIRST')) {
+    return i18n.t('errors.join.relinkFinishTodayFirst');
+  }
+  if (message.includes('RELINK_RATE_LIMITED')) {
+    return i18n.t('errors.join.relinkRateLimited');
+  }
+  if (message.includes('PAIR_HAS_FORMER_PARTNER_DATA')) {
+    return i18n.t('errors.join.pairHasFormerPartnerData');
+  }
+  if (message.includes('PAIR_JOIN_BLOCKED')) {
+    return i18n.t('errors.join.pairJoinBlocked');
   }
   if (message.includes('CANNOT_RELINK_SELF')) {
     return i18n.t('errors.join.cannotRelinkSelf');
@@ -324,6 +404,14 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     DEFAULT_PARTNER_NOTIFICATION_ENABLED
   );
   const [pushStatus, setPushStatus] = useState<PushRegistrationResult | null>(null);
+  const [customQuestions, setCustomQuestions] = useState<CustomQuestionItem[]>([]);
+  const [customQuota, setCustomQuota] = useState<CustomQuestionQuota | null>(null);
+  const [customMaxScheduledDate, setCustomMaxScheduledDate] = useState<string>(() =>
+    computeFallbackMaxScheduledDate(new Date().toISOString().slice(0, 10))
+  );
+  const [ugcTermsVersion, setUgcTermsVersion] = useState<string | null>(null);
+  const [isCustomQuestionsSyncing, setIsCustomQuestionsSyncing] = useState(false);
+  const [skipCustomQuestionConfirm, setSkipCustomQuestionConfirmState] = useState(false);
 
   const extraQuestionsRef = useRef<RemoteQuestionRecord[]>([]);
   const catalogRef = useRef(buildQuestionCatalog([], locale));
@@ -549,6 +637,9 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setHistoryDays([]);
         setCalendarDays({});
         setPairStartDate(null);
+        setCustomQuestions([]);
+        setCustomQuota(null);
+        void clearCustomQuestionsCache();
         setDayStatus({
           totalQuestions: defaultQs.length,
           myAnsweredCount: 0,
@@ -807,6 +898,22 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         hasQuestions: true,
       };
 
+      // ふたり専用カスタム質問の軽量差分同期（エラー時は既存の通常機能を阻害しない）
+      void syncPairCustomQuestions({
+        pairId: pairState.pair_id,
+        force: forceFull,
+        fullRefresh: prevMeta.pairId !== null && prevMeta.pairId !== pairState.pair_id,
+        currentTodayDate: quizDate,
+      }).then((customRes) => {
+        if (!mountedRef.current || !customRes.ok) return;
+        setCustomQuestions(customRes.items);
+        setCustomQuota(customRes.syncState.quota);
+        setCustomMaxScheduledDate(
+          customRes.syncState.maxScheduledDate ?? computeFallbackMaxScheduledDate(quizDate)
+        );
+        setUgcTermsVersion(customRes.syncState.ugcTermsVersion);
+      });
+
       const snapshot: RefreshSnapshot = {
         ok: true,
         hasPair: true,
@@ -950,12 +1057,24 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async function init() {
       configureNotificationHandler();
 
-      const [seen, cachedName, cachedExtra, savedReminder, savedPartnerNotify] = await Promise.all([
+      const [
+        seen,
+        cachedName,
+        cachedExtra,
+        savedReminder,
+        savedPartnerNotify,
+        cachedCustomQs,
+        cachedCustomSync,
+        savedSkipCustomConfirm,
+      ] = await Promise.all([
         getHasSeenTutorial(),
         getCachedDisplayName(),
         getCachedExtraQuestions(),
         getDailyReminderSettings(),
         getPartnerNotificationEnabled(),
+        getCachedCustomQuestions(),
+        getCustomQuestionsSyncState(),
+        getSkipCustomQuestionConfirm(),
       ]);
 
       if (!mountedRef.current) return;
@@ -964,6 +1083,13 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setDailyReminder(savedReminder);
       partnerNotificationEnabledRef.current = savedPartnerNotify;
       setPartnerNotificationEnabledState(savedPartnerNotify);
+      setCustomQuestions(cachedCustomQs);
+      setCustomQuota(cachedCustomSync.quota);
+      if (cachedCustomSync.maxScheduledDate) {
+        setCustomMaxScheduledDate(cachedCustomSync.maxScheduledDate);
+      }
+      setUgcTermsVersion(cachedCustomSync.ugcTermsVersion);
+      setSkipCustomQuestionConfirmState(savedSkipCustomConfirm);
       setHasSeenTutorial(seen);
       setIsTutorialVisible(!seen);
       if (cachedName && !isDefaultDisplayName(cachedName)) {
@@ -1423,10 +1549,17 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         if (error) {
           return { ok: false, error: formatJoinError(error.message) };
         }
+        if (!data || typeof data !== 'object' || data.ok === false || !data.pair_id) {
+          const errCode =
+            data && typeof data === 'object' && typeof data.error === 'string'
+              ? data.error
+              : 'JOIN_FAILED';
+          return { ok: false, error: formatJoinError(errCode) };
+        }
         void syncProfileLocaleAndTimezone(getCurrentLocale());
         historyDirtyRef.current = true;
         await loadPairAndDailyData(auth.uid, { forceFull: true });
-        return { ok: true, relinked: Boolean(data?.relinked) };
+        return { ok: true, relinked: Boolean(data.relinked) };
       } finally {
         setIsLoading(false);
       }
@@ -1476,12 +1609,215 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return { ok: false, error: i18n.t('errors.leavePairFailed') };
       }
       historyDirtyRef.current = true;
+      setCustomQuestions([]);
+      setCustomQuota(null);
+      await clearCustomQuestionsCache();
       await loadPairAndDailyData(auth.uid, { forceFull: true });
       return { ok: true };
     } finally {
       setIsLoading(false);
     }
   }, [ensureAuthenticatedUserId, loadPairAndDailyData]);
+
+  const leavePairAndBlock = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    if (!supabase) {
+      return { ok: false, error: i18n.t('errors.supabaseNotConfigured') };
+    }
+    setIsLoading(true);
+    try {
+      const auth = await ensureAuthenticatedUserId();
+      if (!auth.uid) {
+        return { ok: false, error: auth.error ?? i18n.t('errors.authNotCompleted') };
+      }
+      const { error } = await supabase.rpc('leave_pair_and_block');
+      if (error) {
+        return { ok: false, error: i18n.t('errors.leavePairFailed') };
+      }
+      historyDirtyRef.current = true;
+      setCustomQuestions([]);
+      setCustomQuota(null);
+      await clearCustomQuestionsCache();
+      await loadPairAndDailyData(auth.uid, { forceFull: true });
+      return { ok: true };
+    } finally {
+      setIsLoading(false);
+    }
+  }, [ensureAuthenticatedUserId, loadPairAndDailyData]);
+
+  const setSkipCustomQuestionConfirm = useCallback(async (skip: boolean) => {
+    setSkipCustomQuestionConfirmState(skip);
+    await setSkipCustomQuestionConfirmStorage(skip);
+  }, []);
+
+  const syncCustomQuestions = useCallback(
+    async (options?: { force?: boolean; fullRefresh?: boolean }) => {
+      if (!supabase || !hasPair || !pairId) {
+        setCustomQuestions([]);
+        setCustomQuota(null);
+        return;
+      }
+      setIsCustomQuestionsSyncing(true);
+      try {
+        const res = await syncPairCustomQuestions({
+          pairId,
+          force: options?.force,
+          fullRefresh: options?.fullRefresh,
+          currentTodayDate: todayDate,
+        });
+        if (!mountedRef.current) return;
+        if (res.ok) {
+          setCustomQuestions(res.items);
+          setCustomQuota(res.syncState.quota);
+          setCustomMaxScheduledDate(
+            res.syncState.maxScheduledDate ?? computeFallbackMaxScheduledDate(todayDate)
+          );
+          setUgcTermsVersion(res.syncState.ugcTermsVersion);
+        }
+      } finally {
+        if (mountedRef.current) {
+          setIsCustomQuestionsSyncing(false);
+        }
+      }
+    },
+    [hasPair, pairId, todayDate]
+  );
+
+  const acceptUgcTerms = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    const res = await acceptServerUgcTerms(UGC_TERMS_CURRENT_VERSION);
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    const ver = res.version ?? UGC_TERMS_CURRENT_VERSION;
+    setUgcTermsVersion(ver);
+    const prevSync = await getCustomQuestionsSyncState();
+    await setCustomQuestionsSyncState({ ...prevSync, ugcTermsVersion: ver });
+    return { ok: true };
+  }, []);
+
+  const createCustomQuestion = useCallback(
+    async (input: {
+      categoryKey: QuestionCategoryKey;
+      title: string;
+      choices: Record<SwipeDirection, string>;
+      matchRule: MatchRule;
+      scheduledDate: string;
+    }) => {
+      const res = await createServerCustomQuestion(input);
+      if (!res.ok || !res.question) {
+        if (res.maxScheduledDate) {
+          setCustomMaxScheduledDate(res.maxScheduledDate);
+        }
+        return { ok: false, errorCode: res.errorCode, error: res.error };
+      }
+
+      const created = res.question;
+      setCustomQuestions((prev) =>
+        sortCustomQuestions([created, ...prev.filter((item) => item.id !== created.id)])
+      );
+      if (res.quota) {
+        setCustomQuota(res.quota);
+      }
+      if (res.maxScheduledDate) {
+        setCustomMaxScheduledDate(res.maxScheduledDate);
+      }
+
+      const [prevCached, prevSync] = await Promise.all([
+        getCachedCustomQuestions(),
+        getCustomQuestionsSyncState(),
+      ]);
+      const nextCached = sortCustomQuestions([
+        created,
+        ...prevCached.filter((item) => item.id !== created.id),
+      ]);
+      await Promise.all([
+        setCachedCustomQuestions(nextCached),
+        setCustomQuestionsSyncState({
+          ...prevSync,
+          pairId: created.pairId || prevSync.pairId,
+          todayDate: res.todayDate ?? prevSync.todayDate,
+          maxScheduledDate: res.maxScheduledDate ?? prevSync.maxScheduledDate,
+          quota: res.quota ?? prevSync.quota,
+        }),
+      ]);
+
+      return { ok: true, question: created };
+    },
+    []
+  );
+
+  const answerCustomQuestion = useCallback(
+    async (questionId: string, direction: SwipeDirection) => {
+      const res = await answerServerCustomQuestion(questionId, direction);
+      if (!res.ok || !res.question) {
+        return { ok: false, errorCode: res.errorCode, error: res.error };
+      }
+
+      const updated = res.question;
+      setCustomQuestions((prev) =>
+        sortCustomQuestions(prev.map((item) => (item.id === updated.id ? updated : item)))
+      );
+      const prevCached = await getCachedCustomQuestions();
+      const hasInCache = prevCached.some((item) => item.id === updated.id);
+      const nextCached = sortCustomQuestions(
+        hasInCache
+          ? prevCached.map((item) => (item.id === updated.id ? updated : item))
+          : [updated, ...prevCached]
+      );
+      await setCachedCustomQuestions(nextCached);
+
+      return { ok: true, question: updated };
+    },
+    []
+  );
+
+  const deleteCustomQuestion = useCallback(async (questionId: string) => {
+    const res = await deleteServerCustomQuestion(questionId);
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    setCustomQuestions((prev) => prev.filter((item) => item.id !== questionId));
+    if (res.quota) {
+      setCustomQuota(res.quota);
+    }
+    const [prevCached, prevSync] = await Promise.all([
+      getCachedCustomQuestions(),
+      getCustomQuestionsSyncState(),
+    ]);
+    await Promise.all([
+      setCachedCustomQuestions(prevCached.filter((item) => item.id !== questionId)),
+      setCustomQuestionsSyncState({
+        ...prevSync,
+        quota: res.quota ?? prevSync.quota,
+      }),
+    ]);
+    return { ok: true };
+  }, []);
+
+  const hideCustomQuestion = useCallback(async (questionId: string) => {
+    const res = await hideServerCustomQuestion(questionId);
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    setCustomQuestions((prev) => prev.filter((item) => item.id !== questionId));
+    const prevCached = await getCachedCustomQuestions();
+    await setCachedCustomQuestions(prevCached.filter((item) => item.id !== questionId));
+    return { ok: true };
+  }, []);
+
+  const reportCustomQuestion = useCallback(
+    async (questionId: string, reasonCode: UgcReportReason, detail: string) => {
+      const res = await reportServerCustomQuestion(questionId, reasonCode, detail);
+      if (!res.ok) {
+        return { ok: false, error: res.error };
+      }
+      // 通報時はサーバー側で自動非表示化されるためローカルからも即時除去
+      setCustomQuestions((prev) => prev.filter((item) => item.id !== questionId));
+      const prevCached = await getCachedCustomQuestions();
+      await setCachedCustomQuestions(prevCached.filter((item) => item.id !== questionId));
+      return { ok: true };
+    },
+    []
+  );
 
   const regenerateInviteCode = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
     if (!supabase) {
@@ -1493,7 +1829,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
     const { data, error } = await supabase.rpc('regenerate_invite_code');
     if (error || !data) {
-      return { ok: false, error: i18n.t('errors.regenerateCodeFailed') };
+      return {
+        ok: false,
+        error: error ? formatJoinError(error.message) : i18n.t('errors.regenerateCodeFailed'),
+      };
     }
     setPairCode(data.invite_code);
     return { ok: true };
@@ -1662,6 +2001,12 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setCalendarDays({});
       setPairStartDate(null);
       setIsPairPremium(false);
+      setCustomQuestions([]);
+      setCustomQuota(null);
+      setUgcTermsVersion(null);
+      setSkipCustomQuestionConfirmState(false);
+      await clearCustomQuestionsCache();
+      await setSkipCustomQuestionConfirmStorage(false);
       setPushStatus(null);
       pushUnregisteredSyncedRef.current = false;
       lastHistoryFetchedAtRef.current = 0;
@@ -1804,10 +2149,17 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
     setIsLoading(true);
     try {
+      const prevUserId = userId;
       const res = await signInWithGoogleAccount();
       if (res.ok && !res.redirecting) {
         const { data: userData } = await supabase.auth.getUser();
         if (userData.user) {
+          if (prevUserId && prevUserId !== userData.user.id) {
+            // 別アカウントへ切り替わった際は RevenueCat セッション・ローカル表示名キャッシュを確実に初期化
+            await resetBillingSession();
+            await setCachedDisplayName('');
+            setRawMyName(null);
+          }
           setAccountAuth(extractAccountAuthInfo(userData.user));
           setUserId(userData.user.id);
           setHistoryDays([]);
@@ -1831,7 +2183,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } finally {
       setIsLoading(false);
     }
-  }, [loadPairAndDailyData]);
+  }, [userId, loadPairAndDailyData]);
 
   const completeTutorial = useCallback(() => {
     setHasSeenTutorial(true);
@@ -2085,6 +2437,14 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     t,
   ]);
 
+  const ugcTermsAccepted = Boolean(ugcTermsVersion && ugcTermsVersion.trim().length > 0);
+
+  const unansweredCustomQuestionsCount = useMemo(
+    () =>
+      customQuestions.filter((q) => q.scheduledDate <= todayDate && !q.myAnswer).length,
+    [customQuestions, todayDate]
+  );
+
   return (
     <AppContext.Provider
       value={{
@@ -2144,6 +2504,22 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         closeTutorial,
         getQuestionsById,
         matchSummary,
+        customQuestions,
+        customQuota,
+        customMaxScheduledDate,
+        ugcTermsAccepted,
+        unansweredCustomQuestionsCount,
+        isCustomQuestionsSyncing,
+        skipCustomQuestionConfirm,
+        setSkipCustomQuestionConfirm,
+        syncCustomQuestions,
+        acceptUgcTerms,
+        createCustomQuestion,
+        answerCustomQuestion,
+        deleteCustomQuestion,
+        hideCustomQuestion,
+        reportCustomQuestion,
+        leavePairAndBlock,
       }}
     >
       {children}

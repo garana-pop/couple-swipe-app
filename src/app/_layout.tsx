@@ -224,6 +224,27 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
+        name="custom-questions"
+        options={{
+          title: t('nav.customQuestions'),
+          headerBackTitle: t('common.back'),
+        }}
+      />
+      <Stack.Screen
+        name="custom-question-create"
+        options={{
+          title: t('nav.customQuestionCreate'),
+          headerBackTitle: t('common.back'),
+        }}
+      />
+      <Stack.Screen
+        name="custom-question-play"
+        options={{
+          title: t('nav.customQuestionPlay'),
+          headerBackTitle: t('common.back'),
+        }}
+      />
+      <Stack.Screen
         name="settings"
         options={{
           title: t('nav.settings'),
