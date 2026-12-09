@@ -257,45 +257,50 @@ export default function WaitingScreen() {
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity
-        style={styles.premiumHintCard}
-        activeOpacity={0.85}
-        onPress={() =>
-          isPairPremium && pairStats.myPastUnansweredDays > 0
-            ? router.push({ pathname: '/history', params: { openCalendar: '1' } })
-            : router.push({ pathname: '/ai-report', params: { focus: 'plans' } })
-        }
-      >
-        <View style={styles.premiumHintHeader}>
-          <Ionicons
-            name={isPairPremium && pairStats.myPastUnansweredDays > 0 ? 'calendar-outline' : 'diamond-outline'}
-            size={14}
-            color="#8C5A1B"
-          />
-          <Text style={styles.premiumHintTitle}>
-            {pairStats.myPastUnansweredDays > 0
-              ? isPairPremium
-                ? t('waiting.premiumHint.titlePremiumHasPast', {
-                    count: pairStats.myPastUnansweredDays,
-                  })
-                : t('waiting.premiumHint.titleFreeHasPast', {
-                    count: pairStats.myPastUnansweredDays,
-                  })
-              : t('waiting.premiumHint.titleDefault')}
-          </Text>
-          <Ionicons name="chevron-forward" size={14} color="#8C5A1B" />
-        </View>
-        <Text style={styles.premiumHintText}>
-          {pairStats.myPastUnansweredDays > 0 && isPairPremium
+      {(() => {
+        const premiumHintDesc =
+          pairStats.myPastUnansweredDays > 0 && isPairPremium
             ? t('waiting.premiumHint.descPremiumHasPast')
             : pairStats.pastPartnerAnsweredUnansweredDays > 0 && !isPairPremium
               ? t('waiting.premiumHint.descFreePartnerAnswered', {
                   count: pairStats.pastPartnerAnsweredUnansweredDays,
                   partnerName,
                 })
-              : t('waiting.premiumHint.descDefault')}
-        </Text>
-      </TouchableOpacity>
+              : null;
+
+        return (
+          <TouchableOpacity
+            style={styles.premiumHintCard}
+            activeOpacity={0.85}
+            onPress={() =>
+              isPairPremium && pairStats.myPastUnansweredDays > 0
+                ? router.push({ pathname: '/history', params: { openCalendar: '1' } })
+                : router.push({ pathname: '/ai-report', params: { focus: 'plans' } })
+            }
+          >
+            <View style={[styles.premiumHintHeader, !premiumHintDesc && { marginBottom: 0 }]}>
+              <Ionicons
+                name={isPairPremium && pairStats.myPastUnansweredDays > 0 ? 'calendar-outline' : 'diamond-outline'}
+                size={14}
+                color="#8C5A1B"
+              />
+              <Text style={styles.premiumHintTitle}>
+                {pairStats.myPastUnansweredDays > 0
+                  ? isPairPremium
+                    ? t('waiting.premiumHint.titlePremiumHasPast', {
+                        count: pairStats.myPastUnansweredDays,
+                      })
+                    : t('waiting.premiumHint.titleFreeHasPast', {
+                        count: pairStats.myPastUnansweredDays,
+                      })
+                  : t('waiting.premiumHint.titleDefault')}
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color="#8C5A1B" />
+            </View>
+            {premiumHintDesc ? <Text style={styles.premiumHintText}>{premiumHintDesc}</Text> : null}
+          </TouchableOpacity>
+        );
+      })()}
 
       <TouchableOpacity
         style={styles.backHomeBtn}

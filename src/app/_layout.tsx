@@ -182,7 +182,7 @@ export default function RootLayout() {
         headerTintColor: COLORS.text,
         headerTitleStyle: {
           fontWeight: '700',
-          fontSize: 17,
+          fontSize: 15,
         },
         headerShadowVisible: false,
         contentStyle: {

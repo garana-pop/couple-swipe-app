@@ -356,7 +356,7 @@
       "badgePremium": "プレミアム",
       "subUnanswered": "公開中の未回答が {{count}}問 あります",
       "subReady": "オリジナルの4択質問を作って指定日に共有できます",
-      "subFree": "プレミアムでふたりだけのオリジナル質問を作成・共有できます"
+      "subFree": "ふたりだけのオリジナル質問を作成・共有できます"
     },
     "qr": {
       "inviteModal": {
@@ -425,7 +425,7 @@
     "titleBothDone": "二人の回答が揃いました",
     "titleWaiting": "{{partnerName}} さんの回答待ちです",
     "descBothDone": "お互いの回答と今日の一致率が公開されました。結果を確認しましょう。",
-    "descWaiting": "2人とも回答を終えるまで、お互いの答えを見ることはできません。",
+    "descWaiting": "2人とも回答を終えるまで、お互いの答えは見られません。",
     "statusCardTitle": "回答状況",
     "myStatusDone": "回答済み",
     "goToResult": "結果画面へ進む",
@@ -810,7 +810,7 @@
     "premiumBannerTitle": "プレミアム限定機能",
     "premiumBannerDesc": "ふたりプレミアムに加入すると、オリジナルの4択質問を月30問まで作成し、パートナーと答え合えます。",
     "upgradeBtn": "プレミアムを見る",
-    "expiredNotice": "現在プレミアム未加入のため新規作成・未回答への回答はロック中です。作成済み・回答済みの閲覧や削除は引き続き行えます。",
+    "expiredNotice": "未加入のため、新規作成・回答はロック中です。",
     "quota": {
       "summary": "今日 {{dailyUsed}}/{{dailyLimit}} ・ 30日 {{monthlyUsed}}/{{monthlyLimit}} ・ 保管 {{active}}/{{activeLimit}}"
     },

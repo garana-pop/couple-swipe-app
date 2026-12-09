@@ -369,7 +369,7 @@
       "badgePremium": "Premium",
       "subUnanswered": "{{count}} unanswered question(s) ready",
       "subReady": "Create custom 4-choice questions & schedule when they appear",
-      "subFree": "Create private 4-choice questions just for the two of you with Premium"
+      "subFree": "Create private 4-choice questions just for the two of you"
     },
     "qr": {
       "inviteModal": {
@@ -845,7 +845,7 @@
     "premiumBannerTitle": "Premium Feature",
     "premiumBannerDesc": "With Couple Premium, create up to 30 custom 4-choice questions per month and share them privately with your partner.",
     "upgradeBtn": "View Premium",
-    "expiredNotice": "Premium is inactive, so creating and answering new custom questions is locked. You can still view and delete existing ones.",
+    "expiredNotice": "Creating and answering new custom questions is locked.",
     "quota": {
       "summary": "Today {{dailyUsed}}/{{dailyLimit}} · 30d {{monthlyUsed}}/{{monthlyLimit}} · Saved {{active}}/{{activeLimit}}"
     },

@@ -106,7 +106,7 @@ export default function HistoryScreen() {
     if (pairStats.myUnansweredDays > 0) {
       return t('history.calendarSub.todayUnanswered');
     }
-    return t('history.calendarSub.allDone');
+    return null;
   })();
 
   return (
@@ -281,7 +281,9 @@ export default function HistoryScreen() {
                 </View>
               )}
             </View>
-            <Text style={styles.calendarTriggerSub}>{calendarSubtext}</Text>
+            {calendarSubtext ? (
+              <Text style={styles.calendarTriggerSub}>{calendarSubtext}</Text>
+            ) : null}
           </View>
           <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
         </TouchableOpacity>

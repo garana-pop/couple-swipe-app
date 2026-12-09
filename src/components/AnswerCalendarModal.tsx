@@ -457,16 +457,16 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
             <Text style={styles.badgeWaitingText}>{t('calendar.badges.myDone')}</Text>
           </View>
         </View>
-        <Text style={styles.detailDesc}>
-          {isToday
-            ? t('calendar.myDoneWaiting.descToday', { partnerName })
-            : partnerCount > 0
+        {!isToday ? (
+          <Text style={styles.detailDesc}>
+            {partnerCount > 0
               ? t('calendar.myDoneWaiting.descPastPartnerPartial', {
                   partnerName,
                   count: partnerCount,
                 })
               : t('calendar.myDoneWaiting.descPastPartnerNone', { partnerName })}
-        </Text>
+          </Text>
+        ) : null}
         {isToday ? (
           <TouchableOpacity
             style={styles.waitingCtaBtn}
