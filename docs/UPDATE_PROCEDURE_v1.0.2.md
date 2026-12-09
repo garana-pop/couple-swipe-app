@@ -62,13 +62,13 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-abfd6ad2.aab
 - [x] DB マイグレーション `20261202000000_security_hardening.sql` / `20261202000001_scale_query_optimization.sql` 本番適用済み
 - [x] **Edge Functions 4関数 本番再デプロイ完了（2026/12/09）**: `generate-ai-report`（180問版 `bundledQuestions.ts` 同梱・カスタム質問4層安全防御・SAFETY自動フォールバック含む）／`notify-partner-answered`／`revenuecat-webhook`／`sync-subscription` すべて `ACTIVE` 確認済み
 - [x] **DB マイグレーション適用＆検証完了（2026/12/09）**: `20261205000000_security_hardening_v2.sql` および `20261209000000_custom_questions_and_ugc.sql` を本番適用済み。保護対象 11 テーブルの直接権限 0 件・新規カスタム質問 RPC 8 本確認・Security Advisor `ERROR` 0 件・トランザクションロールバックによる 10 シナリオ自動検証全通過
-- [ ] **【v1.0.2 配信後に実施】DB マイグレーション `20261208000000_expand_bundled_questions_180.sql` の適用**: `v1.0.1` 端末に未同梱の `q121`〜`q180` が出題されないよう、`v1.0.2` が Google Play で審査通過・配信開始された直後に適用する
+- [x] **【v1.0.2 配信後に実施】DB マイグレーション `20261208000000_expand_bundled_questions_180.sql` の適用（2026/12/09 17:49 適用＆検証完了）**: Play Console で `10 (1.0.2)` の「選択したテスターに公開されました（12月9日 17:13 に公開）」を確認後に本番適用。`is_valid_bundled_question_id(q1..q180)`・`get_or_create_daily_set`・`get_or_create_past_daily_set` の180問拡張・権限設定・Security Advisor `ERROR` 0 件を確認済み
 - [x] `web-legal/`（日英利用規約 UGC 改定・プライバシーポリシー・`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認（2026/12/09 公開4URLすべて HTTP 200・CSP/コンソールエラー 0 件を確認）
 - [ ] （本番一般公開時）Supabase Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定
 
 ---
 
-## 2. 12/9 当日の作業手順（Google Play Console）
+## 2. 12/9 当日の作業手順（Google Play Console）　【完了☑ 2026/12/09 17:13 公開】
 
 ### Step 1: Google Play Console でクローズドテストのリリース画面を開く
 1. [Google Play Console](https://play.google.com/console/u/1/developers/6018247349959212303/home) にログインし、**Kotaeai（コタエアイ）** を開く。
