@@ -7,6 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSyncDeviceLocale } from '../i18n';
 import { AppContextProvider, useApp } from '../context/AppContext';
+import { AppLockProvider, useAppLock } from '../context/AppLockContext';
+import { AppLockOverlay } from '../components/AppLockOverlay';
 import { COLORS } from '../constants/theme';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,6 +16,7 @@ const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 function NativeNotificationHandler() {
   const lastResponse = Notifications.useLastNotificationResponse();
   const rootNavigationState = useRootNavigationState();
+  const { isOverlayVisible: isAppLockOverlayVisible } = useAppLock();
   const {
     isInitialized,
     isSupabaseReady,
@@ -61,7 +64,7 @@ function NativeNotificationHandler() {
   }, [isInitialized, isNavReady, lastResponse]);
 
   useEffect(() => {
-    if (!lastResponse || !isNavReady || !isInitialized) return;
+    if (!lastResponse || !isNavReady || !isInitialized || isAppLockOverlayVisible) return;
     if (lastResponse.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
 
     const identifier = lastResponse.notification.request.identifier;
@@ -155,7 +158,7 @@ function NativeNotificationHandler() {
 
       router.replace('/');
     })();
-  }, [lastResponse, isNavReady, isInitialized, syncLatestState]);
+  }, [lastResponse, isNavReady, isInitialized, isAppLockOverlayVisible, syncLatestState]);
 
   return null;
 }
@@ -263,17 +266,20 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AppContextProvider>
-        {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
-        <StatusBar style="dark" />
-        {Platform.OS === 'web' ? (
-          <View style={styles.webOuter}>
-            <View style={styles.webPhoneFrame}>{stack}</View>
-          </View>
-        ) : (
-          stack
-        )}
-      </AppContextProvider>
+      <AppLockProvider>
+        <AppContextProvider>
+          {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
+          <StatusBar style="dark" />
+          {Platform.OS === 'web' ? (
+            <View style={styles.webOuter}>
+              <View style={styles.webPhoneFrame}>{stack}</View>
+            </View>
+          ) : (
+            stack
+          )}
+          <AppLockOverlay />
+        </AppContextProvider>
+      </AppLockProvider>
     </SafeAreaProvider>
   );
 }

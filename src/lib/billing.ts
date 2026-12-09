@@ -14,6 +14,7 @@ import type {
   RiskLevelKey,
 } from '../types';
 import { supabase } from './supabase';
+import { runWithAppLockBypass } from './appLock';
 
 export interface BillingOfferingPrices {
   isStoreReady: boolean;
@@ -294,7 +295,9 @@ export async function purchaseSubscriptionPlan(
   }
 
   try {
-    const result = (await rc.purchasePackage(pkg)) as { customerInfo?: RcCustomerInfo } | undefined;
+    const result = (await runWithAppLockBypass(() => rc.purchasePackage(pkg), {
+      maxDurationMs: 180_000,
+    })) as { customerInfo?: RcCustomerInfo } | undefined;
     return {
       ok: true,
       hasActiveEntitlement: hasAnyActiveEntitlement(result?.customerInfo),
@@ -336,7 +339,9 @@ export async function restoreSubscriptionPurchases(): Promise<{
     return { ok: false, error: unavailableReason ?? i18n.t('errors.billing.cannotRestoreHere') };
   }
   try {
-    const customerInfo = await rc.restorePurchases();
+    const customerInfo = await runWithAppLockBypass(() => rc.restorePurchases(), {
+      maxDurationMs: 60_000,
+    });
     return {
       ok: true,
       hasActiveEntitlement: hasAnyActiveEntitlement(customerInfo),

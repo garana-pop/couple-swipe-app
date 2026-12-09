@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as StoreReview from 'expo-store-review';
 import { getPromptedReviewMilestones, markReviewMilestonesPrompted } from './storage';
+import { runWithAppLockBypass } from './appLock';
 
 export const REVIEW_STREAK_MILESTONES = [5, 30, 100] as const;
 
@@ -52,7 +53,7 @@ export async function maybeRequestMilestoneStoreReview(currentStreak: number): P
 
     const toMark = REVIEW_STREAK_MILESTONES.filter((m) => m <= eligibleMilestone);
     await markReviewMilestonesPrompted(toMark);
-    await StoreReview.requestReview();
+    await runWithAppLockBypass(() => StoreReview.requestReview(), { maxDurationMs: 30_000 });
     return true;
   } catch {
     return false;

@@ -16,9 +16,11 @@ const KEYS = {
   DAILY_REMINDER: 'couple_swipe:daily_reminder_v1',
   PARTNER_NOTIFICATION_ENABLED: 'couple_swipe:partner_notification_enabled_v1',
   REVIEW_PROMPTED_MILESTONES: 'couple_swipe:review_prompted_milestones_v1',
+  APP_LOCK_ENABLED: 'couple_swipe:app_lock_enabled_v1',
 } as const;
 
 export const DEFAULT_PARTNER_NOTIFICATION_ENABLED = true;
+export const DEFAULT_APP_LOCK_ENABLED = false;
 
 export interface DailyReminderSettings {
   enabled: boolean;
@@ -266,6 +268,24 @@ export async function getSkipCustomQuestionConfirm(): Promise<boolean> {
 export async function setSkipCustomQuestionConfirmStorage(skip: boolean): Promise<void> {
   try {
     await AsyncStorage.setItem(KEYS.SKIP_CUSTOM_Q_CONFIRM, skip ? 'true' : 'false');
+  } catch {
+    // ignore
+  }
+}
+
+export async function getAppLockEnabled(): Promise<boolean> {
+  try {
+    const val = await AsyncStorage.getItem(KEYS.APP_LOCK_ENABLED);
+    if (val === null) return DEFAULT_APP_LOCK_ENABLED;
+    return val === 'true';
+  } catch {
+    return DEFAULT_APP_LOCK_ENABLED;
+  }
+}
+
+export async function setAppLockEnabledStorage(enabled: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.APP_LOCK_ENABLED, enabled ? 'true' : 'false');
   } catch {
     // ignore
   }

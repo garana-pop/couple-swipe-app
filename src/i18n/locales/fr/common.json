@@ -623,7 +623,6 @@
     "reminder": {
       "title": "Rappel quotidien du quiz",
       "subtitle": "Rappel quotidien à l'heure choisie",
-      "desc": "Envoie un rappel chaque jour à l'heure de ton choix dès que les 3 questions du jour sont prêtes (renouvelées chaque jour à 0:00).",
       "timeLabel": "Heure du rappel",
       "errorTitle": "Erreur de notification",
       "enableFailed": "Impossible d'activer le rappel quotidien.",
@@ -636,14 +635,9 @@
     "push": {
       "title": "Alertes activité partenaire",
       "subtitle": "Notif en temps réel quand l'autre a fini",
-      "desc": "Reçois une notification push dès que ton/ta partenaire termine le quiz du jour ou que les résultats se débloquent.",
       "statusAlertTitle": "État des notifications push",
       "statusAlertFallback": "Impossible d'activer les notifications push dans cet environnement.",
-      "statusExpoGo": "Push distant indisponible dans Expo Go (Android) ; actif automatiquement en version finale.",
-      "statusMissingProject": "Projet EAS non lié",
       "statusWeb": "Notifications push indisponibles sur navigateur web",
-      "statusSimulator": "Indisponible sur simulateur/émulateur (appareil réel requis)",
-      "statusDenied": "Autorisation refusée (à activer dans les réglages)",
       "toggleLabel": "Notifier quand mon/ma partenaire a fini",
       "badgeOn": "ON",
       "badgeOff": "OFF"
@@ -654,7 +648,6 @@
       "badgeAnon": "Non lié",
       "badgeLinked": "Lié",
       "linkedTitle": "Compte Google lié",
-      "linkedHint": "Si tu changes de téléphone ou réinstalles l'app, connecte-toi avec ce compte Google pour retrouver ton duo et ton historique.",
       "anonDesc": "Tu utilises un compte anonyme. Lie un compte Google pour garder ton duo et ton historique en sécurité.",
       "linkBtn": "Lier Google pour protéger mes données",
       "restoreBtn": "Restaurer des données existantes (Google)",
@@ -681,8 +674,19 @@
     "customQuestions": {
       "title": "Questions personnalisées",
       "subtitle": "Confirmation avant création",
-      "confirmToggleTitle": "Afficher l’alerte « non modifiable »",
-      "confirmToggleDesc": "Affiche une fenêtre de confirmation rappelant qu’une question créée ne peut plus être modifiée."
+      "confirmToggleTitle": "Afficher l’alerte « non modifiable »"
+    },
+    "appLock": {
+      "title": "Verrouillage de l’app",
+      "subtitle": "Protège ta vie privée par biométrie ou code",
+      "toggleLabel": "Verrouiller à l’ouverture et au retour",
+      "webUnsupported": "Le verrouillage de l’app n’est pas disponible sur navigateur Web (disponible sur l’application mobile).",
+      "notEnrolledTitle": "Verrouillage de l’appareil requis",
+      "notEnrolledAlertBody": "Pour utiliser le verrouillage de l’app, configure d’abord la biométrie (empreinte/Face ID) ou un verrouillage d’écran (code PIN, schéma ou mot de passe) dans les réglages de ton appareil.",
+      "errorTitle": "Erreur de verrouillage",
+      "enableFailed": "Impossible d’activer le verrouillage car la vérification n’a pas abouti.",
+      "disableFailed": "Impossible de désactiver le verrouillage car la vérification n’a pas abouti.",
+      "lockoutError": "Trop de tentatives échouées. Patiente un instant ou déverrouille avec le code de ton appareil avant de réessayer."
     }
   },
   "aiReport": {
@@ -997,6 +1001,29 @@
       "forbiddenDelete": "Impossible de supprimer la question du partenaire. Utilisez Masquer ou Signaler.",
       "reportRateLimited": "Limite de signalements atteinte. Réessayez plus tard.",
       "generic": "Une erreur est survenue. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "Déverrouiller Kotaeai",
+      "unlockDesc": "Vérifie ton identité par biométrie ou code de l’appareil",
+      "enableTitle": "Activer le verrouillage",
+      "enableDesc": "Vérifie ton identité pour activer le verrouillage de l’app",
+      "disableTitle": "Désactiver le verrouillage",
+      "disableDesc": "Vérifie ton identité pour désactiver le verrouillage de l’app",
+      "useDevicePasscode": "Utiliser le code"
+    },
+    "screen": {
+      "title": "Application verrouillée",
+      "subtitle": "Déverrouille par biométrie ou code de l’appareil pour continuer",
+      "unlockButton": "Déverrouiller",
+      "authenticating": "Vérification...",
+      "cancelledHint": "L’authentification a été annulée. Appuie sur le bouton ci-dessous pour réessayer.",
+      "lockoutHint": "Trop de tentatives échouées. Patiente un instant ou utilise le code de ton appareil.",
+      "notEnrolledHint": "Aucun verrouillage d’écran ni aucune biométrie n’est configuré sur cet appareil. Active la sécurité dans les réglages ou désactive le verrouillage pour ouvrir l’app.",
+      "failedHint": "Échec de l’authentification. Réessaie.",
+      "openSettingsButton": "Ouvrir les réglages",
+      "disableAndOpenButton": "Désactiver le verrouillage et ouvrir"
     }
   }
 }

@@ -623,7 +623,6 @@
     "reminder": {
       "title": "Daily Quiz Reminder",
       "subtitle": "Daily reminder at your chosen time",
-      "desc": "Sends a daily reminder on your device at your preferred time when today's 3 questions are ready (questions refresh daily at 0:00).",
       "timeLabel": "Reminder Time",
       "errorTitle": "Notification Error",
       "enableFailed": "Failed to enable daily reminder.",
@@ -636,14 +635,9 @@
     "push": {
       "title": "Partner Activity Push",
       "subtitle": "Real-time alert when your partner finishes",
-      "desc": "Receive a push notification when your partner finishes today's quiz or when both answers unlock.",
       "statusAlertTitle": "Push Notification Status",
       "statusAlertFallback": "Could not register remote push notifications in this environment.",
-      "statusExpoGo": "Remote push is unavailable in Expo Go (Android); enabled automatically in release builds.",
-      "statusMissingProject": "EAS project not linked yet",
       "statusWeb": "Push notifications are unavailable in web browsers",
-      "statusSimulator": "Unavailable on simulators/emulators (physical device only)",
-      "statusDenied": "Permission denied (enable in device settings)",
       "toggleLabel": "Notify when partner finishes",
       "badgeOn": "ON",
       "badgeOff": "OFF"
@@ -654,7 +648,6 @@
       "badgeAnon": "Not linked",
       "badgeLinked": "Linked",
       "linkedTitle": "Google Account Linked",
-      "linkedHint": "When switching phones or reinstalling, sign in with this same Google account to restore your pair and history.",
       "anonDesc": "You're using an anonymous account. Link Google to keep your pair and answer history safe across devices.",
       "linkBtn": "Link Google to Protect Data",
       "restoreBtn": "Restore Existing Data (Google Sign-In)",
@@ -681,8 +674,19 @@
     "customQuestions": {
       "title": "Custom Question Settings",
       "subtitle": "Confirmation dialog before creating",
-      "confirmToggleTitle": "Show \"cannot edit\" confirmation before creating",
-      "confirmToggleDesc": "Show a confirmation popup reminding you that custom questions cannot be edited after creation."
+      "confirmToggleTitle": "Show \"cannot edit\" confirmation before creating"
+    },
+    "appLock": {
+      "title": "App Lock",
+      "subtitle": "Protect privacy with biometrics or device lock",
+      "toggleLabel": "Lock on launch and return",
+      "webUnsupported": "App Lock is not available in web browsers (available in the mobile app).",
+      "notEnrolledTitle": "Device Lock Required",
+      "notEnrolledAlertBody": "To use App Lock, please set up biometrics (fingerprint/Face ID) or a screen lock (PIN, pattern, or passcode) in your device settings first.",
+      "errorTitle": "App Lock Error",
+      "enableFailed": "Could not enable App Lock because verification did not complete.",
+      "disableFailed": "Could not turn off App Lock because verification did not complete.",
+      "lockoutError": "Too many failed attempts. Please wait a moment or unlock with your device passcode and try again."
     }
   },
   "aiReport": {
@@ -997,6 +1001,29 @@
       "forbiddenDelete": "You can't delete your partner's question. Use Hide or Report instead.",
       "reportRateLimited": "Report limit reached. Please try again later.",
       "generic": "Something went wrong. Please check your connection and try again."
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "Unlock Kotaeai",
+      "unlockDesc": "Verify with biometrics or your device screen lock",
+      "enableTitle": "Enable App Lock",
+      "enableDesc": "Verify your identity to turn App Lock on",
+      "disableTitle": "Disable App Lock",
+      "disableDesc": "Verify your identity to turn App Lock off",
+      "useDevicePasscode": "Use Passcode"
+    },
+    "screen": {
+      "title": "App Locked",
+      "subtitle": "Unlock with biometrics or your device screen lock to continue",
+      "unlockButton": "Unlock",
+      "authenticating": "Verifying...",
+      "cancelledHint": "Authentication was cancelled. Tap the button below to try again.",
+      "lockoutHint": "Too many failed attempts. Please wait a moment or unlock using your device passcode.",
+      "notEnrolledHint": "Your device no longer has a screen lock or biometrics set up. Re-enable device security in settings, or turn App Lock off to open the app.",
+      "failedHint": "Authentication failed. Please try again.",
+      "openSettingsButton": "Open Device Settings",
+      "disableAndOpenButton": "Turn Off App Lock & Open"
     }
   }
 }

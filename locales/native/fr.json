@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
     "CFBundleName": "Kotaeai",
-    "NSCameraUsageDescription": "Autorise Kotaeai à accéder à ton appareil photo pour scanner le code QR d'invitation ou de reconnexion de ton/ta partenaire. Aucune image n'est enregistrée ni envoyée."
+    "NSCameraUsageDescription": "Autorise Kotaeai à accéder à ton appareil photo pour scanner le code QR d'invitation ou de reconnexion de ton/ta partenaire. Aucune image n'est enregistrée ni envoyée.",
+    "NSFaceIDUsageDescription": "Autorise Kotaeai à utiliser Face ID pour déverrouiller l'application et protéger ta confidentialité. Les données biométriques restent uniquement sur ton appareil."
   },
   "android": {
     "app_name": "Kotaeai"

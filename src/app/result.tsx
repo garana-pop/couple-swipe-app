@@ -18,6 +18,7 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useAppLock } from '../context/AppLockContext';
 import { AnswerCalendarModal } from '../components/AnswerCalendarModal';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { evaluateMatch } from '../constants/questions';
@@ -25,6 +26,7 @@ import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
 import { APP_DISPLAY_NAME, APP_SHORT_NAME, getAppStoreShareUrl } from '../lib/links';
 import { showAlert } from '../lib/alert';
+import { runWithAppLockBypass } from '../lib/appLock';
 import { maybeRequestMilestoneStoreReview } from '../lib/storeReview';
 import {
   captureViewAsPng,
@@ -38,6 +40,7 @@ export default function ResultScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
+  const { isOverlayVisible: isAppLockOverlayVisible } = useAppLock();
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
   const rawDate = Array.isArray(dateParam) ? dateParam[0] : dateParam;
 
@@ -227,7 +230,8 @@ export default function ResultScreen() {
       !pairStats.isTodayIncludedInStreak ||
       pairStats.currentStreak < 5 ||
       isShareModalVisible ||
-      isCalendarVisible
+      isCalendarVisible ||
+      isAppLockOverlayVisible
     ) {
       return;
     }
@@ -246,6 +250,7 @@ export default function ResultScreen() {
     pairStats.currentStreak,
     isShareModalVisible,
     isCalendarVisible,
+    isAppLockOverlayVisible,
   ]);
 
   const handleShareImage = async () => {
@@ -270,11 +275,15 @@ export default function ResultScreen() {
         safeReleaseCapture(prevUri);
       }
 
-      await Sharing.shareAsync(uri, {
-        mimeType: 'image/png',
-        UTI: 'public.png',
-        dialogTitle: t('result.share.imageDialogTitle', { brand: APP_DISPLAY_NAME }),
-      });
+      await runWithAppLockBypass(
+        () =>
+          Sharing.shareAsync(uri, {
+            mimeType: 'image/png',
+            UTI: 'public.png',
+            dialogTitle: t('result.share.imageDialogTitle', { brand: APP_DISPLAY_NAME }),
+          }),
+        { maxDurationMs: 120_000 }
+      );
     } catch {
       showAlert(t('result.share.imageErrorTitle'), t('result.share.imageErrorBody'));
     } finally {
@@ -308,7 +317,7 @@ export default function ResultScreen() {
         showAlert(t('result.share.copiedTitle'), t('result.share.copiedBody'));
         return;
       }
-      await Share.share({ message });
+      await runWithAppLockBypass(() => Share.share({ message }), { maxDurationMs: 120_000 });
     } catch {
       showAlert(t('result.share.errorTitle'), t('result.share.errorBody'));
     }

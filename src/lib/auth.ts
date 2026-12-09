@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { makeRedirectUri } from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import i18n from '../i18n';
+import { runWithAppLockBypass } from './appLock';
 import { supabase } from './supabase';
 
 // Web で OAuth ポップアップ/リダイレクトから復帰した際のセッション完了処理
@@ -209,7 +210,10 @@ export async function linkGoogleIdentity(): Promise<{
     return { ok: false, error: i18n.t('errors.oauth.authUrlFailed') };
   }
 
-  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  const res = await runWithAppLockBypass(
+    () => WebBrowser.openAuthSessionAsync(data.url, redirectTo),
+    { maxDurationMs: 180_000 }
+  );
   if (res.type === 'cancel' || res.type === 'dismiss') {
     clearOAuthFlowPending();
     return { ok: false, cancelled: true };
@@ -266,7 +270,10 @@ export async function signInWithGoogleAccount(): Promise<{
     return { ok: false, error: i18n.t('errors.oauth.loginUrlFailed') };
   }
 
-  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  const res = await runWithAppLockBypass(
+    () => WebBrowser.openAuthSessionAsync(data.url, redirectTo),
+    { maxDurationMs: 180_000 }
+  );
   if (res.type === 'cancel' || res.type === 'dismiss') {
     clearOAuthFlowPending();
     return { ok: false, cancelled: true };

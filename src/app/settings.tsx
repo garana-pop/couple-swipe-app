@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Switch,
   ActivityIndicator,
+  Linking,
   Platform,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -14,13 +15,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useAppLock } from '../context/AppLockContext';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
+import { suppressNextAppLockReturn } from '../lib/appLock';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 
-type SettingsSectionKey = 'reminder' | 'push' | 'customQuestions' | 'account' | 'legal';
+type SettingsSectionKey = 'reminder' | 'push' | 'customQuestions' | 'appLock' | 'account' | 'legal';
 
 const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: '02:00', hour: 2, minute: 0 },
@@ -29,6 +32,31 @@ const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: '18:00', hour: 18, minute: 0 },
   { label: '22:00', hour: 22, minute: 0 },
 ];
+
+const SWITCH_WEB_THUMB_PROPS =
+  Platform.OS === 'web' ? ({ activeThumbColor: '#FFFFFF' } as Record<string, unknown>) : {};
+
+function SettingsSwitch({
+  value,
+  onValueChange,
+  disabled,
+}: {
+  value: boolean;
+  onValueChange: (nextValue: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      trackColor={{ false: COLORS.border, true: COLORS.primary }}
+      thumbColor="#FFFFFF"
+      ios_backgroundColor={COLORS.border}
+      {...SWITCH_WEB_THUMB_PROPS}
+    />
+  );
+}
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -43,7 +71,6 @@ export default function SettingsScreen() {
     accountAuth,
     dailyReminder,
     partnerNotificationEnabled,
-    pushStatus,
     skipCustomQuestionConfirm,
     setSkipCustomQuestionConfirm,
     enableDailyReminder,
@@ -54,15 +81,24 @@ export default function SettingsScreen() {
     signInWithGoogle,
   } = useApp();
 
+  const {
+    isEnabled: isAppLockEnabled,
+    isAuthenticating: appLockAuthenticating,
+    enableAppLock,
+    disableAppLock,
+  } = useAppLock();
+
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
     reminder: false,
     push: false,
     customQuestions: false,
+    appLock: false,
     account: false,
     legal: false,
   });
   const [reminderBusy, setReminderBusy] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [appLockBusy, setAppLockBusy] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
 
   const toggleSection = (key: SettingsSectionKey) => {
@@ -139,6 +175,56 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleOpenDeviceSettings = async () => {
+    try {
+      suppressNextAppLockReturn(60_000);
+      await Linking.openSettings();
+    } catch {
+      // 設定画面を開けない環境では無視
+    }
+  };
+
+  const handleToggleAppLock = async (nextValue: boolean) => {
+    if (appLockBusy || appLockAuthenticating) return;
+    setAppLockBusy(true);
+    try {
+      if (nextValue) {
+        const res = await enableAppLock();
+        if (!res.ok) {
+          if (res.reason === 'cancelled') return;
+          if (res.reason === 'not_enrolled') {
+            showConfirm(
+              t('settings.appLock.notEnrolledTitle'),
+              t('settings.appLock.notEnrolledAlertBody'),
+              t('appLock.screen.openSettingsButton'),
+              () => {
+                void handleOpenDeviceSettings();
+              }
+            );
+          } else if (res.reason === 'lockout') {
+            showAlert(t('settings.appLock.errorTitle'), t('settings.appLock.lockoutError'));
+          } else if (res.reason === 'web_unsupported') {
+            showAlert(t('settings.appLock.errorTitle'), t('settings.appLock.webUnsupported'));
+          } else {
+            showAlert(t('settings.appLock.errorTitle'), t('settings.appLock.enableFailed'));
+          }
+        }
+      } else {
+        const res = await disableAppLock();
+        if (!res.ok) {
+          if (res.reason === 'cancelled') return;
+          if (res.reason === 'lockout') {
+            showAlert(t('settings.appLock.errorTitle'), t('settings.appLock.lockoutError'));
+          } else {
+            showAlert(t('settings.appLock.errorTitle'), t('settings.appLock.disableFailed'));
+          }
+        }
+      }
+    } finally {
+      setAppLockBusy(false);
+    }
+  };
+
   const handleLinkGoogle = async () => {
     setAuthBusy(true);
     try {
@@ -189,26 +275,6 @@ export default function SettingsScreen() {
 
     void runSignIn();
   };
-
-  const pushNoticeText = (() => {
-    if (!partnerNotificationEnabled || !pushStatus) return null;
-    switch (pushStatus.status) {
-      case 'registered':
-        return null;
-      case 'expo_go_unsupported':
-        return t('settings.push.statusExpoGo');
-      case 'missing_project_id':
-        return t('settings.push.statusMissingProject');
-      case 'web_unsupported':
-        return t('settings.push.statusWeb');
-      case 'simulator_unsupported':
-        return t('settings.push.statusSimulator');
-      case 'permission_denied':
-        return t('settings.push.statusDenied');
-      default:
-        return pushStatus.message ?? t('settings.push.statusAlertFallback');
-    }
-  })();
 
   const reminderTimeText = formatTimeHHMM(dailyReminder.hour, dailyReminder.minute);
   const subscriptionsLabel =
@@ -277,16 +343,12 @@ export default function SettingsScreen() {
           <View style={styles.accordionBody}>
             <View style={styles.toggleRow}>
               <Text style={styles.toggleRowLabel}>{t('settings.reminder.toggleLabel')}</Text>
-              <Switch
+              <SettingsSwitch
                 value={dailyReminder.enabled}
                 onValueChange={handleToggleReminder}
                 disabled={reminderBusy || Platform.OS === 'web'}
-                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
-                thumbColor={dailyReminder.enabled ? COLORS.primary : '#FFFFFF'}
               />
             </View>
-
-            <Text style={styles.descText}>{t('settings.reminder.desc')}</Text>
 
             <View style={styles.timeBox}>
               <Text style={styles.timeBoxLabel}>{t('settings.reminder.timeLabel')}</Text>
@@ -382,31 +444,14 @@ export default function SettingsScreen() {
 
         {expandedSections.push && (
           <View style={styles.accordionBody}>
-            <View style={styles.toggleRow}>
+            <View style={[styles.toggleRow, styles.toggleRowLast]}>
               <Text style={styles.toggleRowLabel}>{t('settings.push.toggleLabel')}</Text>
-              <Switch
+              <SettingsSwitch
                 value={partnerNotificationEnabled}
                 onValueChange={handleTogglePartnerNotification}
                 disabled={pushBusy || Platform.OS === 'web'}
-                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
-                thumbColor={partnerNotificationEnabled ? COLORS.primary : '#FFFFFF'}
               />
             </View>
-
-            <Text style={[styles.descText, !pushNoticeText && styles.descTextLast]}>
-              {t('settings.push.desc')}
-            </Text>
-
-            {pushNoticeText ? (
-              <View style={[styles.statusBox, styles.statusBoxLast]}>
-                <Ionicons
-                  name="information-circle-outline"
-                  size={16}
-                  color={COLORS.textMuted}
-                />
-                <Text style={styles.statusBoxText}>{pushNoticeText}</Text>
-              </View>
-            ) : null}
           </View>
         )}
       </View>
@@ -462,22 +507,78 @@ export default function SettingsScreen() {
 
         {expandedSections.customQuestions && (
           <View style={styles.accordionBody}>
-            <View style={styles.toggleRow}>
+            <View style={[styles.toggleRow, styles.toggleRowLast]}>
               <Text style={styles.toggleRowLabel}>
                 {t('settings.customQuestions.confirmToggleTitle')}
               </Text>
-              <Switch
+              <SettingsSwitch
                 value={!skipCustomQuestionConfirm}
                 onValueChange={(showConfirmPopup) => {
                   void setSkipCustomQuestionConfirm(!showConfirmPopup);
                 }}
-                trackColor={{ false: COLORS.border, true: '#E6A08A' }}
-                thumbColor={!skipCustomQuestionConfirm ? COLORS.primary : '#FFFFFF'}
               />
             </View>
-            <Text style={[styles.descText, styles.descTextLast]}>
-              {t('settings.customQuestions.confirmToggleDesc')}
-            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* 2.8. アプリロック（プライバシー保護） */}
+      <View style={[styles.card, SHADOWS.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.appLock }}
+          onPress={() => toggleSection('appLock')}
+        >
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: '#EFE9E1' }]}>
+              <Ionicons name="lock-closed-outline" size={20} color={COLORS.darkCard} />
+            </View>
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.appLock.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.appLock.subtitle')}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <View
+              style={[
+                styles.statusBadge,
+                isAppLockEnabled ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  isAppLockEnabled
+                    ? styles.statusBadgeTextPositive
+                    : styles.statusBadgeTextNeutral,
+                ]}
+                numberOfLines={1}
+              >
+                {isAppLockEnabled ? t('settings.push.badgeOn') : t('settings.push.badgeOff')}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.appLock ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {expandedSections.appLock && (
+          <View style={styles.accordionBody}>
+            <View style={[styles.toggleRow, styles.toggleRowLast]}>
+              <Text style={styles.toggleRowLabel}>{t('settings.appLock.toggleLabel')}</Text>
+              <SettingsSwitch
+                value={isAppLockEnabled}
+                onValueChange={handleToggleAppLock}
+                disabled={appLockBusy || appLockAuthenticating || Platform.OS === 'web'}
+              />
+            </View>
           </View>
         )}
       </View>
@@ -541,7 +642,6 @@ export default function SettingsScreen() {
                   {accountAuth.email ? (
                     <Text style={styles.linkedEmail}>{accountAuth.email}</Text>
                   ) : null}
-                  <Text style={styles.linkedHint}>{t('settings.account.linkedHint')}</Text>
                 </View>
               </View>
             ) : (
@@ -745,6 +845,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  toggleRowLast: {
+    marginBottom: 0,
+  },
   toggleRowLabel: {
     flex: 1,
     fontSize: 13,
@@ -810,9 +913,6 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     lineHeight: 20,
     marginBottom: 14,
-  },
-  descTextLast: {
-    marginBottom: 0,
   },
   timeBox: {
     backgroundColor: COLORS.surface,
@@ -880,29 +980,9 @@ const styles = StyleSheet.create({
   presetChipTextActive: {
     color: '#FFFFFF',
   },
-  statusBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  statusBoxLast: {
-    marginBottom: 0,
-  },
-  statusBoxText: {
-    flex: 1,
-    fontSize: 12,
-    color: COLORS.text,
-    lineHeight: 19,
-  },
   linkedInfoBox: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 10,
     backgroundColor: '#F2F7F4',
     borderRadius: 14,
@@ -921,12 +1001,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: COLORS.text,
-    marginBottom: 6,
-  },
-  linkedHint: {
-    fontSize: 11.5,
-    color: '#4A7C59',
-    lineHeight: 19,
   },
   googlePrimaryBtn: {
     flexDirection: 'row',

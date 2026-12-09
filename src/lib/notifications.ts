@@ -19,6 +19,7 @@ import {
   getDailyReminderSettings,
   setDailyReminderSettings,
 } from './storage';
+import { runWithAppLockBypass } from './appLock';
 
 const DAILY_CHANNEL_ID = 'daily-reminder';
 const PARTNER_CHANNEL_ID = 'partner-activity';
@@ -94,7 +95,9 @@ async function ensureNotificationPermission(promptIfNeeded = true): Promise<bool
   if (existing.status === 'granted') return true;
   if (!promptIfNeeded) return false;
 
-  const requested = await requestPermissionsAsync();
+  const requested = await runWithAppLockBypass(() => requestPermissionsAsync(), {
+    maxDurationMs: 30_000,
+  });
   return requested.status === 'granted';
 }
 

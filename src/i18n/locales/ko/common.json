@@ -590,7 +590,6 @@
     "reminder": {
       "title": "매일 질문 리마인더",
       "subtitle": "매일 정해진 시각에 알림",
-      "desc": "매일 설정한 시간에 '오늘의 질문 3개가 도착했어요' 알림을 기기에서 보내드려요 (질문은 매일 0:00에 업데이트됩니다).",
       "timeLabel": "알림 시간",
       "errorTitle": "알림 설정 오류",
       "enableFailed": "리마인더 설정에 실패했어요.",
@@ -603,14 +602,9 @@
     "push": {
       "title": "파트너 답변 알림",
       "subtitle": "답변 완료를 실시간으로 알려드려요",
-      "desc": "파트너가 오늘의 3문항을 모두 마쳤을 때(또는 둘 다 완료해 결과가 열렸을 때) 푸시 알림을 보내드려요.",
       "statusAlertTitle": "푸시 알림 상태",
       "statusAlertFallback": "현재 환경에서는 원격 푸시 알림을 등록할 수 없어요.",
-      "statusExpoGo": "Expo Go(Android)에서는 원격 푸시 미지원 (EAS 빌드에서 자동 활성화)",
-      "statusMissingProject": "EAS 프로젝트 미연결 (eas init 후 활성화)",
       "statusWeb": "웹 브라우저에서는 푸시 알림을 사용할 수 없어요",
-      "statusSimulator": "시뮬레이터 · 에뮬레이터에서는 미지원 (실제 기기 전용)",
-      "statusDenied": "알림 권한 거부됨 (기기 설정에서 허용해 주세요)",
       "toggleLabel": "파트너가 답변을 마치면 알림",
       "badgeOn": "ON",
       "badgeOff": "OFF"
@@ -621,7 +615,6 @@
       "badgeAnon": "미연동",
       "badgeLinked": "연동됨",
       "linkedTitle": "Google 계정 연동 완료",
-      "linkedHint": "기기를 바꾸거나 앱을 재설치해도 같은 Google 계정으로 로그인하면 커플 정보와 기록을 그대로 복원할 수 있어요.",
       "anonDesc": "현재 익명 계정으로 이용 중이에요. Google 계정을 연동해 두면 기기를 바꿔도 커플 정보와 지난 답변 기록을 안전하게 이어갈 수 있어요.",
       "linkBtn": "Google 연동해서 데이터 보호하기",
       "restoreBtn": "기존 데이터 복원 (Google 로그인)",
@@ -648,8 +641,19 @@
     "customQuestions": {
       "title": "우리만의 질문 설정",
       "subtitle": "질문 생성 시 확인 팝업",
-      "confirmToggleTitle": "생성 전 \"수정 불가\" 확인 팝업 표시",
-      "confirmToggleDesc": "커스텀 질문을 만들기 전에 수정할 수 없다는 안내 팝업을 표시합니다."
+      "confirmToggleTitle": "생성 전 \"수정 불가\" 확인 팝업 표시"
+    },
+    "appLock": {
+      "title": "앱 잠금",
+      "subtitle": "생체 인증·기기 잠금으로 프라이버시 보호",
+      "toggleLabel": "앱 실행·복귀 시 잠금",
+      "webUnsupported": "웹 브라우저에서는 앱 잠금을 사용할 수 없어요(모바일 앱에서 이용 가능).",
+      "notEnrolledTitle": "기기 잠금 설정이 필요해요",
+      "notEnrolledAlertBody": "앱 잠금을 사용하려면 먼저 기기 설정에서 생체 인증(지문·얼굴 인식) 또는 화면 잠금(PIN·패턴·암호 등)을 설정해 주세요.",
+      "errorTitle": "잠금 설정 오류",
+      "enableFailed": "본인 확인이 완료되지 않아 앱 잠금을 켤 수 없었어요.",
+      "disableFailed": "본인 확인이 완료되지 않아 앱 잠금을 끌 수 없었어요.",
+      "lockoutError": "인증 시도 횟수를 초과했어요. 잠시 후 또는 기기 화면 잠금 해제 후 다시 시도해 주세요."
     }
   },
   "aiReport": {
@@ -962,6 +966,29 @@
       "forbiddenDelete": "상대가 만든 질문은 삭제할 수 없습니다. 숨기기 또는 신고를 이용해 주세요.",
       "reportRateLimited": "신고 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.",
       "generic": "처리에 실패했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "Kotaeai 잠금 해제",
+      "unlockDesc": "기기의 생체 인증 또는 화면 잠금으로 본인 확인해 주세요",
+      "enableTitle": "앱 잠금 켜기",
+      "enableDesc": "설정을 켜기 위해 본인 확인을 진행해 주세요",
+      "disableTitle": "앱 잠금 끄기",
+      "disableDesc": "설정을 끄기 위해 본인 확인을 진행해 주세요",
+      "useDevicePasscode": "기기 암호 사용"
+    },
+    "screen": {
+      "title": "잠겨 있어요",
+      "subtitle": "생체 인증 또는 기기 화면 잠금으로 계속할 수 있어요",
+      "unlockButton": "잠금 해제",
+      "authenticating": "인증 중...",
+      "cancelledHint": "인증이 취소되었어요. 아래 버튼을 눌러 다시 시도해 주세요.",
+      "lockoutHint": "인증 시도 횟수를 초과했어요. 잠시 후 다시 시도하거나 기기 암호로 해제해 주세요.",
+      "notEnrolledHint": "기기에 화면 잠금(생체 인증·PIN 등)이 설정되어 있지 않아 잠금을 해제할 수 없어요. 기기 설정에서 잠금을 설정하거나 앱 잠금을 끄고 열어 주세요.",
+      "failedHint": "인증에 실패했어요. 다시 시도해 주세요.",
+      "openSettingsButton": "기기 설정 열기",
+      "disableAndOpenButton": "앱 잠금 끄고 열기"
     }
   }
 }

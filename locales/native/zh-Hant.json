@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
     "CFBundleName": "Kotaeai",
-    "NSCameraUsageDescription": "允許 Kotaeai 存取相機，僅用於掃描伴侶的邀請或重新配對 QR Code。相機畫面不會被儲存或上傳。"
+    "NSCameraUsageDescription": "允許 Kotaeai 存取相機，僅用於掃描伴侶的邀請或重新配對 QR Code。相機畫面不會被儲存或上傳。",
+    "NSFaceIDUsageDescription": "允許 Kotaeai 使用 Face ID 解鎖應用程式並保護隱私。生物辨識資料僅於本機處理，不會傳送至伺服器。"
   },
   "android": {
     "app_name": "Kotaeai"

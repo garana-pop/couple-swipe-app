@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
     "CFBundleName": "Kotaeai",
-    "NSCameraUsageDescription": "允许 Kotaeai 访问相机，仅用于扫描伴侣的邀请或重新绑定二维码。相机画面不会被保存或上传。"
+    "NSCameraUsageDescription": "允许 Kotaeai 访问相机，仅用于扫描伴侣的邀请或重新绑定二维码。相机画面不会被保存或上传。",
+    "NSFaceIDUsageDescription": "允许 Kotaeai 使用面容 ID 解锁应用并保护隐私。生物识别数据仅在本地处理，不会上传到服务器。"
   },
   "android": {
     "app_name": "Kotaeai"

@@ -590,7 +590,6 @@
     "reminder": {
       "title": "每日問題提醒",
       "subtitle": "每天定時提醒",
-      "desc": "每天在設定的時間透過裝置提醒你「今天的 3 個問題已送達」（題目每日 0:00 更新）。",
       "timeLabel": "提醒時間",
       "errorTitle": "通知設定錯誤",
       "enableFailed": "無法啟用每日提醒。",
@@ -603,14 +602,9 @@
     "push": {
       "title": "伴侶回答通知",
       "subtitle": "對方完成作答時即時推播提醒",
-      "desc": "當伴侶回答完今日的 3 個問題（或雙方都完成並解鎖結果）時，即時推播通知你。",
       "statusAlertTitle": "推播通知狀態",
       "statusAlertFallback": "目前環境無法註冊遠端推播通知。",
-      "statusExpoGo": "Expo Go（Android）不支援遠端推播（於 EAS 開發版本自動啟用）",
-      "statusMissingProject": "尚未設定 EAS 專案（執行 eas init 後啟用）",
       "statusWeb": "網頁瀏覽器不支援推播通知",
-      "statusSimulator": "模擬器不支援推播通知（僅限實體裝置）",
-      "statusDenied": "通知權限已拒絕（請至裝置設定開啟）",
       "toggleLabel": "伴侶完成作答時通知",
       "badgeOn": "開啟",
       "badgeOff": "關閉"
@@ -621,7 +615,6 @@
       "badgeAnon": "未連結",
       "badgeLinked": "已連結",
       "linkedTitle": "已連結 Google 帳號",
-      "linkedHint": "更換手機或重新安裝 App 時，只要登入同一個 Google 帳號即可復原配對與回答紀錄。",
       "anonDesc": "目前使用匿名帳號。建議先連結 Google 帳號，換機時就能完整保留配對資訊與所有回答紀錄。",
       "linkBtn": "連結 Google 帳號保護資料",
       "restoreBtn": "換機後復原資料（Google 登入）",
@@ -648,8 +641,19 @@
     "customQuestions": {
       "title": "自訂題目設定",
       "subtitle": "建立前的確認視窗",
-      "confirmToggleTitle": "建立前顯示「不可編輯」確認提示",
-      "confirmToggleDesc": "建立自訂題目前彈出提醒，確認送出後無法修改。"
+      "confirmToggleTitle": "建立前顯示「不可編輯」確認提示"
+    },
+    "appLock": {
+      "title": "應用程式鎖",
+      "subtitle": "透過生物辨識或裝置鎖定保護隱私",
+      "toggleLabel": "啟動或返回應用程式時鎖定",
+      "webUnsupported": "網頁瀏覽器不支援應用程式鎖（請於手機 App 使用）。",
+      "notEnrolledTitle": "需先設定裝置螢幕鎖定",
+      "notEnrolledAlertBody": "若要使用應用程式鎖，請先在裝置設定中啟用生物辨識（指紋/Face ID）或螢幕鎖定（PIN 碼、圖形或密碼）。",
+      "errorTitle": "應用程式鎖設定錯誤",
+      "enableFailed": "未能完成身分驗證，無法開啟應用程式鎖。",
+      "disableFailed": "未能完成身分驗證，無法關閉應用程式鎖。",
+      "lockoutError": "驗證失敗次數過多，請稍後再試或使用裝置密碼解鎖。"
     }
   },
   "aiReport": {
@@ -962,6 +966,29 @@
       "forbiddenDelete": "無法刪除伴侶建立的題目，請使用隱藏或檢舉功能。",
       "reportRateLimited": "檢舉次數已達上限，請稍後再試。",
       "generic": "操作失敗，請檢查網路連線後重試。"
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "解鎖 Kotaeai",
+      "unlockDesc": "請透過生物辨識或裝置螢幕鎖定驗證身分",
+      "enableTitle": "開啟應用程式鎖",
+      "enableDesc": "請驗證身分以開啟應用程式鎖",
+      "disableTitle": "關閉應用程式鎖",
+      "disableDesc": "請驗證身分以關閉應用程式鎖",
+      "useDevicePasscode": "使用裝置密碼"
+    },
+    "screen": {
+      "title": "應用程式已鎖定",
+      "subtitle": "請透過生物辨識或裝置螢幕鎖定解鎖以繼續",
+      "unlockButton": "解鎖",
+      "authenticating": "驗證中...",
+      "cancelledHint": "已取消驗證。請點擊下方按鈕重試。",
+      "lockoutHint": "驗證失敗次數過多，請稍後再試或使用裝置密碼解鎖。",
+      "notEnrolledHint": "此裝置尚未設定螢幕鎖定或生物辨識，無法進行解鎖。請在裝置設定中重新啟用鎖定，或關閉應用程式鎖後開啟。",
+      "failedHint": "驗證失敗，請再試一次。",
+      "openSettingsButton": "開啟裝置設定",
+      "disableAndOpenButton": "關閉應用程式鎖並開啟"
     }
   }
 }

@@ -84,6 +84,12 @@
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Kotaeai to use Face ID to unlock the app and protect your privacy."
+        }
       ]
     ],
     "extra": {

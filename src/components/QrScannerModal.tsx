@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { COLORS, SHADOWS } from '../constants/theme';
+import { runWithAppLockBypass, suppressNextAppLockReturn } from '../lib/appLock';
 import { parsePairingQrPayload } from '../lib/qrPairing';
 
 type ScannerPhase = 'scanning' | 'invalid' | 'joining' | 'join_error' | 'camera_error';
@@ -111,7 +112,7 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
     if (requestingPermission) return;
     setRequestingPermission(true);
     try {
-      await requestPermission();
+      await runWithAppLockBypass(() => requestPermission(), { maxDurationMs: 30_000 });
     } finally {
       if (mountedRef.current) {
         setRequestingPermission(false);
@@ -121,6 +122,7 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
 
   const handleOpenSettings = async () => {
     try {
+      suppressNextAppLockReturn(60_000);
       await Linking.openSettings();
     } catch {
       // 設定画面を開けない環境では何もしない

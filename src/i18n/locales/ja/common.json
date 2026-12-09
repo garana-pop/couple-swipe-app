@@ -590,7 +590,6 @@
     "reminder": {
       "title": "毎日の質問リマインダー",
       "subtitle": "毎日決まった時刻にお知らせ",
-      "desc": "毎日決まった時刻に「今日の3問が届きました」と端末からお知らせします（質問は毎日 0:00 に更新されます）。",
       "timeLabel": "通知する時刻",
       "errorTitle": "通知設定エラー",
       "enableFailed": "リマインダーの設定に失敗しました。",
@@ -603,14 +602,9 @@
     "push": {
       "title": "パートナーの回答通知",
       "subtitle": "回答完了をリアルタイムでお知らせ",
-      "desc": "パートナーが今日の3問に回答し終えたタイミング（または2人揃って結果がひらいたタイミング）でプッシュ通知をお届けします。",
       "statusAlertTitle": "プッシュ通知の状態",
       "statusAlertFallback": "現在の環境ではリモートプッシュ通知を登録できませんでした。",
-      "statusExpoGo": "Expo Go (Android) ではリモートプッシュ非対応です（EAS 開発ビルドで自動有効化）",
-      "statusMissingProject": "EAS プロジェクト未設定（eas init 後に有効化）",
       "statusWeb": "Web ブラウザではプッシュ通知を利用できません",
-      "statusSimulator": "シミュレータ／エミュレータでは利用できません（実機のみ）",
-      "statusDenied": "通知が拒否されています（端末の設定から許可してください）",
       "toggleLabel": "パートナーが回答し終えたら通知する",
       "badgeOn": "ON",
       "badgeOff": "OFF"
@@ -621,7 +615,6 @@
       "badgeAnon": "未連携",
       "badgeLinked": "連携済み",
       "linkedTitle": "Google アカウント連携済み",
-      "linkedHint": "機種変更やアプリ再インストール時も、同じ Google アカウントで復元ログインするとペアと履歴を引き継げます。",
       "anonDesc": "現在は匿名アカウントで利用中です。Google アカウントと連携しておくと、ペア情報や過去の回答履歴をそのまま保持したまま機種変更できます。",
       "linkBtn": "Google と連携してデータを保護する",
       "restoreBtn": "機種変更後のデータ復元（Google ログイン）",
@@ -648,8 +641,19 @@
     "customQuestions": {
       "title": "二人の質問の設定",
       "subtitle": "作成時の確認ポップアップ",
-      "confirmToggleTitle": "作成前に「編集不可」の確認を表示する",
-      "confirmToggleDesc": "カスタム質問を作成する前に、編集できない旨の確認ポップアップを表示します。"
+      "confirmToggleTitle": "作成前に「編集不可」の確認を表示する"
+    },
+    "appLock": {
+      "title": "アプリロック",
+      "subtitle": "生体認証・端末ロックでプライバシー保護",
+      "toggleLabel": "アプリ起動・復帰時にロックする",
+      "webUnsupported": "Web ブラウザではアプリロックを利用できません。\nスマートフォンアプリでご利用いただけます。",
+      "notEnrolledTitle": "端末のロック設定が必要です",
+      "notEnrolledAlertBody": "アプリロックを使うには、端末の設定で生体認証（指紋・顔認証）または画面ロック（PIN・パターン・パスコード等）を有効にしてください。",
+      "errorTitle": "ロック設定エラー",
+      "enableFailed": "本人確認を完了できなかったため、アプリロックを有効にできませんでした。",
+      "disableFailed": "本人確認を完了できなかったため、アプリロックを解除できませんでした。",
+      "lockoutError": "認証の試行回数が上限に達しました。しばらく待ってから、または端末の画面ロック解除後にお試しください。"
     }
   },
   "aiReport": {
@@ -962,6 +966,29 @@
       "forbiddenDelete": "相手が作成した質問は削除できません。メニューから非表示または通報をご利用ください。",
       "reportRateLimited": "通報回数の上限に達しました。時間をおいてお試しください。",
       "generic": "処理に失敗しました。通信環境をご確認のうえ再度お試しください。"
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "Kotaeai のロックを解除",
+      "unlockDesc": "端末の生体認証または画面ロックで本人確認してください",
+      "enableTitle": "アプリロックを有効にする",
+      "enableDesc": "設定をオンにするために本人確認を行ってください",
+      "disableTitle": "アプリロックを無効にする",
+      "disableDesc": "設定をオフにするために本人確認を行ってください",
+      "useDevicePasscode": "パスコードを使用"
+    },
+    "screen": {
+      "title": "ロックされています",
+      "subtitle": "生体認証または端末の画面ロックで再開できます",
+      "unlockButton": "ロックを解除する",
+      "authenticating": "認証中...",
+      "cancelledHint": "認証がキャンセルされました。下のボタンからもう一度お試しください。",
+      "lockoutHint": "認証の試行回数が上限に達しました。しばらく待ってから、または端末のパスコードで解除してください。",
+      "notEnrolledHint": "端末の画面ロック（生体認証・PINなど）が未設定のためロックを解除できません。端末の設定でロックを有効にするか、アプリロックをOFFにして開いてください。",
+      "failedHint": "認証に失敗しました。もう一度お試しください。",
+      "openSettingsButton": "端末の設定を開く",
+      "disableAndOpenButton": "アプリロックをOFFにして開く"
     }
   }
 }

@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import i18n, { getCurrentLocale } from '../i18n';
 import type { SupportedLocale } from '../i18n/locale';
 import { showAlert } from './alert';
+import { runWithAppLockBypass, suppressNextAppLockReturn } from './appLock';
 
 export const APP_DISPLAY_NAME = 'Kotaeai';
 export const APP_SHORT_NAME = 'Kotaeai';
@@ -112,11 +113,12 @@ export async function openExternalLink(url: string, label: string): Promise<void
     ) {
       const canOpen = await Linking.canOpenURL(url);
       if (canOpen) {
+        suppressNextAppLockReturn(60_000);
         await Linking.openURL(url);
         return;
       }
     }
-    await WebBrowser.openBrowserAsync(url);
+    await runWithAppLockBypass(() => WebBrowser.openBrowserAsync(url), { maxDurationMs: 120_000 });
   } catch {
     showAlert(
       i18n.t('links.openErrorTitle'),

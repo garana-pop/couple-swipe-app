@@ -590,7 +590,6 @@
     "reminder": {
       "title": "每日问答提醒",
       "subtitle": "每天定时提醒",
-      "desc": "每天在设定的时间通过本机通知提醒你“今日 3 题已送达”（题目每日 0:00 更新）。",
       "timeLabel": "提醒时间",
       "errorTitle": "通知设置出错",
       "enableFailed": "开启每日提醒失败。",
@@ -603,14 +602,9 @@
     "push": {
       "title": "伴侣答题通知",
       "subtitle": "对方答完时实时推送提醒",
-      "desc": "当伴侣完成今日 3 题（或双方完成、结果揭晓）时，向你发送推送通知。",
       "statusAlertTitle": "推送通知状态",
       "statusAlertFallback": "当前环境无法注册远程推送通知。",
-      "statusExpoGo": "Expo Go（Android）不支持远程推送（正式版 / EAS 构建将自动启用）",
-      "statusMissingProject": "未配置 EAS 项目（执行 eas init 后启用）",
       "statusWeb": "网页浏览器暂不支持推送通知",
-      "statusSimulator": "模拟器不支持推送通知（仅限真机）",
-      "statusDenied": "通知权限已被拒绝（请在系统设置中开启）",
       "toggleLabel": "伴侣完成作答时通知",
       "badgeOn": "开启",
       "badgeOff": "关闭"
@@ -621,7 +615,6 @@
       "badgeAnon": "未绑定",
       "badgeLinked": "已绑定",
       "linkedTitle": "已绑定 Google 账号",
-      "linkedHint": "更换手机或重装应用时，使用同一个 Google 账号登录即可找回配对与历史记录。",
       "anonDesc": "当前为匿名账号。绑定 Google 账号后，换机或重装应用时可完整保留配对信息与历史回答记录。",
       "linkBtn": "绑定 Google 账号保护数据",
       "restoreBtn": "恢复已有数据（Google 登录）",
@@ -648,8 +641,19 @@
     "customQuestions": {
       "title": "自定义问题设置",
       "subtitle": "创建前的确认弹窗",
-      "confirmToggleTitle": "创建前显示“不可编辑”确认提示",
-      "confirmToggleDesc": "创建自定义问题前弹出提醒，确认提交后无法修改。"
+      "confirmToggleTitle": "创建前显示“不可编辑”确认提示"
+    },
+    "appLock": {
+      "title": "应用锁",
+      "subtitle": "通过生物识别或设备锁保护隐私",
+      "toggleLabel": "启动或返回应用时锁定",
+      "webUnsupported": "网页浏览器不支持应用锁（请在手机客户端中使用）。",
+      "notEnrolledTitle": "需要先设置设备锁屏",
+      "notEnrolledAlertBody": "要使用应用锁，请先在设备设置中开启生物识别（指纹/面容 ID）或屏幕锁（PIN 码、图案或密码）。",
+      "errorTitle": "应用锁设置错误",
+      "enableFailed": "未完成身份验证，无法开启应用锁。",
+      "disableFailed": "未完成身份验证，无法关闭应用锁。",
+      "lockoutError": "验证失败次数过多，请稍后再试，或使用设备锁屏密码解锁。"
     }
   },
   "aiReport": {
@@ -962,6 +966,29 @@
       "forbiddenDelete": "无法删除伴侣创建的问题，请使用隐藏或举报功能。",
       "reportRateLimited": "举报次数已达上限，请稍后再试。",
       "generic": "操作失败，请检查网络连接后重试。"
+    }
+  },
+  "appLock": {
+    "prompts": {
+      "unlockTitle": "解锁 Kotaeai",
+      "unlockDesc": "请使用生物识别或设备屏幕锁验证身份",
+      "enableTitle": "开启应用锁",
+      "enableDesc": "请验证身份以开启应用锁",
+      "disableTitle": "关闭应用锁",
+      "disableDesc": "请验证身份以关闭应用锁",
+      "useDevicePasscode": "使用设备密码"
+    },
+    "screen": {
+      "title": "应用已锁定",
+      "subtitle": "请使用生物识别或设备屏幕锁解锁后继续",
+      "unlockButton": "解锁",
+      "authenticating": "正在验证...",
+      "cancelledHint": "已取消验证。请点击下方按钮重试。",
+      "lockoutHint": "验证失败次数过多，请稍后再试或使用设备密码解锁。",
+      "notEnrolledHint": "当前设备未设置屏幕锁或生物识别，无法完成解锁。请在设备设置中重新开启锁屏保护，或关闭应用锁后进入。",
+      "failedHint": "验证失败，请重试。",
+      "openSettingsButton": "打开设备设置",
+      "disableAndOpenButton": "关闭应用锁并进入"
     }
   }
 }

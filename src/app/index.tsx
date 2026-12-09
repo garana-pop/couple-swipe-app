@@ -21,6 +21,7 @@ import * as ExpoLinking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useAppLock } from '../context/AppLockContext';
 import { KotaeaiLogo } from '../components/KotaeaiLogo';
 import { CoupleTreeView } from '../components/CoupleTreeView';
 import { PairingQrModal } from '../components/PairingQrModal';
@@ -31,6 +32,7 @@ import { COLORS, SHADOWS } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
+import { runWithAppLockBypass } from '../lib/appLock';
 import {
   APP_DISPLAY_NAME,
   extractInviteCodeFromUrl,
@@ -45,6 +47,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const storeName = getStoreName();
+  const { isOverlayVisible: isAppLockOverlayVisible } = useAppLock();
 
   const {
     isInitialized,
@@ -185,7 +188,7 @@ export default function HomeScreen() {
         showAlert(t('home.inviteShare.copiedTitle'), t('home.inviteShare.copiedBody'));
         return;
       }
-      await Share.share({ message });
+      await runWithAppLockBypass(() => Share.share({ message }), { maxDurationMs: 120_000 });
     } catch {
       showAlert(t('home.inviteShare.errorTitle'), t('home.inviteShare.errorBody'));
     }
@@ -467,7 +470,10 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.outerContainer}>
-      <TutorialModal visible={isTutorialVisible} onClose={completeTutorial} />
+      <TutorialModal
+        visible={isTutorialVisible && !isAppLockOverlayVisible}
+        onClose={completeTutorial}
+      />
 
       <Stack.Screen
         options={{

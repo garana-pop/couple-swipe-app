@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
     "CFBundleName": "Kotaeai",
-    "NSCameraUsageDescription": "파트너의 초대 QR 코드 및 재연결 QR 코드를 스캔하기 위해 카메라에 접근합니다. 촬영 영상이나 사진은 저장되거나 전송되지 않습니다."
+    "NSCameraUsageDescription": "파트너의 초대 QR 코드 및 재연결 QR 코드를 스캔하기 위해 카메라에 접근합니다. 촬영 영상이나 사진은 저장되거나 전송되지 않습니다.",
+    "NSFaceIDUsageDescription": "앱 잠금을 해제하고 프라이버시를 보호하기 위해 Face ID를 사용합니다. 생체 정보는 기기 내에서만 처리되며 외부로 전송되지 않습니다."
   },
   "android": {
     "app_name": "Kotaeai"

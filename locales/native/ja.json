@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Kotaeai",
     "CFBundleName": "Kotaeai",
-    "NSCameraUsageDescription": "パートナーの招待QRコードや再連携QRコードを読み取るためにカメラを使用します。映像や画像は保存・送信されません。"
+    "NSCameraUsageDescription": "パートナーの招待QRコードや再連携QRコードを読み取るためにカメラを使用します。映像や画像は保存・送信されません。",
+    "NSFaceIDUsageDescription": "アプリロックを解除してプライバシーを保護するために Face ID を使用します。生体認証データは端末内でのみ処理され、外部には送信されません。"
   },
   "android": {
     "app_name": "Kotaeai"
