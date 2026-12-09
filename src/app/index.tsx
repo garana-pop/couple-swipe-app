@@ -1090,7 +1090,7 @@ export default function HomeScreen() {
                 }}
               >
                 <View style={styles.menuItemIconBox}>
-                  <Ionicons name="notifications-outline" size={20} color="#5C504A" />
+                  <Ionicons name="settings-outline" size={20} color="#5C504A" />
                 </View>
                 <View style={styles.menuItemTextBox}>
                   <Text style={styles.menuItemTitle}>{t('home.menu.settingsTitle')}</Text>
