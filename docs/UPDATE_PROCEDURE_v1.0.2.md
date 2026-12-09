@@ -2,8 +2,8 @@
 
 - **実施予定日**: 2026年12月9日（水）
 - **対象バージョン**: `1.0.2`（`versionCode: 10` 予定 ※EAS `autoIncrement` で採番）
-- **対象 Git コミット**: `cb0b8c1` 〜 最新 `main`（＋ 12/9 までの追加改善を随時反映）
-- **位置づけ**: 14日間クローズドテスト中の **第2回アップデート**（UI/UXの洗練・通知設定の改善・通信と応答性の最適化）
+- **対象 Git コミット**: `cb0b8c1` 〜 最新 `main`（`5661acf`＋バージョン更新コミット）
+- **位置づけ**: 14日間クローズドテスト中の **第2回アップデート**（質問180問拡充・ふたり専用カスタム質問機能追加・UI/UXの洗練・セキュリティ強化 v2・通知/共有/応答性の最適化）
 - **運用メモ**: このドキュメントは **生きた手順書（ドラフト）** です。12/9 のビルド・提出までに機能改善や修正を行うたびに、「0. 変更・改善ログ」「3. リリースノート」「4. 確認チェックリスト」「5. テスター案内文」「6. 申請用メモ」を随時追記・更新します。
 
 ---
@@ -19,24 +19,26 @@
 | 2026/12/03 | `b049b48` | UI/UX改善 | **過去の回答比較画面**: 画面下部の「← 戻る」を「← ホームへ戻る」へ変更し、どの経路から遷移してもホームへ戻れるよう改善 |
 | 2026/12/03 | `23b0354` | UI/UX改善 | **毎日 0:00 更新の明記（全8言語対応）**: 設定画面リマインダー説明、ホーム画面の「今日の3問」日付サブタイトル＆双方回答完了時のボタン下案内、当日結果画面の下部案内、チュートリアル Step 1 に毎日 0:00 更新であることを明記 |
 | 2026/12/05 | `d504502` | 共有・導線改善 | **招待＆結果の控えめ1タップ共有（全8言語対応）**: ホーム画面の招待コード横に控えめな共有アイコンボタンを追加＆メニュー「招待コードを共有」を1タップ共有化（招待コード＋ストア URL 付き）。結果画面のテキストシェアにストア URL を追記し、「一致率カードをシェアする」横に控えめな1タップテキスト共有アイコンを追加（あわせて LP・ASO 文面も整備） |
-| 2026/12/05 | 本コミット | 共有・導線・評価 | **一致率カードのワンタップ画像シェア（`react-native-view-shot` + `expo-sharing`）**: 結果画面のシェアモーダルから、プライバシー配慮の一致率カードを PNG 画像としてそのまま OS 共有シートへ1タップ送信可能に（Web はテキスト共有へ安全フォールバック） |
-| 2026/12/05 | 本コミット | オンボーディング | **招待リンクのディープリンク自動入力（`?code=XXXX`）**: `couple-swipe-app://?code=XXXX` および LP 招待リンク（`https://garana-pop.github.io/couple-swipe-app/?code=XXXX` → Android Intent ハンドオフ）から起動すると招待コード欄へ自動入力され、控えめな案内を表示（全8言語対応） |
-| 2026/12/05 | 本コミット | ASO・評価 | **インアプリレビュー誘導（`expo-store-review`）**: 連続 **5日・30日・100日** 達成時の当日結果表示直後に、OS 標準インアプリレビューをマイルストーンごとに最大1回だけ控えめに案内（`app.json` に `playStoreUrl` 設定済み） |
-| 2026/12/08 | 本コミット | コンテンツ拡充 | **質問を120問→180問へ拡充（全8言語対応）**: ライトな好みから季節イベント・恋愛・コミュニケーション・将来観まで60問（`q121`〜`q180`）を新規追加し、AIレポート用サーバー辞書（`bundledQuestions.ts`）および出題上限拡張マイグレーション（`20261208000000_expand_bundled_questions_180.sql`）を更新 |
-| （追記欄） | `TBD` | — | *12/9 までに追加した改善・修正をここに追記* |
+| 2026/12/05 | `ed85864` | 共有・導線・評価 | **一致率カードのワンタップ画像シェア（`react-native-view-shot` + `expo-sharing`）**: 結果画面のシェアモーダルから、プライバシー配慮の一致率カードを PNG 画像としてそのまま OS 共有シートへ1タップ送信可能に（Web はテキスト共有へ安全フォールバック） |
+| 2026/12/05 | `ed85864` | オンボーディング | **招待リンクのディープリンク自動入力（`?code=XXXX`）**: `couple-swipe-app://?code=XXXX` および LP 招待リンク（`https://garana-pop.github.io/couple-swipe-app/?code=XXXX` → Android Intent ハンドオフ）から起動すると招待コード欄へ自動入力され、控えめな案内を表示（全8言語対応） |
+| 2026/12/05 | `ed85864` | ASO・評価 | **インアプリレビュー誘導（`expo-store-review`）**: 連続 **5日・30日・100日** 達成時の当日結果表示直後に、OS 標準インアプリレビューをマイルストーンごとに最大1回だけ控えめに案内（`app.json` に `playStoreUrl` 設定済み） |
+| 2026/12/08 | `5661acf` | コンテンツ拡充 | **質問を120問→180問へ拡充（全8言語対応）**: ライトな好みから季節イベント・恋愛・コミュニケーション・将来観まで60問（`q121`〜`q180`）を新規追加し、AIレポート用サーバー辞書（`bundledQuestions.ts`）および出題上限拡張マイグレーション（`20261208000000_expand_bundled_questions_180.sql`）を更新 |
+| 2026/12/09 | `5661acf` | 新機能・UGC | **ふたり専用カスタム質問機能（プレミアム限定・全8言語対応）**: オリジナルの4択質問を作成し公開日（今日〜来月末）を指定してパートナーとだけ答え合える機能を追加。作成前確認ポップアップ（次回以降非表示＋設定画面トグル）、シークレットロック、AI相性診断への安全統合（4層防御・SAFETY時自動フォールバック）、Google Play UGC対応（利用規約同意・非表示・削除・通報・ブロック＆ペア解除）を実装 |
+| 2026/12/09 | `5661acf` | UI/UX・セキュリティ | **AI診断・履歴UI洗練 ＆ セキュリティ強化 v2**: AIレポートのペア相性タイプ表示と履歴画面の余白・導線を整理。あわせて権限剥奪・招待コード総当たり制限・PKCE認証強制・`android.allowBackup: false`・CSP適用などセキュリティ v2 を実装 |
 
 ---
 
 ## 1. 事前準備：ビルド作成とサーバー状態確認
 
 ### 1-1. リリース前チェック＆ビルド手順（12/9 前日〜当日）
-- [ ] 追加改善・修正のコミットがすべて `main` に反映済み
-- [ ] `app.json`（`expo.version`）および `package.json`（`version`）を `"1.0.2"` へ更新してコミット・プッシュ
-- [ ] ローカル品質チェックがすべて通過：
+- [x] 追加改善・修正のコミットがすべて `main` に反映済み（`5661acf`）
+- [x] `app.json`（`expo.version`）および `package.json`（`version`）を `"1.0.2"` へ更新してコミット・プッシュ
+- [x] ローカル品質チェックがすべて通過：
   ```bash
   npx tsc --noEmit
   npx expo lint
   npm run check:i18n
+  npm run check:store-i18n
   ```
 - [ ] EAS 本番 AAB ビルドを実行：
   ```bash
@@ -56,18 +58,13 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 - **`.aab` ダウンロード URL**: `TBD`
 - **EAS ビルドログ**: `TBD`
 
-### 1-4. バックエンド（Supabase）の状態（2026/12/05 本番実測確認済み）
-- [x] DB マイグレーション `20261202000000_security_hardening.sql` 本番適用済み確認（2026/12/05 Supabase `list_migrations` で確認）
-- [x] DB マイグレーション `20261202000001_scale_query_optimization.sql` 本番適用済み確認（2026/12/05 Supabase `list_migrations` で確認）
-- [x] Edge Functions 4関数すべて `ACTIVE` かつローカル最新コードと完全一致を確認（2026/12/05 実測：`generate-ai-report` v17 / `notify-partner-answered` v9 / `revenuecat-webhook` v8 / `sync-subscription` v7、いずれも 2026/12/02 20:24〜20:26 JST デプロイ済み）
-- **補足（稼働・容量チェック 2026/12/05 時点）**: `pg_cron` ジョブ `cleanup-inactive-pairs-weekly` は `active: true` で稼働中。DB 使用量は `13 MB / 500 MB`、Security / Performance Advisor ともに `ERROR` 0 件。
-- **補足（パートナー回答通知トグル・共有／レビュー／ディープリンクについて）**: `b049b48` の ON/OFF トグルは既存 RPC を利用し、1タップ画像シェア（`react-native-view-shot` / `expo-sharing`）・招待ディープリンク自動入力・インアプリレビュー（`expo-store-review`）はいずれもクライアント完結（12/9 の EAS 本番 AAB ビルドに自動同梱）です。
-- [ ] **セキュリティ強化 v2 ＆ 質問180問拡張の反映（詳細手順は [SECURITY_DEPLOY_CHECKLIST.md](./SECURITY_DEPLOY_CHECKLIST.md) を参照）**:
-  - [ ] Edge Functions 4関数を再デプロイ（`generate-ai-report`※180問版 `bundledQuestions.ts` 同梱 / `notify-partner-answered` / `revenuecat-webhook` / `sync-subscription`）
-  - [ ] DB マイグレーション `supabase/migrations/20261205000000_security_hardening_v2.sql` → `supabase/migrations/20261208000000_expand_bundled_questions_180.sql` を `v1.0.2` 配信と合わせて順に適用（※`v1.0.1` 端末に `q121`〜`q180` が出題されないよう、`v1.0.2` 配信後に適用）
-  - [ ] `web-legal/`（`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認
-  - [ ] （本番一般公開時）Supabase Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定
-- ※ 今後の追加改善で DB スキーマや Edge Function を変更した場合は、この欄に適用チェック項目を追記してください。
+### 1-4. バックエンド（Supabase）の状態（2026/12/09 本番適用・検証済み）
+- [x] DB マイグレーション `20261202000000_security_hardening.sql` / `20261202000001_scale_query_optimization.sql` 本番適用済み
+- [x] **Edge Functions 4関数 本番再デプロイ完了（2026/12/09）**: `generate-ai-report`（180問版 `bundledQuestions.ts` 同梱・カスタム質問4層安全防御・SAFETY自動フォールバック含む）／`notify-partner-answered`／`revenuecat-webhook`／`sync-subscription` すべて `ACTIVE` 確認済み
+- [x] **DB マイグレーション適用＆検証完了（2026/12/09）**: `20261205000000_security_hardening_v2.sql` および `20261209000000_custom_questions_and_ugc.sql` を本番適用済み。保護対象 11 テーブルの直接権限 0 件・新規カスタム質問 RPC 8 本確認・Security Advisor `ERROR` 0 件・トランザクションロールバックによる 10 シナリオ自動検証全通過
+- [ ] **【v1.0.2 配信後に実施】DB マイグレーション `20261208000000_expand_bundled_questions_180.sql` の適用**: `v1.0.1` 端末に未同梱の `q121`〜`q180` が出題されないよう、`v1.0.2` が Google Play で審査通過・配信開始された直後に適用する
+- [ ] `web-legal/`（日英利用規約 UGC 改定・プライバシーポリシー・`account-deletion.js` / `invite-banner.js`・CSP・PKCE）の GitHub Pages 反映確認
+- [ ] （本番一般公開時）Supabase Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定
 
 ---
 
@@ -93,11 +90,16 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
    - もし言語ごとにタブが分かれている場合は、下の個別ブロックを対応する言語欄に貼り付けてください（全言語 500 文字以内に収めています）。
    - ※ 12/9 までに追加改善を行った場合は、貼り付け前にセクション3の文面を更新してください。
 
-### Step 4: 審査に送信する
-1. 画面右下の **「次へ」** をクリック。
-2. 警告やエラーがないか確認し、**「保存」** → **「公開の概要に移動」** をクリック。
-3. **「審査に送信」** をクリックして完了！
-4. 念のためクローズドテストの **オプトイン済みテスター数が 12 名以上** 維持されていることも確認しておく。
+### Step 4: UGC / コンテンツレーティング / データセーフティ確認 ＆ 審査に送信する
+1. **【今回の重要追記】ふたり専用カスタム質問（UGC）導入に伴うストア申告更新**:
+   - 左メニュー **「アプリのコンテンツ」** から以下を確認・更新する（詳細は [STORE_LISTING.md](./STORE_LISTING.md) 参照）：
+     - **コンテンツレーティング（IARC）**: ユーザー間コンテンツ共有（パートナー間限定テキスト質問）の設問を更新し再計算・適用
+     - **データセーフティ**: 「ユーザー生成コンテンツ（カスタム質問・回答・通報情報）」の収集・暗号化送信・削除対応を追記して保存
+     - **AI 生成コンテンツ**: 不適切表現の報告・除外・ブロック手段（アプリ内通報・非表示・ブロック解除）ありとして確認
+2. クローズドテストリリース画面に戻り、右下の **「次へ」** をクリック。
+3. 警告やエラーがないか確認し、**「保存」** → **「公開の概要に移動」** をクリック。
+4. **「審査に送信」** をクリックして完了！
+5. 念のためクローズドテストの **オプトイン済みテスター数が 12 名以上** 維持されていることも確認しておく。
 
 ---
 
@@ -107,68 +109,68 @@ C:\Dev\couple-swipe-app\builds\android\kotaeai-v1.0.2-vc10-TBD.aab
 
 ```xml
 <ja-JP>
-v1.0.2 の主な改善内容：
-・質問を120問から180問へ大幅拡充！好み・恋愛・イベントなど60問を追加
-・ホーム画面の配色を調整し「今日の3問」をより見やすく改善
-・毎日 0:00 の質問更新を各画面に明記し、リマインダー時刻変更とパートナー通知 ON/OFF トグル化を実施
-・一致率カードのワンタップ画像シェアに対応し、招待リンク（?code=）からのコード自動入力も追加
-・連続達成時のアプリ評価案内を追加し、履歴の導線と通信処理も最適化
+v1.0.2 の主なアップデート：
+・質問を120問→180問へ大幅拡充！趣味・恋愛・イベントなど60問を追加
+・【プレミアム新機能】公開日を設定してパートナーとだけ4択質問を出し合える「ふたり専用質問」を追加（AI相性診断にも反映）
+・一致率カードの1タップ画像シェアと招待リンク（?code=）自動入力に対応
+・毎日0:00更新の明記、リマインダー時刻変更、パートナー通知ON/OFFトグル化
+・ホーム/履歴/AI診断画面の視認性向上とセキュリティ・同期性能を強化
 </ja-JP>
 <en-US>
 What's new in v1.0.2:
-- Expanded the question bank from 120 to 180 questions (+60 fun & deeper prompts!)
-- Toned down Home's catch-up button and clarified daily 0:00 question refreshes
-- Updated reminder presets (02:00/07:00/12:00/18:00/22:00) and switched partner alerts to an ON/OFF toggle
-- Added 1-tap Match Card image sharing and invite link deep-link code auto-fill
-- Added milestone in-app review prompts (5/30/100-day streaks) and optimized syncing & navigation
+- Expanded questions from 120 to 180 (+60 fun & deeper prompts!)
+- [Premium] New "Private Questions": create custom 4-choice prompts with scheduled reveal dates just for your partner, included in AI reports
+- Added 1-tap Match Card image sharing & invite link (?code=) auto-fill
+- Clarified daily 0:00 refreshes, updated reminder presets, and switched partner alerts to an ON/OFF toggle
+- Refined Home/History/AI report UI, security, and sync performance
 </en-US>
 <fr-FR>
 Nouveautés v1.0.2 :
-- Questions étendues de 120 à 180 (+60 nouveaux thèmes fun et profonds !)
-- Accueil affiné et mise à jour quotidienne à 0:00 clarifiée
-- Rappels mis à jour (02:00/07:00/12:00/18:00/22:00) et interrupteur ON/OFF pour les alertes partenaire
-- Partage en 1 tap de la carte de match en image et remplissage auto du code via lien d'invitation
-- Invitation d'avis aux paliers de série (5/30/100 j) et synchronisation optimisée
+- Questions étendues de 120 à 180 (+60 nouveaux thèmes !)
+- [Premium] Nouvelles « Questions privées » : créez vos 4 choix avec date de révélation pour votre partenaire, inclus dans le rapport IA
+- Partage en 1 tap de la carte en image et remplissage auto du code (?code=)
+- Mise à jour quotidienne à 0:00 clarifiée, rappels actualisés et switch ON/OFF d'alertes
+- Interface Accueil/Historique/IA affinée, sécurité et synchronisation renforcées
 </fr-FR>
 <ko-KR>
 v1.0.2 주요 업데이트:
-- 질문을 120문항에서 180문항으로 대폭 확대! 취향·연애·이벤트 등 60문항 추가
-- 홈 화면 배색을 차분하게 정리하고 매일 0:00 질문 업데이트 안내를 명기
-- 알림 시간(02:00/07:00/12:00/18:00/22:00) 개편 및 파트너 알림 ON/OFF 토글화
+- 질문을 120문항→180문항으로 대폭 확대! 취향·연애·이벤트 등 60문항 추가
+- [프리미엄 신기능] 공개일을 지정해 파트너와만 4지선다를 나누는 '둘만의 질문' 추가(AI 리포트에도 반영)
 - 일치율 카드 원탭 이미지 공유 및 초대 링크(?code=) 자동 입력 추가
-- 연속 달성(5/30/100일) 인앱 리뷰 안내 추가 및 화면 동선·동기화 최적화
+- 매일 0:00 업데이트 명기, 알림 시간 개편, 파트너 알림 ON/OFF 토글화
+- 홈·기록·AI 리포트 UI 개선 및 보안·동기화 성능 강화
 </ko-KR>
 <ru-RU>
 Новое в v1.0.2:
-- Вопросов стало больше: со 120 до 180 (+60 новых лёгких и глубоких тем!)
-- Спокойный акцент на вопросах дня и чёткое указание обновления в 0:00
-- Новые пресеты напоминаний (02:00/07:00/12:00/18:00/22:00) и переключатель уведомлений о партнёре
-- Отправка карточки совпадений картинкой в 1 касание и автозаполнение кода по ссылке
-- Запрос оценки за серии (5/30/100 дней), улучшена навигация и синхронизация
+- Вопросов стало больше: со 120 до 180 (+60 новых тем!)
+- [Премиум] «Личные вопросы»: создавайте свои 4 варианта с датой показа только для партнёра — они учитываются в ИИ-отчёте
+- Отправка карточки картинкой в 1 касание и автозаполнение кода (?code=)
+- Уточнено обновление в 0:00, новые пресеты напоминаний и переключатель уведомлений
+- Обновлён интерфейс Главной/Истории/ИИ-отчёта, усилены безопасность и синхронизация
 </ru-RU>
 <th-TH>
 อัปเดตใหม่ใน v1.0.2:
-- เพิ่มคลังคำถามจาก 120 เป็น 180 ข้อ (+60 คำถามใหม่ทั้งแนวสนุกและเจาะลึก!)
-- ปรับโทนปุ่มหน้าหลักให้เรียบขึ้นและระบุเวลาอัปเดตคำถาม 0:00 ชัดเจน
-- ปรับเวลาแจ้งเตือน (02:00/07:00/12:00/18:00/22:00) และเปลี่ยนแจ้งเตือนคนรักเป็นสวิตช์เปิด/ปิด
-- เพิ่มการแชร์การ์ดความเข้ากันเป็นรูปภาพในแตะเดียว และกรอกรหัสเชิญอัตโนมัติจากลิงก์
-- เพิ่มการขอรีวิวเมื่อครบสถิติต่อเนื่อง (5/30/100 วัน) และปรับปรุงการซิงก์
+- เพิ่มคลังคำถามจาก 120 เป็น 180 ข้อ (+60 คำถามใหม่!)
+- [พรีเมียม] ใหม่ "คำถามเฉพาะเราสองคน": สร้างคำถาม 4 ตัวเลือกพร้อมกำหนดวันเปิดเผยให้แฟน และนำมารวมในรายงาน AI
+- แชร์การ์ดเป็นรูปภาพในแตะเดียว และกรอกรหัสเชิญอัตโนมัติ (?code=)
+- ระบุเวลาอัปเดต 0:00 ปรับเวลาแจ้งเตือน และเปลี่ยนแจ้งเตือนแฟนเป็นสวิตช์เปิด/ปิด
+- ปรับปรุงหน้าหลัก/ประวัติ/รายงาน AI พร้อมเสริมความปลอดภัยและการซิงก์
 </th-TH>
 <zh-CN>
 v1.0.2 更新内容：
-- 题库由 120 题大幅扩充至 180 题，新增 60 道趣味与恋爱价值观新题！
-- 调整首页配色突出“今日3题”，并在各页面明确标注每日 0:00 更新
-- 优化提醒时间（02:00/07:00/12:00/18:00/22:00），伴侣通知改为 ON/OFF 开关
-- 新增默契度卡片一键图片分享，以及通过邀请链接（?code=）自动填入邀请码
-- 新增连续打卡（5/30/100天）应用内评分引导，并优化历史页返回与同步性能
+- 题库由 120 题扩充至 180 题，新增 60 道趣味与恋爱新题！
+- 【高级会员新功能】新增「专属自创题」：可设定公开日期与伴侣专属互答 4 选题，并纳入 AI 默契报告
+- 新增默契度卡片一键图片分享与邀请链接（?code=）自动填入
+- 明确标注每日 0:00 更新，优化提醒时间，伴侣通知改为 ON/OFF 开关
+- 优化首页/历史/AI 报告界面，并强化安全防护与同步性能
 </zh-CN>
 <zh-TW>
 v1.0.2 更新內容：
-- 題庫從 120 題大幅擴充至 180 題，新增 60 道趣味與戀愛價值觀新題！
-- 調整首頁配色突顯「今日 3 題」，並在各頁面明確標註每日 0:00 更新
-- 調整提醒時間（02:00/07:00/12:00/18:00/22:00），伴侶通知改為 ON/OFF 開關
-- 新增默契度卡片一鍵圖片分享，以及透過邀請連結（?code=）自動填入邀請碼
-- 新增連續打卡（5/30/100天）應用程式內評分引導，並最佳化返回與同步效能
+- 題庫由 120 題擴充至 180 題，新增 60 道趣味與戀愛新題！
+- 【進階會員新功能】新增「專屬自創題」：可設定公開日期與伴侶專屬互答 4 選題，並納入 AI 默契報告
+- 新增默契度卡片一鍵圖片分享與邀請連結（?code=）自動填入
+- 明確標註每日 0:00 更新，調整提醒時間，伴侶通知改為 ON/OFF 開關
+- 優化首頁/歷史/AI 報告介面，並強化安全防護與同步效能
 </zh-TW>
 ```
 
@@ -200,7 +202,8 @@ Play Console で「公開済み（クローズドテスト）」になったら�
   - 通常の当日結果画面でクラッシュや不要な表示がなく、連続 5 日・30 日・100 日達成時のみマイルストーンごとに最大1回だけ Google Play 標準レビュー導線が発火する設計になっていることを確認（※Google Play 側のクォータ仕様によりクローズドテスト環境ではダイアログ非表示になる場合があります）
 - [ ] **通信・画面更新の安定性**: 待機画面での相手回答待ちや、フォアグラウンド復帰時の最新データ反映がスムーズに動作する
 - [ ] **質問180問拡充の反映確認**: `v1.0.2` 配信後に `20261208000000_expand_bundled_questions_180.sql` を適用し、新規追加質問（`q121`〜`q180`）がスワイプカードで表示崩れなく回答・結果表示・AI診断に反映されることを確認
-- [ ] *（今後追加した改善の確認項目をここに追記）*
+- [ ] **ふたり専用カスタム質問（実機ペア検証）**: UGC 規約同意・作成（50/24字上限・URL拒否・公開日予約・編集不可確認ポップアップ＆次回以降非表示＋設定画面再有効化）・公開前秘匿・双方同タイミングスワイプ＆シークレットロック・削除/非表示/通報・AI相性診断への安全統合（SAFETY 自動フォールバック含む）を確認
+- [ ] **セキュリティ強化 v2 実機検証**: 招待コード総当たり制限（5回連続失敗でロック）・PKCE Googleログイン・通知重複防止を確認
 
 ---
 
@@ -215,13 +218,12 @@ Play Console で「公開済み（クローズドテスト）」になったら�
 
 ■ 主なアップデート内容
 ・質問数を120問から180問へ大幅拡充しました（ライトな好みから恋愛・季節イベント・価値観まで60問を追加！）
-・ホーム画面のボタン配色を調整し、「今日の3問」の回答・結果確認がより分かりやすくなりました
+・【プレミアム新機能】公開日を設定してパートナーとだけオリジナルの4択質問を出し合える「ふたり専用質問」を追加しました（AI相性診断にも反映されます）
+・ホーム画面・履歴画面・AI相性レポートのデザインを見やすく洗練しました
 ・毎日の質問が「0:00」に更新されることを、ホーム画面・結果画面・通知設定・使い方ガイドに分かりやすく明記しました
-・毎日の質問リマインダーの時間選択を「02:00 / 07:00 / 12:00 / 18:00 / 22:00」に見直し、設定画面をすっきり整理しました
-・「パートナーの回答通知」を、わかりやすい ON / OFF スイッチ（初期値 ON）で簡単に切り替えられるように改善しました
-・「過去の回答比較」画面下部のボタンを「ホームへ戻る」に変更し、迷わずホームへ戻れるようにしました
+・毎日の質問リマインダーの時間選択を「02:00 / 07:00 / 12:00 / 18:00 / 22:00」に見直し、パートナー通知を ON / OFF スイッチ化しました
 ・一致率カードをそのまま画像で送れるワンタップ画像シェアと、招待リンクからのコード自動入力に対応しました
-・裏側の通信や画面更新を最適化し、より軽快に動くよう改善しました
+・裏側の通信や画面更新・セキュリティを最適化し、より安心・軽快に動くよう改善しました
 
 ■ アップデート方法
 Google Play ストアで「Kotaeai」を開き、「更新」ボタンをタップしてください。
@@ -239,6 +241,6 @@ Google Play ストアで「Kotaeai」を開き、「更新」ボタンをタッ�
 本番アクセス申請時の **「クローズドテスト中にどのような変更・改善を行ったか」** の設問へそのまま使える記録です（12/9 までの追加改善を随時追記）：
 
 - **日本語メモ**:
-  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) 質問コンテンツを120問から180問へ大幅拡充（ライトな好みから恋愛・季節イベント・コミュニケーション・将来観まで60問を全8言語およびAI診断辞書へ追加）、(2) ホーム画面で「今日の3問」のメイン操作が埋もれないよう過去未回答カードのボタンを控えめなサブデザインへ調整、(3) 毎日 0:00 に質問が更新される仕様をホーム画面（日付サブタイトルおよび双方回答完了時のボタン下案内）・当日結果画面・リマインダー設定・チュートリアルへ明記、(4) 毎日の質問リマインダーの時刻プリセットを生活リズム（02:00 / 07:00 / 12:00 / 18:00 / 22:00）に合わせて刷新し不要なテスト通知ボタンを削除、(5) パートナーの回答通知を技術的なトークン登録ボタンから直感的な ON/OFF トグル（初期値 ON・裏側でトークン自動登録／解除）へ改善、(6) 「過去の回答比較」画面下部のボタン表記と遷移を「ホームへ戻る」に統一、(7) パートナー招待の1タップ共有＆ディープリンク（`?code=XXXX`）自動入力、および診断結果の一致率カード PNG ワンタップ画像シェアを追加しオンボーディングと共有体験を向上、(8) 連続 5 日・30 日・100 日達成時に OS 標準インアプリレビューを控えめに案内する仕組みを導入、(9) クライアントの通信頻度・キャッシュとバックエンド SQL・セキュリティを最適化し、応答性と安定性を向上させました。
+  > クローズドテスト中の第2回アップデートとして v1.0.2（versionCode 10）を配信しました。テスターおよび実機検証からのフィードバックをもとに、(1) 質問コンテンツを120問から180問へ大幅拡充（ライトな好みから恋愛・季節イベント・コミュニケーション・将来観まで60問を全8言語およびAI診断辞書へ追加）、(2) プレミアム会員向け新機能として公開日予約・シークレットロック・UGC安全対策（利用規約同意・非表示・削除・通報・ブロック＆解除）・AI診断4層安全フィルタを備えた「ふたり専用カスタム質問」を追加、(3) ホーム・履歴・AI相性レポートの視認性と導線を洗練し、毎日 0:00 更新の明記およびリマインダー時刻刷新・パートナー通知 ON/OFF トグル化を実施、(4) パートナー招待の1タップ共有＆ディープリンク（`?code=XXXX`）自動入力、一致率カード PNG ワンタップ画像シェア、連続達成時のインアプリレビュー案内を導入、(5) クライアントの通信キャッシュとバックエンド権限分離・PKCE認証・レート制限などセキュリティ強化 v2 を適用し、応答性と安全性を大幅に向上させました。
 - **English note**:
-  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) expanded the bundled question bank from 120 to 180 questions (+60 new lighthearted and deeper relationship prompts across all 8 languages and the AI compatibility report catalog); (2) toned down the secondary past catch-up button on the Home screen so the primary daily quiz CTA clearly stands out; (3) clearly communicated the daily 0:00 question refresh time across the Home card (date subtitle and post-completion note), today's Results screen, Reminder settings, and Tutorial; (4) updated the daily reminder time presets to 02:00, 07:00, 12:00, 18:00, and 22:00 and removed the redundant test notification button; (5) replaced the technical manual push-token button with an intuitive ON/OFF toggle (enabled by default, automatically managing token registration and removal behind the scenes); (6) standardized the bottom button on the Past Answers Comparison screen to "Back to Home" with reliable root navigation; (7) added 1-tap invite sharing with `?code=XXXX` deep-link auto-fill plus 1-tap PNG image sharing for privacy-safe Match Cards; (8) added subtle native in-app review prompts on 5-, 30-, and 100-day streak milestones; and (9) optimized client polling/caching along with backend SQL queries and security hardening for faster, more reliable performance.
+  > As our second closed-testing update, we released v1.0.2 (versionCode 10) based on tester feedback and hands-on testing: (1) expanded the bundled question bank from 120 to 180 questions (+60 new lighthearted and deeper relationship prompts across all 8 languages and the AI compatibility report catalog); (2) added a new Premium "Private Questions" feature letting partners create custom 4-choice prompts with scheduled reveal dates, secret-lock answering, full UGC safety controls (terms consent, hide, delete, in-app report, block & unpair), and 4-layer AI safety filtering; (3) refined Home, History, and AI Report UI while clarifying daily 0:00 refreshes, updating reminder presets, and switching partner alerts to an intuitive ON/OFF toggle; (4) added 1-tap invite sharing with `?code=XXXX` deep-link auto-fill, 1-tap PNG Match Card image sharing, and subtle milestone in-app review prompts; and (5) rolled out security hardening v2 (strict DB privilege isolation, PKCE auth, rate limiting) and sync optimizations for safer, faster performance.
