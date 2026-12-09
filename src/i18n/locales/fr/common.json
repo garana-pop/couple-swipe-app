@@ -346,11 +346,8 @@
     },
     "relinkModal": {
       "title": "Code de reconnexion partenaire",
-      "messageIntro": "Utile si {{partnerName}} a réinstallé l'app ou changé de téléphone et perdu l'association.",
-      "messageValidityPrefix": "Ce code est ",
-      "messageValidityBold": "valide 5 min (usage unique)",
-      "messageValiditySuffix": ". Générer un nouveau code annule le précédent.",
-      "messageGoogleNote": "*Si ton/ta partenaire avait lié Google, invite-le/la d'abord à essayer Paramètres > Restaurer avec Google.",
+      "messageValidityBold": "Expire dans 5 min (usage unique)",
+      "messageGoogleNote": "*Si Google est lié, essaie d'abord Paramètres > Restaurer avec Google sur son appareil.",
       "expired": "Expiré (touche ci-dessous pour en créer un nouveau)",
       "remaining": "{{time}} restant · Usage unique",
       "copiedBtn": "Copié",

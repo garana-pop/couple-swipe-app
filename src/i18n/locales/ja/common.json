@@ -333,11 +333,8 @@
     },
     "relinkModal": {
       "title": "パートナー再連携コード",
-      "messageIntro": "{{partnerName}}さんがアプリを再インストール・機種変更して連携が切れた場合に使用します。",
-      "messageValidityPrefix": "コードは ",
-      "messageValidityBold": "5分間・1回限り有効",
-      "messageValiditySuffix": " で、再発行すると前のコードは自動で無効になります。",
-      "messageGoogleNote": "※相手が Google 連携済みの場合は、先に相手端末の「設定 ＞ Google ログインで復元」をお試しください。",
+      "messageValidityBold": "有効期限：5分（1回限り）",
+      "messageGoogleNote": "※Google連携済みなら、先に相手端末の「設定 ＞ Google ログインで復元」をお試しください。",
       "expired": "有効期限切れ（下のボタンから再発行できます）",
       "remaining": "残り {{time}} ・ 1回限り有効",
       "copiedBtn": "コピーしました",

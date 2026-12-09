@@ -1334,11 +1334,7 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.confirmTitle}>{t('home.relinkModal.title')}</Text>
               <Text style={styles.confirmMessage}>
-                {t('home.relinkModal.messageIntro', { partnerName })}
-                {'\n'}
-                {t('home.relinkModal.messageValidityPrefix')}
                 <Text style={styles.relinkBold}>{t('home.relinkModal.messageValidityBold')}</Text>
-                {t('home.relinkModal.messageValiditySuffix')}
                 {'\n'}
                 {t('home.relinkModal.messageGoogleNote')}
               </Text>

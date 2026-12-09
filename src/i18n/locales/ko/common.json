@@ -333,11 +333,8 @@
     },
     "relinkModal": {
       "title": "파트너 재연결 코드",
-      "messageIntro": "{{partnerName}}님이 앱을 재설치하거나 기기를 바꿔 연결이 끊겼을 때 사용해요.",
-      "messageValidityPrefix": "코드는 ",
-      "messageValidityBold": "5분간 · 1회 한정 유효",
-      "messageValiditySuffix": "하며, 새로 발급하면 이전 코드는 자동으로 무효가 돼요.",
-      "messageGoogleNote": "※ 상대방이 Google 계정을 연동했다면, 먼저 상대 기기의 '설정 > Google 로그인으로 복원'을 시도해 주세요.",
+      "messageValidityBold": "유효기간: 5분 (1회 한정)",
+      "messageGoogleNote": "※Google 연동 시 먼저 상대 기기의 '설정 > Google 로그인으로 복원'을 시도해 주세요.",
       "expired": "유효시간 만료 (아래 버튼으로 다시 발급할 수 있어요)",
       "remaining": "{{time}} 남음 · 1회용",
       "copiedBtn": "복사 완료",

@@ -333,11 +333,8 @@
     },
     "relinkModal": {
       "title": "รหัสเชื่อมคู่ใหม่ให้คนรัก",
-      "messageIntro": "ใช้เมื่อ {{partnerName}} ลงแอปใหม่หรือเปลี่ยนเครื่องแล้วการจับคู่หลุดไป",
-      "messageValidityPrefix": "รหัสนี้ ",
-      "messageValidityBold": "ใช้ได้ 5 นาที (ครั้งเดียว)",
-      "messageValiditySuffix": " หากออกรหัสใหม่ รหัสเดิมจะหมดอายุทันที",
-      "messageGoogleNote": "*หากคนรักผูกบัญชี Google ไว้แล้ว ให้ลองไปที่ การตั้งค่า > กู้คืนด้วย Google ก่อนนะ",
+      "messageValidityBold": "หมดอายุใน 5 นาที (ใช้ได้ครั้งเดียว)",
+      "messageGoogleNote": "*หากผูก Google ไว้ ให้ลองไปที่ การตั้งค่า > กู้คืนด้วย Google บนเครื่องอีกฝ่ายก่อน",
       "expired": "หมดอายุแล้ว (แตะด้านล่างเพื่อออกรหัสใหม่)",
       "remaining": "เหลือ {{time}} · ใช้ได้ครั้งเดียว",
       "copiedBtn": "คัดลอกแล้ว",

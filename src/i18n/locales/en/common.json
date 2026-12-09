@@ -346,11 +346,8 @@
     },
     "relinkModal": {
       "title": "Partner Relink Code",
-      "messageIntro": "Use this if {{partnerName}} reinstalled the app or switched phones and lost pairing.",
-      "messageValidityPrefix": "This code is ",
-      "messageValidityBold": "valid for 5 min (one-time use)",
-      "messageValiditySuffix": ". Issuing a new code invalidates the previous one.",
-      "messageGoogleNote": "*If your partner linked Google, have them try Settings > Restore with Google first.",
+      "messageValidityBold": "Expires in 5 min (one-time use)",
+      "messageGoogleNote": "*If Google is linked, try Settings > Restore with Google on their phone first.",
       "expired": "Expired (tap below to issue a new code)",
       "remaining": "{{time}} left · One-time use",
       "copiedBtn": "Copied",

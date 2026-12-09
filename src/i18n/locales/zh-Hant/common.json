@@ -333,11 +333,8 @@
     },
     "relinkModal": {
       "title": "伴侶重新配對碼",
-      "messageIntro": "當 {{partnerName}} 因重新安裝 App 或更換手機而失去配對時使用。",
-      "messageValidityPrefix": "此代碼僅在 ",
-      "messageValidityBold": "5 分鐘內有效且限用一次",
-      "messageValiditySuffix": "，重新產生後舊代碼將自動失效。",
-      "messageGoogleNote": "※ 若伴侶先前已連結 Google 帳號，請對方先嘗試「設定 ＞ 透過 Google 登入復原資料」。",
+      "messageValidityBold": "有效期限：5 分鐘（限用 1 次）",
+      "messageGoogleNote": "※ 若已連結 Google，請先在對方裝置嘗試「設定 ＞ 透過 Google 登入復原資料」。",
       "expired": "已過期（可點擊下方按鈕重新產生）",
       "remaining": "剩餘 {{time}} · 限用一次",
       "copiedBtn": "已複製",

@@ -333,11 +333,8 @@
     },
     "relinkModal": {
       "title": "伴侣重新绑定码",
-      "messageIntro": "当 {{partnerName}} 重装应用或更换手机导致配对断开时，可使用此代码重新连接。",
-      "messageValidityPrefix": "该代码仅在 ",
-      "messageValidityBold": "5 分钟内单次有效",
-      "messageValiditySuffix": "，重新生成后旧代码将自动失效。",
-      "messageGoogleNote": "※ 若对方已绑定 Google 账号，请先在对方设备的“设置 ＞ 恢复已有数据（Google 登录）”中尝试恢复。",
+      "messageValidityBold": "有效期：5 分钟（仅限 1 次）",
+      "messageGoogleNote": "※ 若已绑定 Google，请先在对方设备上尝试“设置 ＞ 恢复已有数据（Google 登录）”。",
       "expired": "已过期（点击下方按钮可重新生成）",
       "remaining": "剩余 {{time}} · 仅限使用 1 次",
       "copiedBtn": "已复制",
