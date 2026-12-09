@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Stack, router, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -166,6 +167,11 @@ function NativeNotificationHandler() {
 export default function RootLayout() {
   useSyncDeviceLocale();
   const { t } = useTranslation();
+
+  useFonts({
+    'JosefinSans-Light': require('../../assets/fonts/JosefinSans-Light.ttf'),
+    'JosefinSans-Regular': require('../../assets/fonts/JosefinSans-Regular.ttf'),
+  });
 
   const stack = (
     <Stack

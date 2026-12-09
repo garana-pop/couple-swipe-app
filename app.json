@@ -65,7 +65,15 @@
           "color": "#E06D53"
         }
       ],
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/JosefinSans-Light.ttf",
+            "./assets/fonts/JosefinSans-Regular.ttf"
+          ]
+        }
+      ],
       [
         "expo-splash-screen",
         {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '../constants/theme';
 
 /**
@@ -80,33 +80,28 @@ const styles = StyleSheet.create({
   wordmarkRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
+    paddingTop: 2,
   },
   wordPrimary: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 23,
+    lineHeight: 27,
     color: COLORS.text,
-    letterSpacing: -0.5,
-    fontFamily: Platform.select({
-      ios: 'AvenirNext-DemiBold',
-      android: 'sans-serif-medium',
-      default: undefined,
-    }),
+    letterSpacing: 1.1,
+    fontFamily: 'JosefinSans-Light',
+    includeFontPadding: false,
   },
   wordAccent: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 23,
+    lineHeight: 27,
     color: COLORS.primary,
-    letterSpacing: -0.4,
-    fontFamily: Platform.select({
-      ios: 'AvenirNext-DemiBold',
-      android: 'sans-serif-medium',
-      default: undefined,
-    }),
+    letterSpacing: 1.1,
+    fontFamily: 'JosefinSans-Regular',
+    includeFontPadding: false,
   },
   endDot: {
-    width: 4.5,
-    height: 4.5,
-    borderRadius: 2.5,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: COLORS.secondary,
     marginLeft: 2,
     marginBottom: 1,
