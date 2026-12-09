@@ -39,3 +39,15 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Task Management (Kotaeai タスク管理表)
+
+タスクの完了・追加・修正・ステータス変更が発生した際は、必ず以下の Google スプレッドシートを最新状態へ更新すること。
+
+- **スプレッドシート**: [Kotaeai タスク管理表](https://docs.google.com/spreadsheets/d/1oUMJkecSzxT6sWtH7O-ADgbsiznNo9MzU3xLmH0yTB4/edit)
+- **Spreadsheet ID**: `1oUMJkecSzxT6sWtH7O-ADgbsiznNo9MzU3xLmH0yTB4`（Google Drive `Kotaeai` フォルダ内、`gsheets` CLI で操作）
+- **シート構成**: `タスク一覧`（進行中・予定）／`完了`／`不採用`／`マスタ`（プルダウン選択肢と件数サマリー）
+- **更新ルール**:
+  - **タスク追加時**: `タスク一覧` の末尾に連番 ID（`T-XXX`）・ステータス・カテゴリー・優先度・タスク名・詳細/メモ・対象/マイルストーン・`作成日時`（`yyyy/MM/dd HH:mm` JST）を追記する。ステータス／カテゴリー／優先度の値は `マスタ` シートの定義に従う。
+  - **着手・内容修正時**: `タスク一覧` の該当行を更新する（作業開始時はステータスを `作業中` に変更）。
+  - **完了・不採用時**: `gsheets` API 経由の更新では Apps Script の `onEdit` が発火しないため、`ステータス` を `完了`（または `不採用`）にし、`完了日時`（`yyyy/MM/dd HH:mm` JST）を記入したうえで `完了`（または `不採用`）シート末尾へ追記し、`タスク一覧` の元の行を削除して移動を完了させる。
