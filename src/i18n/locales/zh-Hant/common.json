@@ -205,7 +205,19 @@
       "subtitle": "一起重溫紀錄，看見關係的成長",
       "matchRate": "默契率",
       "repeatNotice": "過一段時間後相同題目會再次出現",
-      "description": "雙方都完成後，就會揭曉默契率與彼此的答案。透過回答月曆可以一目了然每日作答狀態；訂閱 Premium 方案還能補答錯過的日期、查看對方結果，並解鎖 AI 契合度分析。"
+      "description": "雙方都完成後，就會揭曉默契率與彼此的答案。透過回答月曆可以一目了然每日紀錄，並在相同題目再次出現時比較彼此的變化。"
+    },
+    "step4": {
+      "title": "升級 Premium，體驗更深入",
+      "subtitle": "AI 契合度分析、自訂題目與補答往期題目",
+      "badge": "雙人 Premium 權益",
+      "aiTitle": "AI 契合度診斷",
+      "aiSub": "從回答紀錄分析兩人特質與相處建議",
+      "customTitle": "建立專屬自訂題目",
+      "customSub": "自創四選一題目，還能預約公開日期",
+      "pastTitle": "回溯補答錯過的日子",
+      "pastSub": "忘記作答的日期也能隨時從月曆補答",
+      "description": "訂閱雙人 Premium 即可解鎖 AI 契合度診斷、建立專屬題目與回溯補答錯過的日期。\n一人訂閱，兩人同享。"
     }
   },
   "home": {
@@ -313,7 +325,9 @@
       "title": "確定要解除配對嗎？",
       "message": "解除後將會退出此配對；若雙方都解除配對，彼此累積的回答紀錄也會一併刪除。\n\n如果想好好回顧這段關係或整理心情，在解除前也可以先透過 AI 溫柔地回顧彼此的回答紀錄。",
       "reflectionGuide": "解除前，先用 AI 溫柔回顧彼此的相處與分歧",
-      "confirmBtn": "仍要解除配對"
+      "blockOption": "同時封鎖對方（防止日後重新配對）",
+      "confirmBtn": "仍要解除配對",
+      "confirmBlockBtn": "封鎖並解除"
     },
     "relinkModal": {
       "title": "伴侶重新配對碼",
@@ -791,7 +805,6 @@
       "delete": "刪除此題目",
       "hide": "從我的清單隱藏",
       "report": "檢舉不當內容",
-      "blockAndLeave": "封鎖並解除配對",
       "cancel": "取消"
     },
     "deleteConfirm": {

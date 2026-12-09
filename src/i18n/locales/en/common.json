@@ -212,7 +212,19 @@
       "subtitle": "See how your values align over time",
       "matchRate": "Match",
       "repeatNotice": "Questions return later to compare changes",
-      "description": "Once both finish, your match rate and answers unlock. Track every day on the calendar, and with Premium, catch up on missed days and get AI compatibility insights."
+      "description": "Once both finish, your match rate and answers unlock. Track every day on the Answer Calendar, and revisit returning questions later to see how you both evolve."
+    },
+    "step4": {
+      "title": "Unlock More with Premium",
+      "subtitle": "AI insights, custom questions & past-day catch-up",
+      "badge": "Couple Premium",
+      "aiTitle": "AI Compatibility Report",
+      "aiSub": "Deep analysis & friction forecasts from your history",
+      "customTitle": "Create Custom Questions",
+      "customSub": "Write private 4-choice Qs & schedule reveal dates",
+      "pastTitle": "Catch Up on Missed Days",
+      "pastSub": "Answer missed past dates anytime from the calendar",
+      "description": "With Couple Premium, unlock AI compatibility reports, private custom questions, and past-day catch-up.\nOne subscription covers both of you."
     }
   },
   "home": {
@@ -326,7 +338,9 @@
       "title": "Unpair from Partner?",
       "message": "You will leave this pair. If both partners unpair, your shared answer history will be permanently deleted.\n\nBefore leaving, you can also review your journey gently with our AI Reflection report.",
       "reflectionGuide": "Reflect on your journey with AI before unpairing",
-      "confirmBtn": "Unpair Anyway"
+      "blockOption": "Also block this partner (prevent re-pairing)",
+      "confirmBtn": "Unpair Anyway",
+      "confirmBlockBtn": "Block & Unpair"
     },
     "relinkModal": {
       "title": "Partner Relink Code",
@@ -826,7 +840,6 @@
       "delete": "Delete this question",
       "hide": "Hide from my list",
       "report": "Report inappropriate content",
-      "blockAndLeave": "Block partner & unpair",
       "cancel": "Cancel"
     },
     "deleteConfirm": {

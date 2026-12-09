@@ -609,15 +609,6 @@ export default function CustomQuestionsScreen() {
               </TouchableOpacity>
             ) : null}
 
-            {isPairConnected ? (
-              <TouchableOpacity style={styles.sheetItem} onPress={handleBlockAndLeave}>
-                <Ionicons name="ban-outline" size={18} color="#B84A39" />
-                <Text style={[styles.sheetItemText, styles.sheetItemDanger]}>
-                  {t('customQuestions.menu.blockAndLeave')}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-
             <TouchableOpacity
               style={[styles.sheetItem, styles.sheetCancelItem]}
               onPress={() => setMenuTarget(null)}

@@ -166,6 +166,65 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
       ),
       description: t('tutorial.step3.description'),
     },
+    {
+      title: t('tutorial.step4.title'),
+      subtitle: t('tutorial.step4.subtitle'),
+      renderGraphic: () => (
+        <View style={styles.premiumGraphicContainer}>
+          <View style={styles.premiumBadge}>
+            <Ionicons name="diamond" size={12} color="#9E6B24" />
+            <Text style={styles.premiumBadgeText} numberOfLines={1}>
+              {t('tutorial.step4.badge')}
+            </Text>
+          </View>
+
+          <View style={styles.premiumList}>
+            <View style={styles.premiumFeatureRow}>
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#FDF1EC' }]}>
+                <Ionicons name="sparkles" size={15} color={COLORS.primary} />
+              </View>
+              <View style={styles.premiumFeatureTextBox}>
+                <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {t('tutorial.step4.aiTitle')}
+                </Text>
+                <Text style={styles.premiumFeatureSub} numberOfLines={2}>
+                  {t('tutorial.step4.aiSub')}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.premiumFeatureRow}>
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#FDF7EC' }]}>
+                <Ionicons name="create-outline" size={15} color="#9E6B24" />
+              </View>
+              <View style={styles.premiumFeatureTextBox}>
+                <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {t('tutorial.step4.customTitle')}
+                </Text>
+                <Text style={styles.premiumFeatureSub} numberOfLines={2}>
+                  {t('tutorial.step4.customSub')}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.premiumFeatureRow}>
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#EFF6F1' }]}>
+                <Ionicons name="calendar-outline" size={15} color="#4A7C59" />
+              </View>
+              <View style={styles.premiumFeatureTextBox}>
+                <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {t('tutorial.step4.pastTitle')}
+                </Text>
+                <Text style={styles.premiumFeatureSub} numberOfLines={2}>
+                  {t('tutorial.step4.pastSub')}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      ),
+      description: t('tutorial.step4.description'),
+    },
   ];
 
   const handleNext = () => {
@@ -589,5 +648,65 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     flexShrink: 1,
     lineHeight: 17,
+  },
+  premiumGraphicContainer: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 8,
+  },
+  premiumBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FDF7EC',
+    borderWidth: 1,
+    borderColor: '#EAD7B7',
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+  },
+  premiumBadgeText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: '#9E6B24',
+    lineHeight: 15,
+  },
+  premiumList: {
+    width: '100%',
+    gap: 6,
+  },
+  premiumFeatureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+  },
+  premiumFeatureIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  premiumFeatureTextBox: {
+    flex: 1,
+    minWidth: 0,
+  },
+  premiumFeatureTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.text,
+    lineHeight: 17,
+  },
+  premiumFeatureSub: {
+    fontSize: 10.5,
+    color: COLORS.textMuted,
+    lineHeight: 14.5,
   },
 });

@@ -67,6 +67,7 @@ export default function HomeScreen() {
     joinPair,
     issuePairRelinkCode,
     leavePair,
+    leavePairAndBlock,
     regenerateInviteCode,
     updateMyName,
     refreshState,
@@ -81,6 +82,7 @@ export default function HomeScreen() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
   const [leavingPair, setLeavingPair] = useState(false);
+  const [blockOnLeave, setBlockOnLeave] = useState(false);
   const [isRelinkModalOpen, setIsRelinkModalOpen] = useState(false);
   const [relinkCode, setRelinkCode] = useState<string | null>(null);
   const [relinkExpiresAt, setRelinkExpiresAt] = useState<string | null>(null);
@@ -257,16 +259,30 @@ export default function HomeScreen() {
 
   const handleLeavePair = () => {
     setIsMenuOpen(false);
+    setBlockOnLeave(false);
     setIsLeaveModalOpen(true);
   };
 
+  const handleCloseLeaveModal = () => {
+    if (leavingPair) return;
+    setIsLeaveModalOpen(false);
+    setBlockOnLeave(false);
+  };
+
   const handleConfirmLeavePair = async () => {
+    const shouldBlock = isPairConnected && blockOnLeave;
     setLeavingPair(true);
     try {
-      const res = await leavePair();
+      const res = shouldBlock ? await leavePairAndBlock() : await leavePair();
       setIsLeaveModalOpen(false);
+      setBlockOnLeave(false);
       if (!res.ok) {
         showAlert(t('common.error'), res.error ?? t('home.alerts.leaveErrorBody'));
+      } else if (shouldBlock) {
+        showAlert(
+          t('customQuestions.blockConfirm.doneTitle'),
+          t('customQuestions.blockConfirm.doneBody')
+        );
       }
     } finally {
       setLeavingPair(false);
@@ -1119,9 +1135,7 @@ export default function HomeScreen() {
         visible={isLeaveModalOpen}
         transparent
         animationType="fade"
-        onRequestClose={() => {
-          if (!leavingPair) setIsLeaveModalOpen(false);
-        }}
+        onRequestClose={handleCloseLeaveModal}
       >
         <View
           style={[
@@ -1134,9 +1148,7 @@ export default function HomeScreen() {
         >
           <Pressable
             style={styles.backdrop}
-            onPress={() => {
-              if (!leavingPair) setIsLeaveModalOpen(false);
-            }}
+            onPress={handleCloseLeaveModal}
           />
           <View style={[styles.confirmDialog, SHADOWS.cardFloating]}>
             <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
@@ -1159,12 +1171,40 @@ export default function HomeScreen() {
                 <Ionicons name="chevron-forward" size={14} color="#6F5A6B" />
               </TouchableOpacity>
 
+              {isPairConnected ? (
+                <TouchableOpacity
+                  style={[
+                    styles.leaveBlockRow,
+                    blockOnLeave && styles.leaveBlockRowActive,
+                  ]}
+                  activeOpacity={0.75}
+                  disabled={leavingPair}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: blockOnLeave }}
+                  onPress={() => setBlockOnLeave((prev) => !prev)}
+                >
+                  <Ionicons
+                    name={blockOnLeave ? 'checkbox' : 'square-outline'}
+                    size={19}
+                    color={blockOnLeave ? '#B84A39' : COLORS.textMuted}
+                  />
+                  <Text
+                    style={[
+                      styles.leaveBlockText,
+                      blockOnLeave && styles.leaveBlockTextActive,
+                    ]}
+                  >
+                    {t('home.leaveModal.blockOption')}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+
               <View style={styles.confirmActionsRow}>
                 <TouchableOpacity
                   style={styles.confirmCancelBtn}
                   activeOpacity={0.8}
                   disabled={leavingPair}
-                  onPress={() => setIsLeaveModalOpen(false)}
+                  onPress={handleCloseLeaveModal}
                 >
                   <Text style={styles.confirmCancelBtnText}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
@@ -1179,7 +1219,9 @@ export default function HomeScreen() {
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <Text style={styles.confirmDangerBtnText}>
-                      {t('home.leaveModal.confirmBtn')}
+                      {isPairConnected && blockOnLeave
+                        ? t('home.leaveModal.confirmBlockBtn')
+                        : t('home.leaveModal.confirmBtn')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -2052,6 +2094,33 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#5E4B5B',
     lineHeight: 19,
+  },
+  leaveBlockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    backgroundColor: COLORS.background,
+    marginBottom: 14,
+  },
+  leaveBlockRowActive: {
+    backgroundColor: '#FCEEEB',
+    borderColor: '#E3A497',
+  },
+  leaveBlockText: {
+    flex: 1,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+    lineHeight: 17,
+  },
+  leaveBlockTextActive: {
+    color: '#8E372A',
+    fontWeight: '700',
   },
   confirmActionsRow: {
     flexDirection: 'row',

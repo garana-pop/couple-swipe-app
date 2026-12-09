@@ -212,7 +212,19 @@
       "subtitle": "Suivez l'évolution de vos valeurs au fil du temps",
       "matchRate": "Match",
       "repeatNotice": "Les questions reviennent plus tard pour comparer",
-      "description": "Dès que vous avez tous les deux fini, votre taux de match et vos réponses se dévoilent. Suis chaque jour au calendrier, et avec Duo Premium, rattrape les jours manqués et découvre l'analyse IA."
+      "description": "Dès que vous avez tous les deux fini, votre taux de match et vos réponses se dévoilent. Suivez chaque jour au calendrier et comparez vos réponses lorsque les questions reviennent."
+    },
+    "step4": {
+      "title": "Allez plus loin avec Premium",
+      "subtitle": "Analyse IA, questions perso et jours manqués",
+      "badge": "Duo Premium",
+      "aiTitle": "Bilan de compatibilité IA",
+      "aiSub": "Analyse approfondie et conseils anti-tensions",
+      "customTitle": "Créer vos propres questions",
+      "customSub": "Créez des questions à 4 choix et planifiez la date",
+      "pastTitle": "Rattraper les jours manqués",
+      "pastSub": "Répondez aux dates passées depuis le calendrier",
+      "description": "Avec Duo Premium, profitez des bilans IA, de vos questions personnalisées et du rattrapage des jours manqués.\nUn seul abonnement couvre vous deux."
     }
   },
   "home": {
@@ -326,7 +338,9 @@
       "title": "Quitter ce duo ?",
       "message": "Tu vas quitter ce duo. Si vous quittez tous les deux le duo, votre historique commun sera définitivement supprimé.\n\nAvant de partir, tu peux aussi faire le point en douceur grâce à notre bilan IA de la relation.",
       "reflectionGuide": "Faire un bilan en douceur avec l'IA avant de quitter",
-      "confirmBtn": "Quitter quand même"
+      "blockOption": "Bloquer aussi ce partenaire (empêcher toute reconnexion)",
+      "confirmBtn": "Quitter quand même",
+      "confirmBlockBtn": "Bloquer et quitter"
     },
     "relinkModal": {
       "title": "Code de reconnexion partenaire",
@@ -826,7 +840,6 @@
       "delete": "Supprimer cette question",
       "hide": "Masquer de ma liste",
       "report": "Signaler un contenu inapproprié",
-      "blockAndLeave": "Bloquer et quitter le duo",
       "cancel": "Annuler"
     },
     "deleteConfirm": {
