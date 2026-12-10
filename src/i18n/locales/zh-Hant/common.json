@@ -39,7 +39,6 @@
     "history": "過去回答比較",
     "settings": "設定",
     "authCallback": "驗證中",
-    "quizDemo": "體驗滑動問答",
     "customQuestions": "專屬自訂題目",
     "customQuestionCreate": "建立題目",
     "customQuestionPlay": "專屬自訂題目"
@@ -226,14 +225,12 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "等待對方回答",
-      "bothCompleted": "雙方已完成",
-      "demo": "體驗模式"
+      "bothCompleted": "雙方已完成"
     },
     "quizButton": {
       "start_other": "開始回答今日問題（{{count}} 題）",
       "waiting": "等待伴侶回答（前往等待畫面）",
-      "result": "查看默契結果（默契率 {{percentage}}%）",
-      "demo": "先體驗滑動問答"
+      "result": "查看默契結果（默契率 {{percentage}}%）"
     },
     "supabaseLocalNotice": "因尚未設定 Supabase，目前為本機預覽模式。於 .env.local 填入連線資訊後即可啟用同步。",
     "editNameChip": "暱稱",
@@ -343,7 +340,6 @@
       "issueBtn": "產生代碼（5 分鐘）"
     },
     "retryConnect": "重新連線",
-    "demoCardSubtitle": "配對前可先體驗 3 道範例題",
     "inviteShare": {
       "message": "要不要一起在 {{brand}} 每天答 3 題價值觀小測驗？\n兩個人都答完前答案都會保密喔。\n\n邀請碼：{{code}}\n{{url}}",
       "copiedTitle": "已複製邀請訊息",
@@ -406,17 +402,7 @@
     "pastCompletedTitle": "已完成補答！",
     "pastCompletedBody": "已記錄你在 {{date}} 的回答！等 {{partnerName}} 也完成這天的題目後，歷史紀錄就會顯示結果與默契率。",
     "pastBadge": "補答過去題目（{{date}}）",
-    "stepProgress": "第 {{current}} 題 / 共 {{total}} 題",
-    "demoBadge": "體驗模式（不會儲存回答）",
-    "demoResult": {
-      "badge": "體驗結果預覽",
-      "subtitle": "與範例伴侶的契合度",
-      "desc": "配對後，雙方都完成作答才會解鎖真實結果與聊天話題（本次體驗回答不會被儲存）。",
-      "breakdownTitle": "範例對比結果",
-      "samplePartner": "伴侶（範例）",
-      "createPairBtn": "建立配對並開始",
-      "retryBtn": "再試一次"
-    }
+    "stepProgress": "第 {{current}} 題 / 共 {{total}} 題"
   },
   "waiting": {
     "progressDone": "已完成",

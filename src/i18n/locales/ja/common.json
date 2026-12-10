@@ -39,7 +39,6 @@
     "history": "過去の回答比較",
     "settings": "設定",
     "authCallback": "認証中",
-    "quizDemo": "お試しスワイプ体験",
     "customQuestions": "二人の質問",
     "customQuestionCreate": "質問を作成",
     "customQuestionPlay": "二人の質問"
@@ -226,14 +225,12 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "相手の回答待ち",
-      "bothCompleted": "双方回答完了",
-      "demo": "お試し体験"
+      "bothCompleted": "双方回答完了"
     },
     "quizButton": {
       "start_other": "今日の質問へ進む（{{count}}問）",
       "waiting": "相手の回答待ち（待機画面へ）",
-      "result": "結果を見る（一致率 {{percentage}}%）",
-      "demo": "まずはお試しスワイプ"
+      "result": "結果を見る（一致率 {{percentage}}%）"
     },
     "supabaseLocalNotice": "Supabase 未設定のためローカル表示モードです。.env.local に接続情報を設定すると同期が有効になります。",
     "editNameChip": "名前",
@@ -343,7 +340,6 @@
       "issueBtn": "発行する（5分）"
     },
     "retryConnect": "再接続する",
-    "demoCardSubtitle": "ペア作成前に3問の操作感を体験できます",
     "inviteShare": {
       "message": "「{{brand}}」で1日3問の価値観クイズを一緒にやってみない？\nお互いが答えるまで結果が見られないよ。\n\n招待コード: {{code}}\n{{url}}",
       "copiedTitle": "招待メッセージをコピーしました",
@@ -406,17 +402,7 @@
     "pastCompletedTitle": "過去のお題に回答しました",
     "pastCompletedBody": "{{date}}のお題への回答を記録しました！{{partnerName}}さんもこの日に回答すると、結果と一致率が履歴に表示されます。",
     "pastBadge": "過去の未回答お題（{{date}}）",
-    "stepProgress": "第 {{current}} 問 / 全 {{total}} 問",
-    "demoBadge": "お試し体験（回答は保存されません）",
-    "demoResult": {
-      "badge": "お試し体験のプレビュー",
-      "subtitle": "サンプルパートナーとの一致率",
-      "desc": "ペア連携すると、2人が答え終えたタイミングで本当の結果と会話のきっかけが開きます（この体験の回答は保存されません）。",
-      "breakdownTitle": "サンプル結果の見え方",
-      "samplePartner": "パートナー（例）",
-      "createPairBtn": "ペアを作成してはじめる",
-      "retryBtn": "もう1回試す"
-    }
+    "stepProgress": "第 {{current}} 問 / 全 {{total}} 問"
   },
   "waiting": {
     "progressDone": "回答完了",

@@ -39,7 +39,6 @@
     "history": "往期回答对比",
     "settings": "设置",
     "authCallback": "登录验证中",
-    "quizDemo": "体验滑动问答",
     "customQuestions": "专属自定义问题",
     "customQuestionCreate": "创建问题",
     "customQuestionPlay": "专属自定义问题"
@@ -226,14 +225,12 @@
     "status": {
       "unanswered": "未回答",
       "waitingPartner": "等待对方回答",
-      "bothCompleted": "双方已完成",
-      "demo": "体验模式"
+      "bothCompleted": "双方已完成"
     },
     "quizButton": {
       "start_other": "开始今日问答（{{count}} 题）",
       "waiting": "等待对方回答（进入等待页）",
-      "result": "查看结果（默契度 {{percentage}}%）",
-      "demo": "先体验滑动问答"
+      "result": "查看结果（默契度 {{percentage}}%）"
     },
     "supabaseLocalNotice": "尚未配置 Supabase，当前为本地预览模式。在 .env.local 中配置连接信息即可开启云端同步。",
     "editNameChip": "昵称",
@@ -343,7 +340,6 @@
       "issueBtn": "生成代码（5 分钟）"
     },
     "retryConnect": "重新连接",
-    "demoCardSubtitle": "配对前可先体验 3 道示例题",
     "inviteShare": {
       "message": "要不要一起在 {{brand}} 每天答 3 道默契小问题？\n双方都答完之前答案都会保密哦。\n\n邀请码：{{code}}\n{{url}}",
       "copiedTitle": "已复制邀请消息",
@@ -406,17 +402,7 @@
     "pastCompletedTitle": "往期补答完成",
     "pastCompletedBody": "已记录你在 {{date}} 的回答！当 {{partnerName}} 也完成这天的题目后，历史记录中将显示结果和默契度。",
     "pastBadge": "往期补答（{{date}}）",
-    "stepProgress": "第 {{current}} 题 / 共 {{total}} 题",
-    "demoBadge": "体验模式（不会保存回答）",
-    "demoResult": {
-      "badge": "体验结果预览",
-      "subtitle": "与示例伴侣的契合度",
-      "desc": "配对后，双方都完成作答才会解锁真实结果与聊天话题（本次体验回答不会被保存）。",
-      "breakdownTitle": "示例对比结果",
-      "samplePartner": "伴侣（示例）",
-      "createPairBtn": "创建配对并开始",
-      "retryBtn": "再试一次"
-    }
+    "stepProgress": "第 {{current}} 题 / 共 {{total}} 题"
   },
   "waiting": {
     "progressDone": "已完成",

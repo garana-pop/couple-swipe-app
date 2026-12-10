@@ -39,7 +39,6 @@
     "history": "지난 답변 비교",
     "settings": "설정",
     "authCallback": "인증 중",
-    "quizDemo": "체험 스와이프",
     "customQuestions": "우리만의 질문",
     "customQuestionCreate": "질문 만들기",
     "customQuestionPlay": "우리만의 질문"
@@ -226,14 +225,12 @@
     "status": {
       "unanswered": "미답변",
       "waitingPartner": "파트너 답변 대기",
-      "bothCompleted": "둘 다 답변 완료",
-      "demo": "체험 모드"
+      "bothCompleted": "둘 다 답변 완료"
     },
     "quizButton": {
       "start_other": "오늘의 질문 답하기 ({{count}}문항)",
       "waiting": "파트너 답변 대기 중 (대기 화면)",
-      "result": "결과 보기 (일치율 {{percentage}}%)",
-      "demo": "먼저 스와이프 체험하기"
+      "result": "결과 보기 (일치율 {{percentage}}%)"
     },
     "supabaseLocalNotice": "Supabase가 설정되지 않아 로컬 미리보기 모드예요. .env.local에 연결 정보를 입력하면 동기화가 켜져요.",
     "editNameChip": "이름",
@@ -343,7 +340,6 @@
       "issueBtn": "발급하기 (5분)"
     },
     "retryConnect": "다시 연결하기",
-    "demoCardSubtitle": "페어 연결 전에 3가지 질문으로 체험해 보세요",
     "inviteShare": {
       "message": "{{brand}}에서 하루 3문항 가치관 퀴즈 같이 해볼래?\n둘 다 답할 때까지 결과는 비밀이래.\n\n초대 코드: {{code}}\n{{url}}",
       "copiedTitle": "초대 메시지를 복사했어요",
@@ -406,17 +402,7 @@
     "pastCompletedTitle": "지난 질문에 답변했어요",
     "pastCompletedBody": "{{date}} 질문의 답변을 기록했어요! {{partnerName}}님도 이 날짜에 답하면 기록에서 결과와 일치율을 확인할 수 있어요.",
     "pastBadge": "놓친 지난 질문 ({{date}})",
-    "stepProgress": "{{current}} / {{total}} 문항",
-    "demoBadge": "체험 모드 (답변은 저장되지 않습니다)",
-    "demoResult": {
-      "badge": "체험 결과 미리보기",
-      "subtitle": "샘플 파트너와의 일치율",
-      "desc": "파트너와 페어를 연결하면 두 사람 모두 답변을 마친 뒤에 실제 결과와 대화 주제가 열립니다 (체험 답변은 저장되지 않습니다).",
-      "breakdownTitle": "샘플 결과 미리보기",
-      "samplePartner": "파트너 (예시)",
-      "createPairBtn": "페어 만들고 시작하기",
-      "retryBtn": "다시 체험하기"
-    }
+    "stepProgress": "{{current}} / {{total}} 문항"
   },
   "waiting": {
     "progressDone": "답변 완료",

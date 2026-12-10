@@ -134,8 +134,6 @@ export default function HomeScreen() {
   const inputCode = manualInputCode !== null ? manualInputCode : (!hasPair && resolvedDeepLinkCode ? resolvedDeepLinkCode : '');
   const autoFilledFromLink = !hasPair && manualInputCode === null && Boolean(resolvedDeepLinkCode);
 
-  const isDemoMode = isInitialized && isSupabaseReady && !hasPair;
-
   const handleRetryConnect = async () => {
     if (retryingConnect) return;
     setRetryingConnect(true);
@@ -358,10 +356,6 @@ export default function HomeScreen() {
 
   const handleQuizAction = () => {
     if (!isInitialized) return;
-    if (isDemoMode) {
-      router.push({ pathname: '/quiz', params: { demo: '1' } });
-      return;
-    }
     if (!isMyCompleted) {
       router.push('/quiz');
     } else if (!isPartnerCompleted) {
@@ -372,9 +366,6 @@ export default function HomeScreen() {
   };
 
   const getQuizButtonText = () => {
-    if (isDemoMode) {
-      return t('home.quizButton.demo');
-    }
     if (!isMyCompleted) {
       return t('home.quizButton.start', { count: questions.length });
     } else if (!isPartnerCompleted) {
@@ -385,9 +376,6 @@ export default function HomeScreen() {
   };
 
   const getStatusBadge = () => {
-    if (isDemoMode) {
-      return { text: t('home.status.demo'), bg: COLORS.background, color: COLORS.textMuted };
-    }
     if (!isMyCompleted) {
       return { text: t('home.status.unanswered'), bg: COLORS.surface, color: COLORS.text };
     } else if (!isPartnerCompleted) {
@@ -407,9 +395,7 @@ export default function HomeScreen() {
             {t('home.todayQuestionsTitle', { count: questions.length })}
           </Text>
           <Text style={styles.actionDate}>
-            {isDemoMode
-              ? t('home.demoCardSubtitle')
-              : t('home.todayTopicDate', { date: formatIsoShortDate(todayDate, locale) })}
+            {t('home.todayTopicDate', { date: formatIsoShortDate(todayDate, locale) })}
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
@@ -442,13 +428,11 @@ export default function HomeScreen() {
       >
         <Ionicons
           name={
-            isDemoMode
-              ? 'sparkles'
-              : !isMyCompleted
-                ? 'play'
-                : !isPartnerCompleted
-                  ? 'lock-closed'
-                  : 'sparkles'
+            !isMyCompleted
+              ? 'play'
+              : !isPartnerCompleted
+                ? 'lock-closed'
+                : 'sparkles'
           }
           size={18}
           color="#FFFFFF"
@@ -457,7 +441,7 @@ export default function HomeScreen() {
         <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
       </TouchableOpacity>
 
-      {!isDemoMode && isMyCompleted && isPartnerCompleted && (
+      {isMyCompleted && isPartnerCompleted && (
         <View style={styles.nextQuestionsNoticeRow}>
           <Ionicons name="time-outline" size={13} color={COLORS.textMuted} />
           <Text style={styles.nextQuestionsNoticeText}>
@@ -965,7 +949,7 @@ export default function HomeScreen() {
               )}
             </View>
 
-            {renderActionCard()}
+            {isInitialized && (!isSupabaseReady || hasPair) && renderActionCard()}
           </>
         )}
       </ScrollView>

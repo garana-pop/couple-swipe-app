@@ -44,7 +44,6 @@
     "history": "Past Answers",
     "settings": "Settings",
     "authCallback": "Signing in",
-    "quizDemo": "Demo Swipe",
     "customQuestions": "Our Custom Questions",
     "customQuestionCreate": "Create Question",
     "customQuestionPlay": "Custom Question"
@@ -234,15 +233,13 @@
     "status": {
       "unanswered": "Unanswered",
       "waitingPartner": "Waiting on partner",
-      "bothCompleted": "Both done",
-      "demo": "Try Demo"
+      "bothCompleted": "Both done"
     },
     "quizButton": {
       "start_one": "Start Today's Quiz ({{count}} Q)",
       "start_other": "Start Today's Quiz ({{count}} Qs)",
       "waiting": "Waiting for Partner",
-      "result": "View Results ({{percentage}}% Match)",
-      "demo": "Try Demo Swipe"
+      "result": "View Results ({{percentage}}% Match)"
     },
     "supabaseLocalNotice": "Running in local preview mode (Supabase is not configured). Set .env.local to enable sync.",
     "editNameChip": "Name",
@@ -356,7 +353,6 @@
       "issueBtn": "Issue Code (5 min)"
     },
     "retryConnect": "Reconnect",
-    "demoCardSubtitle": "Try 3 sample questions before pairing",
     "inviteShare": {
       "message": "Want to try 3 daily values questions together on {{brand}}?\nAnswers stay hidden until we both finish.\n\nInvite code: {{code}}\n{{url}}",
       "copiedTitle": "Invite Message Copied",
@@ -419,17 +415,7 @@
     "pastCompletedTitle": "Past Quiz Completed!",
     "pastCompletedBody": "Your answers for {{date}} are saved! Once {{partnerName}} answers too, your match rate will appear in History.",
     "pastBadge": "Missed Quiz ({{date}})",
-    "stepProgress": "Question {{current}} of {{total}}",
-    "demoBadge": "Demo mode (answers are not saved)",
-    "demoResult": {
-      "badge": "Demo Result Preview",
-      "subtitle": "Sample Match Rate",
-      "desc": "Once paired, real answers stay locked until you both finish, unlocking your match rate and conversation starters (demo answers are not saved).",
-      "breakdownTitle": "Sample Answer Comparison",
-      "samplePartner": "Partner (Sample)",
-      "createPairBtn": "Create a Pair & Start",
-      "retryBtn": "Try Again"
-    }
+    "stepProgress": "Question {{current}} of {{total}}"
   },
   "waiting": {
     "progressDone": "Completed",

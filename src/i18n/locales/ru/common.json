@@ -54,7 +54,6 @@
     "history": "Прошлые ответы",
     "settings": "Настройки",
     "authCallback": "Вход в аккаунт",
-    "quizDemo": "Пробный квиз",
     "customQuestions": "Наши вопросы",
     "customQuestionCreate": "Создать вопрос",
     "customQuestionPlay": "Личный вопрос"
@@ -250,8 +249,7 @@
     "status": {
       "unanswered": "Без ответа",
       "waitingPartner": "Ждём партнёра",
-      "bothCompleted": "Оба ответили",
-      "demo": "Демо"
+      "bothCompleted": "Оба ответили"
     },
     "quizButton": {
       "start_one": "Начать квиз ({{count}} вопрос)",
@@ -259,8 +257,7 @@
       "start_many": "Начать квиз ({{count}} вопросов)",
       "start_other": "Начать квиз ({{count}} вопросов)",
       "waiting": "Ждём партнёра",
-      "result": "Результаты ({{percentage}}%)",
-      "demo": "Попробовать демо-свайп"
+      "result": "Результаты ({{percentage}}%)"
     },
     "supabaseLocalNotice": "Локальный режим предпросмотра (Supabase не настроен). Укажите настройки в .env.local для синхронизации.",
     "editNameChip": "Имя",
@@ -382,7 +379,6 @@
       "issueBtn": "Создать код (5 мин)"
     },
     "retryConnect": "Повторить подключение",
-    "demoCardSubtitle": "Попробуйте 3 пробных вопроса до создания пары",
     "inviteShare": {
       "message": "Давай вместе отвечать на 3 вопроса в день в {{brand}}?\nОтветы откроются только когда ответят оба.\n\nКод приглашения: {{code}}\n{{url}}",
       "copiedTitle": "Приглашение скопировано",
@@ -445,17 +441,7 @@
     "pastCompletedTitle": "Прошлый квиз пройден!",
     "pastCompletedBody": "Ответы за {{date}} сохранены! Как только {{partnerName}} тоже пройдёт этот день, процент совпадений появится в «Истории».",
     "pastBadge": "Пропущенный квиз ({{date}})",
-    "stepProgress": "Вопрос {{current}} из {{total}}",
-    "demoBadge": "Демо-режим (ответы не сохраняются)",
-    "demoResult": {
-      "badge": "Предпросмотр результата",
-      "subtitle": "Пример процента совпадения",
-      "desc": "После создания пары ваши ответы будут скрыты, пока оба не ответят, а затем откроются результаты и темы для общения (демо-ответы не сохраняются).",
-      "breakdownTitle": "Пример сравнения ответов",
-      "samplePartner": "Партнёр (пример)",
-      "createPairBtn": "Создать пару и начать",
-      "retryBtn": "Попробовать ещё раз"
-    }
+    "stepProgress": "Вопрос {{current}} из {{total}}"
   },
   "waiting": {
     "progressDone": "Готово",
