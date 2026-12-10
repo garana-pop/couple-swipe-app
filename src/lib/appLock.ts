@@ -1,5 +1,8 @@
 import { Platform } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
+import * as ScreenCapture from 'expo-screen-capture';
+
+export const APP_LOCK_SCREEN_CAPTURE_KEY = 'kotaeai-app-lock-privacy';
 
 export type AppLockAuthKind =
   | 'face'
@@ -338,4 +341,35 @@ export async function authenticateWithDeviceLock(
 
   inFlightAuthPromise = run;
   return run;
+}
+
+/**
+ * アプリロック有効時に OS レベルの画面保護を適用する。
+ * - Android: FLAG_SECURE によりタスクスイッチャー（アプリ履歴）のサムネイル露出およびスクリーンショット／画面録画を防止
+ * - iOS: スクリーンショット・録画抑止に加え、アプリ切替時のネイティブブラー保護を有効化
+ */
+export async function applyAppLockScreenProtection(enabled: boolean): Promise<void> {
+  if (Platform.OS === 'web') return;
+
+  try {
+    if (enabled) {
+      await ScreenCapture.preventScreenCaptureAsync(APP_LOCK_SCREEN_CAPTURE_KEY);
+      if (
+        Platform.OS === 'ios' &&
+        typeof ScreenCapture.enableAppSwitcherProtectionAsync === 'function'
+      ) {
+        await ScreenCapture.enableAppSwitcherProtectionAsync(0.8);
+      }
+    } else {
+      await ScreenCapture.allowScreenCaptureAsync(APP_LOCK_SCREEN_CAPTURE_KEY);
+      if (
+        Platform.OS === 'ios' &&
+        typeof ScreenCapture.disableAppSwitcherProtectionAsync === 'function'
+      ) {
+        await ScreenCapture.disableAppSwitcherProtectionAsync();
+      }
+    }
+  } catch {
+    // 非対応環境・一時的なエラー時は安全に無視
+  }
 }

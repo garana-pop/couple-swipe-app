@@ -1,11 +1,50 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const DEFAULT_ALLOWED_CORS_ORIGINS = ["https://garana-pop.github.io"];
+const LOCALHOST_ORIGIN_REGEX = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
+
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, "");
+}
+
+function getAllowedCorsOrigins(): Set<string> {
+  const raw = (Deno.env.get("ALLOWED_CORS_ORIGINS") ?? "").trim();
+  const parsed = raw
+    ? raw
+        .split(",")
+        .map(normalizeOrigin)
+        .filter((o) => o.length > 0 && o !== "*")
+    : [];
+  return new Set(parsed.length > 0 ? parsed : DEFAULT_ALLOWED_CORS_ORIGINS);
+}
+
+function isOriginAllowed(origin: string): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return true;
+  if (getAllowedCorsOrigins().has(normalized)) return true;
+  if (
+    Deno.env.get("ALLOW_LOCALHOST_CORS") === "true" &&
+    LOCALHOST_ORIGIN_REGEX.test(normalized)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function buildCorsHeaders(origin: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+  const normalized = normalizeOrigin(origin);
+  if (normalized && isOriginAllowed(normalized)) {
+    headers["Access-Control-Allow-Origin"] = normalized;
+  }
+  return headers;
+}
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -225,11 +264,15 @@ function buildPushMessage(
   }
 }
 
-function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+function makeJsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  corsHeaders: Record<string, string>
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...CORS_HEADERS,
+      ...corsHeaders,
       ...SECURITY_HEADERS,
       "Content-Type": "application/json",
     },
@@ -250,8 +293,16 @@ function getAdminKey(): string {
 }
 
 Deno.serve(async (req: Request) => {
+  const origin = (req.headers.get("Origin") ?? "").trim();
+  const corsHeaders = buildCorsHeaders(origin);
+  const jsonResponse = (body: Record<string, unknown>, status = 200): Response =>
+    makeJsonResponse(body, status, corsHeaders);
+
+  if (origin && !isOriginAllowed(origin)) {
+    return jsonResponse({ error: "ORIGIN_NOT_ALLOWED" }, 403);
+  }
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
+    return new Response("ok", { headers: corsHeaders });
   }
 
   if (req.method !== "POST") {

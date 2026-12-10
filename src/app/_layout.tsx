@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 import { useSyncDeviceLocale } from '../i18n';
 import { AppContextProvider, useApp } from '../context/AppContext';
@@ -233,6 +234,13 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
+        name="recap"
+        options={{
+          title: t('nav.recap'),
+          headerBackTitle: t('common.back'),
+        }}
+      />
+      <Stack.Screen
         name="custom-questions"
         options={{
           title: t('nav.customQuestions'),
@@ -271,26 +279,31 @@ export default function RootLayout() {
   );
 
   return (
-    <SafeAreaProvider>
-      <AppLockProvider>
-        <AppContextProvider>
-          {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
-          <StatusBar style="dark" />
-          {Platform.OS === 'web' ? (
-            <View style={styles.webOuter}>
-              <View style={styles.webPhoneFrame}>{stack}</View>
-            </View>
-          ) : (
-            stack
-          )}
-          <AppLockOverlay />
-        </AppContextProvider>
-      </AppLockProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <AppLockProvider>
+          <AppContextProvider>
+            {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
+            <StatusBar style="dark" />
+            {Platform.OS === 'web' ? (
+              <View style={styles.webOuter}>
+                <View style={styles.webPhoneFrame}>{stack}</View>
+              </View>
+            ) : (
+              stack
+            )}
+            <AppLockOverlay />
+          </AppContextProvider>
+        </AppLockProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   webOuter: {
     flex: 1,
     backgroundColor: '#E8E0D6',

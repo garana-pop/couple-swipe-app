@@ -13,6 +13,7 @@ import {
   AppLockAvailability,
   INITIAL_APP_LOCK_AVAILABILITY,
   appLockBypassController,
+  applyAppLockScreenProtection,
   authenticateWithDeviceLock,
   checkAppLockAvailability,
 } from '../lib/appLock';
@@ -357,6 +358,17 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
       sub.remove();
     };
   }, []);
+
+  // アプリロック ON 時は Android FLAG_SECURE（タスクスイッチャー露出・スクショ防止）と iOS 画面保護を有効化
+  useEffect(() => {
+    if (Platform.OS === 'web' || !isReady) return;
+    void applyAppLockScreenProtection(isEnabled);
+    return () => {
+      if (isEnabled) {
+        void applyAppLockScreenProtection(false);
+      }
+    };
+  }, [isReady, isEnabled]);
 
   // 起動時・バックグラウンド復帰時に1回だけ自動で OS 認証プロンプトを起動する
   useEffect(() => {

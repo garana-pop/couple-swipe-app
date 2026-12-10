@@ -41,7 +41,8 @@
     "authCallback": "驗證中",
     "customQuestions": "專屬自訂題目",
     "customQuestionCreate": "建立題目",
-    "customQuestionPlay": "專屬自訂題目"
+    "customQuestionPlay": "專屬自訂題目",
+    "recap": "雙人回顧"
   },
   "directions": {
     "UP": "向上滑動",
@@ -518,7 +519,10 @@
     "currentAnswerHeading": "本次最新回答",
     "answerLine": "{{name}}：「{{choice}}」",
     "firstTimeNotice": "這是第一次遇到這道題目",
-    "firstTimeSub": "過一段時間後會再次出題，到時就能比較彼此的想法變化"
+    "firstTimeSub": "過一段時間後會再次出題，到時就能比較彼此的想法變化",
+    "recapTriggerTitle": "查看月度·年度回顧",
+    "recapBadge": "總結卡片",
+    "recapTriggerSub": "一圖回顧本月／今年默契率、最熱分類與答案變化並一鍵分享"
   },
   "calendar": {
     "title": "回答月曆",
@@ -972,6 +976,67 @@
       "failedHint": "驗證失敗，請再試一次。",
       "openSettingsButton": "開啟裝置設定",
       "disableAndOpenButton": "關閉應用程式鎖並開啟"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}}年",
+    "tabs": {
+      "monthly": "月度",
+      "yearly": "年度"
+    },
+    "comments": {
+      "high": "默契滿分！這段時間裡你們對彼此的理解更加深入了。",
+      "good": "契合又充滿新鮮感，聊天的話題也越來越多。",
+      "mixed": "既有心有靈犀，也有意外發現，看見了彼此新的一面。",
+      "discover": "充滿有趣的差異與新發現，聊一聊會有更多驚喜！"
+    },
+    "card": {
+      "badgeMonthly": "MONTHLY RECAP",
+      "badgeYearly": "YEARLY RECAP",
+      "rateCaptionMonthly": "本月默契率",
+      "rateCaptionYearly": "今年默契率",
+      "metricDays": "共同答題天數",
+      "metricQuestions": "已答題目",
+      "questionsValue_other": "{{count}}題",
+      "metricBestStreak": "最長連續",
+      "topCategoryLabel": "最熱鬧的分類",
+      "changedQuestionLabel": "答案產生變化的題目",
+      "noChangedYet": "當過去的題目在數月後再次出現時，你們的變化將呈現在這裡。",
+      "footerTag": "{{brand}} — 每天一點點，更了解彼此的情侶應用"
+    },
+    "changed": {
+      "daysApart_other": "距{{count}}天前產生變化",
+      "becameMatchedBadge": "曾經不同，現在一致！",
+      "bothChanged": "雙方答案都有變化",
+      "personChanged": "{{name}}的答案有變化",
+      "emptyHint": "同一道題在一段時間後再次出現且答案與從前不同時，這裡會展示前後對比。"
+    },
+    "sections": {
+      "categoryRanking": "各分類默契率",
+      "changedAnswers": "答案產生變化的題目"
+    },
+    "share": {
+      "dialogTitle": "分享 {{brand}} 回顧卡片",
+      "imageBtn": "以圖片分享總結卡片",
+      "generating": "正在產生圖片...",
+      "textBtn": "以文字分享",
+      "privacyHint": "圖片卡片僅顯示默契率、熱門分類與變化精選，不含私密細節。",
+      "imageErrorTitle": "圖片產生失敗",
+      "imageErrorBody": "請稍後再試，或改用文字分享。",
+      "copiedTitle": "已複製",
+      "copiedBody": "回顧摘要已複製到剪貼簿。",
+      "textHeader": "✨ {{brand}} {{period}} 雙人回顧",
+      "textMatchLine": "默契率 {{rate}}%（{{days}}天 · {{questions}}題）",
+      "textTopCategory": "最熱鬧的分類：{{category}}（{{rate}}%）",
+      "textChangedLine": "距{{days}}天前答案變化的題目：「{{title}}」",
+      "textFooter": "每天一點點了解彼此的情侶應用 {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "配對後即可建立回顧卡片",
+      "noPairDesc": "與伴侶配對並一起回答題目後，將自動建立月度與年度總結卡片。",
+      "noDataTitle": "此期間尚無回顧資料",
+      "noDataDesc": "在 {{period}} 至少有 1 天雙方完成答題後，即可建立總結卡片。",
+      "switchToYearly": "查看年度回顧"
     }
   }
 }

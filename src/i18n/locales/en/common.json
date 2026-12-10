@@ -46,7 +46,8 @@
     "authCallback": "Signing in",
     "customQuestions": "Our Custom Questions",
     "customQuestionCreate": "Create Question",
-    "customQuestionPlay": "Custom Question"
+    "customQuestionPlay": "Custom Question",
+    "recap": "Couple Recap"
   },
   "directions": {
     "UP": "Swipe Up",
@@ -542,7 +543,10 @@
     "currentAnswerHeading": "Latest Answers",
     "answerLine": "{{name}}: \"{{choice}}\"",
     "firstTimeNotice": "First time answering this question",
-    "firstTimeSub": "It will reappear later so you can compare how your answers evolve"
+    "firstTimeSub": "It will reappear later so you can compare how your answers evolve",
+    "recapTriggerTitle": "View Monthly & Yearly Recap",
+    "recapBadge": "Wrapped Card",
+    "recapTriggerSub": "See your match rate, top category, and changed answers in one shareable card"
   },
   "calendar": {
     "title": "Answer Calendar",
@@ -1007,6 +1011,69 @@
       "failedHint": "Authentication failed. Please try again.",
       "openSettingsButton": "Open Device Settings",
       "disableAndOpenButton": "Turn Off App Lock & Open"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}}",
+    "tabs": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "comments": {
+      "high": "In total sync! You deepened your understanding of each other this period.",
+      "good": "A warm balance of alignment and new conversation starters.",
+      "mixed": "A mix of shared vibes and fresh discoveries about each other.",
+      "discover": "Full of fun differences to talk about—plenty of new sides to explore!"
+    },
+    "card": {
+      "badgeMonthly": "MONTHLY RECAP",
+      "badgeYearly": "YEARLY RECAP",
+      "rateCaptionMonthly": "Monthly Match Rate",
+      "rateCaptionYearly": "Yearly Match Rate",
+      "metricDays": "Days Together",
+      "metricQuestions": "Questions",
+      "questionsValue_one": "{{count}} Q",
+      "questionsValue_other": "{{count}} Qs",
+      "metricBestStreak": "Best Streak",
+      "topCategoryLabel": "Most Lively Category",
+      "changedQuestionLabel": "Answer That Changed Over Time",
+      "noChangedYet": "When past questions return over the months, your evolving answers will appear here.",
+      "footerTag": "{{brand}} — Getting to know each other a little every day"
+    },
+    "changed": {
+      "daysApart_one": "Changed after {{count}} day",
+      "daysApart_other": "Changed after {{count}} days",
+      "becameMatchedBadge": "Now a match!",
+      "bothChanged": "Both answers changed",
+      "personChanged": "{{name}} changed answer",
+      "emptyHint": "When the same question comes back later and either of your answers shifts, you will see the before-and-after here."
+    },
+    "sections": {
+      "categoryRanking": "Match Rate by Category",
+      "changedAnswers": "Questions Whose Answers Changed"
+    },
+    "share": {
+      "dialogTitle": "Share {{brand}} Recap Card",
+      "imageBtn": "Share Recap Card Image",
+      "generating": "Preparing image...",
+      "textBtn": "Share as Text",
+      "privacyHint": "Only your match rate, top category, and highlight title appear on the image card.",
+      "imageErrorTitle": "Could not create image",
+      "imageErrorBody": "Please try again in a moment, or share as text instead.",
+      "copiedTitle": "Copied",
+      "copiedBody": "Your recap summary has been copied to the clipboard.",
+      "textHeader": "✨ {{brand}} {{period}} Couple Recap",
+      "textMatchLine": "Match rate: {{rate}}% ({{days}} days · {{questions}} questions)",
+      "textTopCategory": "Top category: {{category}} ({{rate}}%)",
+      "textChangedLine": "Answer changed after {{days}} days: \"{{title}}\"",
+      "textFooter": "Get to know each other a little every day: {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "Connect with your partner first",
+      "noPairDesc": "Once you pair up and answer questions together, your monthly and yearly recaps will appear here.",
+      "noDataTitle": "No recap for this period yet",
+      "noDataDesc": "Complete at least one day together in {{period}} to generate your recap card.",
+      "switchToYearly": "View Yearly Recap"
     }
   }
 }

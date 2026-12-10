@@ -288,6 +288,27 @@ export default function HistoryScreen() {
           <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
         </TouchableOpacity>
 
+        {/* 月間・年間リキャップ（Wrapped風まとめカード）導線 */}
+        <TouchableOpacity
+          style={[styles.recapTriggerCard, SHADOWS.cardSmall]}
+          activeOpacity={0.84}
+          onPress={() => router.push('/recap')}
+        >
+          <View style={styles.recapTriggerIconBox}>
+            <Ionicons name="sparkles" size={19} color={COLORS.secondary} />
+          </View>
+          <View style={styles.calendarTriggerBody}>
+            <View style={styles.calendarTriggerTopRow}>
+              <Text style={styles.recapTriggerTitle}>{t('history.recapTriggerTitle')}</Text>
+              <View style={styles.recapBadgePill}>
+                <Text style={styles.recapBadgePillText}>{t('history.recapBadge')}</Text>
+              </View>
+            </View>
+            <Text style={styles.recapTriggerSub}>{t('history.recapTriggerSub')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.darkCardMuted} />
+        </TouchableOpacity>
+
         {/* 今日の再出題比較セクション */}
         <Text style={styles.sectionLabel}>{t('history.sectionTodayCompare')}</Text>
         <View style={styles.list}>
@@ -622,6 +643,50 @@ const styles = StyleSheet.create({
   calendarTriggerSub: {
     fontSize: 11.5,
     color: COLORS.textMuted,
+    lineHeight: 18,
+  },
+  recapTriggerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.darkCard,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: COLORS.darkCardBorder,
+  },
+  recapTriggerIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(242, 160, 126, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  recapTriggerTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.darkCardText,
+    lineHeight: 20,
+    flexShrink: 1,
+  },
+  recapBadgePill: {
+    backgroundColor: 'rgba(224, 109, 83, 0.24)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  recapBadgePillText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: COLORS.secondary,
+    lineHeight: 15,
+  },
+  recapTriggerSub: {
+    fontSize: 11.5,
+    color: COLORS.darkCardMuted,
     lineHeight: 18,
   },
   list: {

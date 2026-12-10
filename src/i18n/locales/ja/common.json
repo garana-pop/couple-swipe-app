@@ -41,7 +41,8 @@
     "authCallback": "認証中",
     "customQuestions": "二人の質問",
     "customQuestionCreate": "質問を作成",
-    "customQuestionPlay": "二人の質問"
+    "customQuestionPlay": "二人の質問",
+    "recap": "ふたりの振り返り"
   },
   "directions": {
     "UP": "上へスワイプ",
@@ -518,7 +519,10 @@
     "currentAnswerHeading": "今回の最新回答",
     "answerLine": "{{name}}: 「{{choice}}」",
     "firstTimeNotice": "今回が初めての出題です",
-    "firstTimeSub": "一定期間後に再出題され、変化を比較できるようになります"
+    "firstTimeSub": "一定期間後に再出題され、変化を比較できるようになります",
+    "recapTriggerTitle": "月間・年間リキャップを見る",
+    "recapBadge": "まとめカード",
+    "recapTriggerSub": "今月・今年の一致率や答えが変わった質問を1枚で振り返り＆シェア"
   },
   "calendar": {
     "title": "回答カレンダー",
@@ -972,6 +976,67 @@
       "failedHint": "認証に失敗しました。もう一度お試しください。",
       "openSettingsButton": "端末の設定を開く",
       "disableAndOpenButton": "アプリロックをOFFにして開く"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}}年",
+    "tabs": {
+      "monthly": "月間",
+      "yearly": "年間"
+    },
+    "comments": {
+      "high": "息ぴったりの毎日！お互いの理解がぐっと深まった期間でした。",
+      "good": "いいバランスで歩み寄れた期間。会話のタネもたくさん増えました。",
+      "mixed": "似ているところも違いも発見できた期間。新しい一面が見えてきましたね。",
+      "discover": "違いを楽しむ発見がいっぱいの期間！話してみるともっと面白い気づきがありそう。"
+    },
+    "card": {
+      "badgeMonthly": "MONTHLY RECAP",
+      "badgeYearly": "YEARLY RECAP",
+      "rateCaptionMonthly": "今月の一致率",
+      "rateCaptionYearly": "今年の一致率",
+      "metricDays": "一緒に答えた日",
+      "metricQuestions": "答えた質問",
+      "questionsValue_other": "{{count}}問",
+      "metricBestStreak": "最長連続",
+      "topCategoryLabel": "一番盛り上がったカテゴリ",
+      "changedQuestionLabel": "前と答えが変わった質問",
+      "noChangedYet": "これから季節を越えて再出題されると、ふたりの変化がここに届きます。",
+      "footerTag": "{{brand}} — 2人が毎日少しずつ、お互いを知っていくアプリ"
+    },
+    "changed": {
+      "daysApart_other": "{{count}}日前から変化",
+      "becameMatchedBadge": "前は違ったけど今は一致！",
+      "bothChanged": "ふたりとも答えが変化",
+      "personChanged": "{{name}}さんの答えが変化",
+      "emptyHint": "同じ質問が日をあけて再出題されたとき、以前と答えが変わった質問がここに一覧で表示されます。"
+    },
+    "sections": {
+      "categoryRanking": "カテゴリ別の一致率",
+      "changedAnswers": "前と答えが変わった質問"
+    },
+    "share": {
+      "dialogTitle": "{{brand}} の振り返りカードをシェア",
+      "imageBtn": "まとめカードを画像でシェア",
+      "generating": "画像を準備しています...",
+      "textBtn": "テキストでシェア",
+      "privacyHint": "画像カードには一致率・人気カテゴリ・変化ハイライトのみ載り、細かい個人メモは含まれません。",
+      "imageErrorTitle": "画像の作成に失敗しました",
+      "imageErrorBody": "時間をおいてもう一度お試しいただくか、テキストシェアをご利用ください。",
+      "copiedTitle": "コピーしました",
+      "copiedBody": "振り返りサマリーをクリップボードにコピーしました。",
+      "textHeader": "✨ {{brand}} {{period}} ふたりの振り返り",
+      "textMatchLine": "一致率 {{rate}}%（{{days}}日・{{questions}}問回答）",
+      "textTopCategory": "一番盛り上がったカテゴリ：{{category}}（{{rate}}%）",
+      "textChangedLine": "{{days}}日前から答えが変わった質問：「{{title}}」",
+      "textFooter": "毎日3問でお互いを知っていくカップルアプリ {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "ペア連携後に振り返りが作成されます",
+      "noPairDesc": "パートナーとペア連携して質問に答え合うと、月間・年間のまとめカードが自動で作られます。",
+      "noDataTitle": "この期間のまとめはまだありません",
+      "noDataDesc": "{{period}} にふたりで回答が揃った日が1日以上あると、まとめカードが表示されます。",
+      "switchToYearly": "年間リキャップを見る"
     }
   }
 }

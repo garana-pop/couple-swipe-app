@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { secureStorageAdapter } from './secureStorage';
 import {
   CustomQuestionItem,
   CustomQuestionsSyncState,
@@ -275,7 +276,7 @@ export async function setSkipCustomQuestionConfirmStorage(skip: boolean): Promis
 
 export async function getAppLockEnabled(): Promise<boolean> {
   try {
-    const val = await AsyncStorage.getItem(KEYS.APP_LOCK_ENABLED);
+    const val = await secureStorageAdapter.getItem(KEYS.APP_LOCK_ENABLED);
     if (val === null) return DEFAULT_APP_LOCK_ENABLED;
     return val === 'true';
   } catch {
@@ -285,7 +286,7 @@ export async function getAppLockEnabled(): Promise<boolean> {
 
 export async function setAppLockEnabledStorage(enabled: boolean): Promise<void> {
   try {
-    await AsyncStorage.setItem(KEYS.APP_LOCK_ENABLED, enabled ? 'true' : 'false');
+    await secureStorageAdapter.setItem(KEYS.APP_LOCK_ENABLED, enabled ? 'true' : 'false');
   } catch {
     // ignore
   }

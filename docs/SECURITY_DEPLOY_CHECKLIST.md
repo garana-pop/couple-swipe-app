@@ -137,6 +137,10 @@ where table_schema = 'public'
   ```text
   REJECT_SANDBOX_WEBHOOKS=true
   ```
+- [ ] **Edge Functions CORS 許可オリジン設定（任意・デフォルトは `https://garana-pop.github.io`）**: Web 版を独自ドメイン等でホスティングする場合は以下をカンマ区切りで登録（`*` は無視される）。ローカル Expo Web 開発時のみ一時的に `ALLOW_LOCALHOST_CORS=true` を利用可能：
+  ```text
+  ALLOWED_CORS_ORIGINS=https://garana-pop.github.io
+  ```
 
 ### 5-2. Google Cloud / Firebase / Gemini
 - [ ] **Firebase API キー制限**: Google Cloud Console の「認証情報」で `google-services.json` の API キーに **Android アプリ制限（パッケージ名 `com.garanapop.coupleswipeapp` ＋ Play アプリ署名 SHA-1 / アップロード鍵 SHA-1）** と **API 制限（Firebase Installations / FCM 等必要最小限）** を設定

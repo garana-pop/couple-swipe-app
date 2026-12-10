@@ -98,6 +98,13 @@
         {
           "faceIDPermission": "Allow Kotaeai to use Face ID to unlock the app and protect your privacy."
         }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Allow Kotaeai to use Face ID to unlock the app and protect your privacy."
+        }
       ]
     ],
     "extra": {

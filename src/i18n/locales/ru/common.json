@@ -56,7 +56,8 @@
     "authCallback": "Вход в аккаунт",
     "customQuestions": "Наши вопросы",
     "customQuestionCreate": "Создать вопрос",
-    "customQuestionPlay": "Личный вопрос"
+    "customQuestionPlay": "Личный вопрос",
+    "recap": "Итоги пары"
   },
   "directions": {
     "UP": "Свайп вверх",
@@ -590,7 +591,10 @@
     "currentAnswerHeading": "Последние ответы",
     "answerLine": "{{name}}: «{{choice}}»",
     "firstTimeNotice": "Этот вопрос выпадает впервые",
-    "firstTimeSub": "Он вернётся позже, чтобы сравнить, как изменились ответы"
+    "firstTimeSub": "Он вернётся позже, чтобы сравнить, как изменились ответы",
+    "recapTriggerTitle": "Итоги месяца и года",
+    "recapBadge": "Карточка итогов",
+    "recapTriggerSub": "Процент совпадений, лучшая категория и изменившиеся ответы на одной карточке"
   },
   "calendar": {
     "title": "Календарь ответов",
@@ -1077,6 +1081,73 @@
       "failedHint": "Не удалось подтвердить личность. Попробуйте ещё раз.",
       "openSettingsButton": "Открыть настройки устройства",
       "disableAndOpenButton": "Отключить блокировку и открыть"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}} год",
+    "tabs": {
+      "monthly": "Месяц",
+      "yearly": "Год"
+    },
+    "comments": {
+      "high": "Полная гармония! Вы стали понимать друг друга ещё глубже.",
+      "good": "Тёплый баланс совпадений и интересных поводов для разговора.",
+      "mixed": "Сочетание общих взглядов и свежих открытий друг о друге.",
+      "discover": "Сколько любопытных различий — отличный повод обсудить их вместе!"
+    },
+    "card": {
+      "badgeMonthly": "ИТОГИ МЕСЯЦА",
+      "badgeYearly": "ИТОГИ ГОДА",
+      "rateCaptionMonthly": "Совпадение за месяц",
+      "rateCaptionYearly": "Совпадение за год",
+      "metricDays": "Дней вместе",
+      "metricQuestions": "Вопросов",
+      "questionsValue_one": "{{count}} вопр.",
+      "questionsValue_few": "{{count}} вопр.",
+      "questionsValue_many": "{{count}} вопр.",
+      "questionsValue_other": "{{count}} вопр.",
+      "metricBestStreak": "Лучшая серия",
+      "topCategoryLabel": "Самая яркая категория",
+      "changedQuestionLabel": "Ответ, который изменился",
+      "noChangedYet": "Когда прошлые вопросы вернутся спустя месяцы, ваши перемены появятся здесь.",
+      "footerTag": "{{brand}} — Узнавайте друг друга понемногу каждый день"
+    },
+    "changed": {
+      "daysApart_one": "Спустя {{count}} день",
+      "daysApart_few": "Спустя {{count}} дня",
+      "daysApart_many": "Спустя {{count}} дней",
+      "daysApart_other": "Спустя {{count}} дней",
+      "becameMatchedBadge": "Теперь совпало!",
+      "bothChanged": "Оба ответа изменились",
+      "personChanged": "Ответ изменился: {{name}}",
+      "emptyHint": "Когда один и тот же вопрос повторится позже и ответы изменятся, сравнение «было / стало» появится здесь."
+    },
+    "sections": {
+      "categoryRanking": "Совпадение по категориям",
+      "changedAnswers": "Вопросы, где ответы изменились"
+    },
+    "share": {
+      "dialogTitle": "Поделиться карточкой {{brand}}",
+      "imageBtn": "Поделиться карточкой-картинкой",
+      "generating": "Подготовка изображения...",
+      "textBtn": "Поделиться текстом",
+      "privacyHint": "На карточке показаны только процент совпадений, топ-категория и заголовок вопроса.",
+      "imageErrorTitle": "Не удалось создать изображение",
+      "imageErrorBody": "Попробуйте ещё раз чуть позже или отправьте текстовую сводку.",
+      "copiedTitle": "Скопировано",
+      "copiedBody": "Сводка итогов скопирована в буфер обмена.",
+      "textHeader": "✨ {{brand}} Итоги за {{period}}",
+      "textMatchLine": "Совпадение: {{rate}}% ({{days}} дн. · {{questions}} вопр.)",
+      "textTopCategory": "Топ-категория: {{category}} ({{rate}}%)",
+      "textChangedLine": "Ответ изменился спустя {{days}} дн.: «{{title}}»",
+      "textFooter": "Узнавайте друг друга понемногу каждый день: {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "Сначала подключите пару",
+      "noPairDesc": "Отвечайте на вопросы вместе с партнёром, чтобы автоматически собирались итоги месяца и года.",
+      "noDataTitle": "За этот период итогов пока нет",
+      "noDataDesc": "Завершите хотя бы один день вдвоём в {{period}}, чтобы появилась карточка итогов.",
+      "switchToYearly": "Открыть итоги года"
     }
   }
 }

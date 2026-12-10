@@ -46,7 +46,8 @@
     "authCallback": "Connexion...",
     "customQuestions": "Nos questions perso",
     "customQuestionCreate": "Créer une question",
-    "customQuestionPlay": "Question perso"
+    "customQuestionPlay": "Question perso",
+    "recap": "Rétrospective"
   },
   "directions": {
     "UP": "Glisser en haut",
@@ -542,7 +543,10 @@
     "currentAnswerHeading": "Dernières réponses",
     "answerLine": "{{name}} : « {{choice}} »",
     "firstTimeNotice": "Première fois pour cette question",
-    "firstTimeSub": "Elle reviendra plus tard pour comparer l'évolution de vos réponses"
+    "firstTimeSub": "Elle reviendra plus tard pour comparer l'évolution de vos réponses",
+    "recapTriggerTitle": "Voir le bilan mensuel et annuel",
+    "recapBadge": "Carte bilan",
+    "recapTriggerSub": "Taux d’accord, catégorie phare et réponses qui ont évolué sur une carte à partager"
   },
   "calendar": {
     "title": "Calendrier des réponses",
@@ -1007,6 +1011,69 @@
       "failedHint": "Échec de l’authentification. Réessaie.",
       "openSettingsButton": "Ouvrir les réglages",
       "disableAndOpenButton": "Désactiver le verrouillage et ouvrir"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}}",
+    "tabs": {
+      "monthly": "Mensuel",
+      "yearly": "Annuel"
+    },
+    "comments": {
+      "high": "Sur la même longueur d’onde ! Votre complicité s’est encore renforcée.",
+      "good": "Un bel équilibre entre points communs et sujets de discussion.",
+      "mixed": "Entre affinités et jolies découvertes l’un sur l’autre.",
+      "discover": "Plein de différences enrichissantes qui ouvrent de super conversations !"
+    },
+    "card": {
+      "badgeMonthly": "BILAN MENSUEL",
+      "badgeYearly": "BILAN ANNUEL",
+      "rateCaptionMonthly": "Accord du mois",
+      "rateCaptionYearly": "Accord de l’année",
+      "metricDays": "Jours à deux",
+      "metricQuestions": "Questions",
+      "questionsValue_one": "{{count}} Q",
+      "questionsValue_other": "{{count}} Q",
+      "metricBestStreak": "Meilleure série",
+      "topCategoryLabel": "Catégorie la plus animée",
+      "changedQuestionLabel": "Réponse qui a évolué",
+      "noChangedYet": "Au fil des mois, vos réponses qui changent sur d’anciennes questions apparaîtront ici.",
+      "footerTag": "{{brand}} — Apprenez à mieux vous connaître un peu chaque jour"
+    },
+    "changed": {
+      "daysApart_one": "Évolution après {{count}} jour",
+      "daysApart_other": "Évolution après {{count}} jours",
+      "becameMatchedBadge": "Désormais d’accord !",
+      "bothChanged": "Vos deux réponses ont changé",
+      "personChanged": "{{name}} a changé de réponse",
+      "emptyHint": "Lorsqu’une question revient plus tard et que vos réponses évoluent, le comparatif s’affichera ici."
+    },
+    "sections": {
+      "categoryRanking": "Accord par catégorie",
+      "changedAnswers": "Questions dont les réponses ont évolué"
+    },
+    "share": {
+      "dialogTitle": "Partager la carte {{brand}}",
+      "imageBtn": "Partager la carte en image",
+      "generating": "Préparation de l’image...",
+      "textBtn": "Partager en texte",
+      "privacyHint": "La carte n’affiche que votre taux d’accord, la catégorie phare et un aperçu.",
+      "imageErrorTitle": "Impossible de créer l’image",
+      "imageErrorBody": "Veuillez réessayer dans un instant ou partager en texte.",
+      "copiedTitle": "Copié",
+      "copiedBody": "Le résumé de votre bilan a été copié dans le presse-papiers.",
+      "textHeader": "✨ {{brand}} Bilan {{period}}",
+      "textMatchLine": "Taux d’accord : {{rate}} % ({{days}} jours · {{questions}} questions)",
+      "textTopCategory": "Catégorie phare : {{category}} ({{rate}} %)",
+      "textChangedLine": "Évolution après {{days}} jours : « {{title}} »",
+      "textFooter": "Apprenez à vous connaître chaque jour : {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "Associez-vous d’abord en duo",
+      "noPairDesc": "Répondez ensemble aux questions pour générer automatiquement vos bilans mensuels et annuels.",
+      "noDataTitle": "Pas encore de bilan pour cette période",
+      "noDataDesc": "Complétez au moins une journée ensemble en {{period}} pour voir votre carte bilan.",
+      "switchToYearly": "Voir le bilan annuel"
     }
   }
 }

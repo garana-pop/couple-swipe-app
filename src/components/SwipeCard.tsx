@@ -1,15 +1,21 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   StyleSheet,
   View,
   Text,
-  Animated,
-  PanResponder,
-  PanResponderGestureState,
   useWindowDimensions,
   LayoutRectangle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
 import { Question, SwipeDirection } from '../types';
 import { COLORS, SHADOWS } from '../constants/theme';
@@ -19,83 +25,119 @@ const VERTICAL_OVERLAP_MIN = 12;
 const HORIZONTAL_OVERLAP_MIN = 20;
 const OFFSCREEN_MARGIN_X = 35;
 const VERTICAL_CONFIRM_RATIO = 0.5; // 上下スロットの中央を越えるまでスワイプしたら確定
-const FLICK_VELOCITY = 0.45;
+const FLICK_VELOCITY_PX_PER_SEC = 450; // RNGH velocityX/Y は px/s（旧 PanResponder 0.45 px/ms 相当）
 
-function getOverlappingDirection(
-  cardRect: LayoutRectangle,
-  slotLayouts: Partial<Record<SwipeDirection, LayoutRectangle>>
+const SPRING_RESET_CONFIG = {
+  damping: 16,
+  stiffness: 180,
+  mass: 0.8,
+};
+
+function getOverlappingDirectionWorklet(
+  cardX: number,
+  cardY: number,
+  cardW: number,
+  cardH: number,
+  upSlot: LayoutRectangle | null,
+  downSlot: LayoutRectangle | null,
+  leftSlot: LayoutRectangle | null,
+  rightSlot: LayoutRectangle | null
 ): SwipeDirection | null {
-  const cardLeft = cardRect.x;
-  const cardRight = cardRect.x + cardRect.width;
-  const cardTop = cardRect.y;
-  const cardBottom = cardRect.y + cardRect.height;
+  'worklet';
+  const cardLeft = cardX;
+  const cardRight = cardX + cardW;
+  const cardTop = cardY;
+  const cardBottom = cardY + cardH;
 
   let bestDir: SwipeDirection | null = null;
   let bestArea = 0;
 
-  const directions: SwipeDirection[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
-  for (const dir of directions) {
-    const slot = slotLayouts[dir];
-    if (!slot) continue;
-
-    const overlapX = Math.max(0, Math.min(cardRight, slot.x + slot.width) - Math.max(cardLeft, slot.x));
-    const overlapY = Math.max(0, Math.min(cardBottom, slot.y + slot.height) - Math.max(cardTop, slot.y));
-
-    if (overlapX <= 0 || overlapY <= 0) continue;
+  const checkSlot = (dir: SwipeDirection, slot: LayoutRectangle | null) => {
+    if (!slot) return;
+    const overlapX = Math.max(
+      0,
+      Math.min(cardRight, slot.x + slot.width) - Math.max(cardLeft, slot.x)
+    );
+    const overlapY = Math.max(
+      0,
+      Math.min(cardBottom, slot.y + slot.height) - Math.max(cardTop, slot.y)
+    );
+    if (overlapX <= 0 || overlapY <= 0) return;
 
     const meetsThreshold =
       dir === 'UP' || dir === 'DOWN'
         ? overlapY >= VERTICAL_OVERLAP_MIN
         : overlapX >= HORIZONTAL_OVERLAP_MIN;
-
-    if (!meetsThreshold) continue;
+    if (!meetsThreshold) return;
 
     const area = overlapX * overlapY;
     if (area > bestArea) {
       bestArea = area;
       bestDir = dir;
     }
-  }
+  };
+
+  checkSlot('UP', upSlot);
+  checkSlot('DOWN', downSlot);
+  checkSlot('LEFT', leftSlot);
+  checkSlot('RIGHT', rightSlot);
 
   return bestDir;
 }
 
-interface GestureCallbacks {
-  onMove: (gesture: PanResponderGestureState) => void;
-  onRelease: (gesture: PanResponderGestureState) => void;
-  onTerminate: () => void;
-}
+function getConfirmSwipeDirectionWorklet(
+  dx: number,
+  dy: number,
+  vx: number,
+  vy: number,
+  rest: LayoutRectangle,
+  stage: LayoutRectangle,
+  upSlot: LayoutRectangle | null,
+  downSlot: LayoutRectangle | null,
+  leftSlot: LayoutRectangle | null,
+  rightSlot: LayoutRectangle | null
+): SwipeDirection | null {
+  'worklet';
+  const cardLeft = rest.x + dx;
+  const cardRight = cardLeft + rest.width;
+  const cardTop = rest.y + dy;
+  const cardBottom = cardTop + rest.height;
+  const overlapDir = getOverlappingDirectionWorklet(
+    cardLeft,
+    cardTop,
+    rest.width,
+    rest.height,
+    upSlot,
+    downSlot,
+    leftSlot,
+    rightSlot
+  );
 
-function createStablePanHandlers() {
-  let callbacks: GestureCallbacks = {
-    onMove: () => {},
-    onRelease: () => {},
-    onTerminate: () => {},
-  };
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    if (cardLeft < -OFFSCREEN_MARGIN_X) return 'LEFT';
+    if (cardRight > stage.width + OFFSCREEN_MARGIN_X) return 'RIGHT';
+    if (overlapDir === 'LEFT' && vx <= -FLICK_VELOCITY_PX_PER_SEC) return 'LEFT';
+    if (overlapDir === 'RIGHT' && vx >= FLICK_VELOCITY_PX_PER_SEC) return 'RIGHT';
+  } else {
+    if (
+      cardTop < 0 ||
+      (upSlot && cardTop <= upSlot.y + upSlot.height * VERTICAL_CONFIRM_RATIO) ||
+      (overlapDir === 'UP' && vy <= -FLICK_VELOCITY_PX_PER_SEC)
+    ) {
+      return 'UP';
+    }
 
-  const panResponder = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, gesture) => {
-      return Math.abs(gesture.dx) > 5 || Math.abs(gesture.dy) > 5;
-    },
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_, gesture) => {
-      callbacks.onMove(gesture);
-    },
-    onPanResponderRelease: (_, gesture) => {
-      callbacks.onRelease(gesture);
-    },
-    onPanResponderTerminate: () => {
-      callbacks.onTerminate();
-    },
-  });
+    if (
+      cardBottom > stage.height ||
+      (downSlot &&
+        cardBottom >= downSlot.y + downSlot.height * (1 - VERTICAL_CONFIRM_RATIO)) ||
+      (overlapDir === 'DOWN' && vy >= FLICK_VELOCITY_PX_PER_SEC)
+    ) {
+      return 'DOWN';
+    }
+  }
 
-  return {
-    setCallbacks: (next: GestureCallbacks) => {
-      callbacks = next;
-    },
-    panHandlers: panResponder.panHandlers,
-  };
+  return null;
 }
 
 interface SwipeCardProps {
@@ -122,161 +164,175 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   const cardHeight = isCompactCjk ? 236 : 244;
   const sideSlotWidth = Math.max((screenWidth - cardWidth) / 2 - 10, isCompactCjk ? 64 : 78);
 
-  const [pan] = useState(() => new Animated.ValueXY());
-  const [activeDirection, setActiveDirection] = useState<SwipeDirection | null>(null);
-  const isAnimatingRef = useRef(false);
+  const [activeState, setActiveState] = useState<{
+    questionId: string;
+    direction: SwipeDirection | null;
+  }>({ questionId: question.id, direction: null });
+  const activeDirection =
+    activeState.questionId === question.id ? activeState.direction : null;
 
-  const slotLayoutsRef = useRef<Partial<Record<SwipeDirection, LayoutRectangle>>>({});
-  const cardRestLayoutRef = useRef<LayoutRectangle | null>(null);
-  const stageLayoutRef = useRef<LayoutRectangle | null>(null);
+  const updateActiveDirection = useCallback(
+    (direction: SwipeDirection | null) => {
+      setActiveState((prev) =>
+        prev.questionId === question.id && prev.direction === direction
+          ? prev
+          : { questionId: question.id, direction }
+      );
+    },
+    [question.id]
+  );
 
-  const getOverlapForGesture = useCallback((dx: number, dy: number): SwipeDirection | null => {
-    const rest = cardRestLayoutRef.current;
-    if (!rest) return null;
+  const onSwipeRef = useRef(onSwipe);
+  useEffect(() => {
+    onSwipeRef.current = onSwipe;
+  }, [onSwipe]);
 
-    return getOverlappingDirection(
-      {
-        x: rest.x + dx,
-        y: rest.y + dy,
-        width: rest.width,
-        height: rest.height,
-      },
-      slotLayoutsRef.current
-    );
+  const handleSwipeComplete = useCallback((direction: SwipeDirection) => {
+    onSwipeRef.current(direction);
   }, []);
 
-  const getConfirmSwipeDirection = useCallback(
-    (dx: number, dy: number, vx: number, vy: number): SwipeDirection | null => {
-      const rest = cardRestLayoutRef.current;
-      const stage = stageLayoutRef.current;
-      if (!rest || !stage) return null;
+  // ネイティブ UI スレッド完結アニメーション用の SharedValue 群
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+  const isAnimatingSV = useSharedValue(false);
+  const activeDirSV = useSharedValue<SwipeDirection | null>(null);
+  const screenWidthSV = useSharedValue(screenWidth);
 
-      const cardLeft = rest.x + dx;
-      const cardRight = cardLeft + rest.width;
-      const cardTop = rest.y + dy;
-      const cardBottom = cardTop + rest.height;
-      const overlapDir = getOverlapForGesture(dx, dy);
+  const slotUpSV = useSharedValue<LayoutRectangle | null>(null);
+  const slotDownSV = useSharedValue<LayoutRectangle | null>(null);
+  const slotLeftSV = useSharedValue<LayoutRectangle | null>(null);
+  const slotRightSV = useSharedValue<LayoutRectangle | null>(null);
+  const cardRestLayoutSV = useSharedValue<LayoutRectangle | null>(null);
+  const stageLayoutSV = useSharedValue<LayoutRectangle | null>(null);
 
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        if (cardLeft < -OFFSCREEN_MARGIN_X) return 'LEFT';
-        if (cardRight > stage.width + OFFSCREEN_MARGIN_X) return 'RIGHT';
-        if (overlapDir === 'LEFT' && vx <= -FLICK_VELOCITY) return 'LEFT';
-        if (overlapDir === 'RIGHT' && vx >= FLICK_VELOCITY) return 'RIGHT';
+  const panGesture = usePanGesture({
+    minDistance: 5,
+    shouldCancelWhenOutside: false,
+    onUpdate: (e) => {
+      'worklet';
+      if (isAnimatingSV.get()) return;
+
+      translateX.set(e.translationX);
+      translateY.set(e.translationY);
+
+      const rest = cardRestLayoutSV.get();
+      if (!rest) return;
+
+      const nextDir = getOverlappingDirectionWorklet(
+        rest.x + e.translationX,
+        rest.y + e.translationY,
+        rest.width,
+        rest.height,
+        slotUpSV.get(),
+        slotDownSV.get(),
+        slotLeftSV.get(),
+        slotRightSV.get()
+      );
+
+      if (nextDir !== activeDirSV.get()) {
+        activeDirSV.set(nextDir);
+        scheduleOnRN(updateActiveDirection, nextDir);
+      }
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      if (isAnimatingSV.get()) return;
+
+      const resetCard = () => {
+        translateX.set(withSpring(0, SPRING_RESET_CONFIG));
+        translateY.set(withSpring(0, SPRING_RESET_CONFIG));
+        if (activeDirSV.get() !== null) {
+          activeDirSV.set(null);
+          scheduleOnRN(updateActiveDirection, null);
+        }
+      };
+
+      if (e.canceled) {
+        resetCard();
+        return;
+      }
+
+      const rest = cardRestLayoutSV.get();
+      const stage = stageLayoutSV.get();
+      const dir =
+        rest && stage
+          ? getConfirmSwipeDirectionWorklet(
+              e.translationX,
+              e.translationY,
+              e.velocityX,
+              e.velocityY,
+              rest,
+              stage,
+              slotUpSV.get(),
+              slotDownSV.get(),
+              slotLeftSV.get(),
+              slotRightSV.get()
+            )
+          : null;
+
+      if (!dir) {
+        resetCard();
+        return;
+      }
+
+      isAnimatingSV.set(true);
+      if (activeDirSV.get() !== dir) {
+        activeDirSV.set(dir);
+        scheduleOnRN(updateActiveDirection, dir);
+      }
+
+      const outDistance = screenWidthSV.get() * 1.6;
+      const targetX = dir === 'LEFT' ? -outDistance : dir === 'RIGHT' ? outDistance : 0;
+      const targetY = dir === 'UP' ? -outDistance : dir === 'DOWN' ? outDistance : 0;
+
+      if (dir === 'LEFT' || dir === 'RIGHT') {
+        translateY.set(withTiming(targetY, { duration: 200 }));
+        translateX.set(
+          withTiming(targetX, { duration: 200 }, (finished) => {
+            'worklet';
+            if (finished) {
+              scheduleOnRN(handleSwipeComplete, dir);
+            }
+          })
+        );
       } else {
-        const upSlot = slotLayoutsRef.current.UP;
-        const downSlot = slotLayoutsRef.current.DOWN;
-
-        if (
-          cardTop < 0 ||
-          (upSlot && cardTop <= upSlot.y + upSlot.height * VERTICAL_CONFIRM_RATIO) ||
-          (overlapDir === 'UP' && vy <= -FLICK_VELOCITY)
-        ) {
-          return 'UP';
-        }
-
-        if (
-          cardBottom > stage.height ||
-          (downSlot &&
-            cardBottom >= downSlot.y + downSlot.height * (1 - VERTICAL_CONFIRM_RATIO)) ||
-          (overlapDir === 'DOWN' && vy >= FLICK_VELOCITY)
-        ) {
-          return 'DOWN';
-        }
+        translateX.set(withTiming(targetX, { duration: 200 }));
+        translateY.set(
+          withTiming(targetY, { duration: 200 }, (finished) => {
+            'worklet';
+            if (finished) {
+              scheduleOnRN(handleSwipeComplete, dir);
+            }
+          })
+        );
       }
-
-      return null;
     },
-    [getOverlapForGesture]
-  );
-
-  const resetCardPosition = useCallback(() => {
-    Animated.spring(pan, {
-      toValue: { x: 0, y: 0 },
-      friction: 6,
-      tension: 50,
-      useNativeDriver: false,
-    }).start();
-    setActiveDirection(null);
-  }, [pan]);
-
-  const animateSwipeOut = useCallback(
-    (direction: SwipeDirection) => {
-      if (isAnimatingRef.current) return;
-      isAnimatingRef.current = true;
-
-      let targetX = 0;
-      let targetY = 0;
-
-      switch (direction) {
-        case 'UP':
-          targetY = -screenWidth * 1.6;
-          break;
-        case 'DOWN':
-          targetY = screenWidth * 1.6;
-          break;
-        case 'LEFT':
-          targetX = -screenWidth * 1.6;
-          break;
-        case 'RIGHT':
-          targetX = screenWidth * 1.6;
-          break;
-      }
-
-      Animated.timing(pan, {
-        toValue: { x: targetX, y: targetY },
-        duration: 200,
-        useNativeDriver: false,
-      }).start(() => {
-        onSwipe(direction);
-      });
-    },
-    [onSwipe, pan, screenWidth]
-  );
-
-  const [gestureBridge] = useState(createStablePanHandlers);
+  });
 
   useEffect(() => {
-    gestureBridge.setCallbacks({
-      onMove: (gesture) => {
-        if (isAnimatingRef.current) return;
-        pan.setValue({ x: gesture.dx, y: gesture.dy });
+    screenWidthSV.set(screenWidth);
+  }, [screenWidth, screenWidthSV]);
 
-        const dir = getOverlapForGesture(gesture.dx, gesture.dy);
-        setActiveDirection((prev) => (prev === dir ? prev : dir));
-      },
-      onRelease: (gesture) => {
-        if (isAnimatingRef.current) return;
+  // 質問が切り替わった際にカード状態を安全に初期化
+  useEffect(() => {
+    translateX.set(0);
+    translateY.set(0);
+    isAnimatingSV.set(false);
+    activeDirSV.set(null);
+  }, [question.id, translateX, translateY, isAnimatingSV, activeDirSV]);
 
-        const dir = getConfirmSwipeDirection(gesture.dx, gesture.dy, gesture.vx, gesture.vy);
-
-        if (dir) {
-          animateSwipeOut(dir);
-        } else {
-          resetCardPosition();
-        }
-      },
-      onTerminate: () => {
-        if (isAnimatingRef.current) return;
-        resetCardPosition();
-      },
-    });
-  }, [
-    animateSwipeOut,
-    gestureBridge,
-    getConfirmSwipeDirection,
-    getOverlapForGesture,
-    pan,
-    resetCardPosition,
-  ]);
-
-  const rotate = useMemo(
-    () =>
-      pan.x.interpolate({
-        inputRange: [-screenWidth, 0, screenWidth],
-        outputRange: ['-14deg', '0deg', '14deg'],
-      }),
-    [pan.x, screenWidth]
-  );
+  const cardAnimatedStyle = useAnimatedStyle(() => {
+    const sw = screenWidthSV.get() > 0 ? screenWidthSV.get() : 360;
+    const x = translateX.get();
+    const rotateDeg = interpolate(x, [-sw, 0, sw], [-14, 0, 14]);
+    return {
+      transform: [
+        { translateX: x },
+        { translateY: translateY.get() },
+        { rotate: `${rotateDeg}deg` },
+      ],
+    };
+  });
 
   const activeColor = activeDirection ? COLORS.directions[activeDirection].color : null;
   const cardBorderColor = activeColor ?? COLORS.darkCardBorder;
@@ -302,13 +358,13 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
     <View
       style={styles.stageContainer}
       onLayout={(e) => {
-        stageLayoutRef.current = e.nativeEvent.layout;
+        stageLayoutSV.set(e.nativeEvent.layout);
       }}
     >
       {/* 上：UP スロット */}
       <View
         onLayout={(e) => {
-          slotLayoutsRef.current.UP = e.nativeEvent.layout;
+          slotUpSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
@@ -343,7 +399,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       {/* 左：LEFT スロット */}
       <View
         onLayout={(e) => {
-          slotLayoutsRef.current.LEFT = e.nativeEvent.layout;
+          slotLeftSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
@@ -380,7 +436,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       {/* 右：RIGHT スロット */}
       <View
         onLayout={(e) => {
-          slotLayoutsRef.current.RIGHT = e.nativeEvent.layout;
+          slotRightSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
@@ -417,7 +473,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       {/* 下：DOWN スロット */}
       <View
         onLayout={(e) => {
-          slotLayoutsRef.current.DOWN = e.nativeEvent.layout;
+          slotDownSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
@@ -452,7 +508,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       {/* 奥にあるカード */}
       <View
         onLayout={(e) => {
-          cardRestLayoutRef.current = e.nativeEvent.layout;
+          cardRestLayoutSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.card,
@@ -462,101 +518,98 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         ]}
       />
 
-      {/* 手前の操作可能カード */}
-      <Animated.View
-        {...gestureBridge.panHandlers}
-        style={[
-          styles.card,
-          styles.cardFront,
-          SHADOWS.darkCardFloating,
-          {
-            width: cardWidth,
-            height: cardHeight,
-            borderColor: cardBorderColor,
-            transform: [
-              { translateX: pan.x },
-              { translateY: pan.y },
-              { rotate },
-            ],
-          },
-        ]}
-      >
-        <View style={styles.cardInner}>
-          <View style={[styles.cardAccentBar, { backgroundColor: cardAccentColor }]} />
+      {/* 手前の操作可能カード（ネイティブ UI スレッド駆動） */}
+      <GestureDetector gesture={panGesture}>
+        <Animated.View
+          style={[
+            styles.card,
+            styles.cardFront,
+            SHADOWS.darkCardFloating,
+            {
+              width: cardWidth,
+              height: cardHeight,
+              borderColor: cardBorderColor,
+            },
+            cardAnimatedStyle,
+          ]}
+        >
+          <View style={styles.cardInner}>
+            <View style={[styles.cardAccentBar, { backgroundColor: cardAccentColor }]} />
 
-          <View style={styles.cardBody}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardHeaderLeft}>
-                <View style={styles.categoryBadge}>
-                  <Text
-                    style={[styles.categoryText, isThai && styles.thaiCompactLine]}
-                    numberOfLines={1}
-                  >
-                    {question.category}
-                  </Text>
-                </View>
-                {question.repeatBadge && (
-                  <View style={styles.repeatBadge}>
-                    <Ionicons name="time-outline" size={11} color={COLORS.secondary} />
+            <View style={styles.cardBody}>
+              <View style={styles.cardHeader}>
+                <View style={styles.cardHeaderLeft}>
+                  <View style={styles.categoryBadge}>
                     <Text
-                      style={[styles.repeatBadgeText, isThai && styles.thaiCompactLine]}
+                      style={[styles.categoryText, isThai && styles.thaiCompactLine]}
                       numberOfLines={1}
                     >
-                      {question.repeatBadge}
+                      {question.category}
                     </Text>
                   </View>
-                )}
+                  {question.repeatBadge && (
+                    <View style={styles.repeatBadge}>
+                      <Ionicons name="time-outline" size={11} color={COLORS.secondary} />
+                      <Text
+                        style={[styles.repeatBadgeText, isThai && styles.thaiCompactLine]}
+                        numberOfLines={1}
+                      >
+                        {question.repeatBadge}
+                      </Text>
+                    </View>
+                  )}
+                </View>
               </View>
-            </View>
 
-            <View style={styles.questionBox}>
-              <Text
-                style={[
-                  styles.questionTitle,
-                  isLongText && styles.questionTitleLong,
-                  isThai && styles.questionTitleThai,
-                  isVeryLongTitle && styles.questionTitleCompact,
-                ]}
-                numberOfLines={5}
-                adjustsFontSizeToFit
-                minimumFontScale={0.74}
-              >
-                {question.title}
-              </Text>
-            </View>
-
-            <View style={styles.cardFooter}>
-              <View
-                style={[
-                  styles.swipeGuidePill,
-                  activeColor ? { backgroundColor: activeColor } : null,
-                ]}
-              >
-                <Ionicons
-                  name="move-outline"
-                  size={15}
-                  color={activeColor ? COLORS.darkCardText : COLORS.secondary}
-                />
+              <View style={styles.questionBox}>
                 <Text
                   style={[
-                    styles.swipeGuideText,
-                    isThai && styles.thaiGuideLine,
-                    activeColor
-                      ? { color: COLORS.darkCardText, fontWeight: '700' }
-                      : null,
+                    styles.questionTitle,
+                    isLongText && styles.questionTitleLong,
+                    isThai && styles.questionTitleThai,
+                    isVeryLongTitle && styles.questionTitleCompact,
                   ]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
+                  numberOfLines={5}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.74}
                 >
-                  {activeDirection
-                    ? t('common.quoted', { text: question.choices[activeDirection] })
-                    : t('swipeCard.guide')}
+                  {question.title}
                 </Text>
+              </View>
+
+              <View style={styles.cardFooter}>
+                <View
+                  style={[
+                    styles.swipeGuidePill,
+                    activeColor ? { backgroundColor: activeColor } : null,
+                  ]}
+                >
+                  <Ionicons
+                    name="move-outline"
+                    size={15}
+                    color={activeColor ? COLORS.darkCardText : COLORS.secondary}
+                  />
+                  <Text
+                    style={[
+                      styles.swipeGuideText,
+                      isThai && styles.thaiGuideLine,
+                      activeColor
+                        ? { color: COLORS.darkCardText, fontWeight: '700' }
+                        : null,
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {activeDirection
+                      ? t('common.quoted', { text: question.choices[activeDirection] })
+                      : t('swipeCard.guide')}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
-        </View>
-      </Animated.View>
+        </Animated.View>
+      </GestureDetector>
     </View>
   );
 };

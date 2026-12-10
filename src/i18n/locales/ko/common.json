@@ -41,7 +41,8 @@
     "authCallback": "인증 중",
     "customQuestions": "우리만의 질문",
     "customQuestionCreate": "질문 만들기",
-    "customQuestionPlay": "우리만의 질문"
+    "customQuestionPlay": "우리만의 질문",
+    "recap": "둘만의 리캡"
   },
   "directions": {
     "UP": "위로 스와이프",
@@ -518,7 +519,10 @@
     "currentAnswerHeading": "이번 최신 답변",
     "answerLine": "{{name}}: '{{choice}}'",
     "firstTimeNotice": "처음 나온 질문이에요",
-    "firstTimeSub": "일정 기간 뒤에 다시 출제되어 생각의 변화를 비교할 수 있어요"
+    "firstTimeSub": "일정 기간 뒤에 다시 출제되어 생각의 변화를 비교할 수 있어요",
+    "recapTriggerTitle": "월간·연간 리캡 보기",
+    "recapBadge": "요약 카드",
+    "recapTriggerSub": "이번 달·올해의 일치율, 인기 카테고리, 달라진 답변을 한 장의 카드로 공유해요"
   },
   "calendar": {
     "title": "답변 캘린더",
@@ -972,6 +976,67 @@
       "failedHint": "인증에 실패했어요. 다시 시도해 주세요.",
       "openSettingsButton": "기기 설정 열기",
       "disableAndOpenButton": "앱 잠금 끄고 열기"
+    }
+  },
+  "recap": {
+    "yearLabel": "{{year}}년",
+    "tabs": {
+      "monthly": "월간",
+      "yearly": "연간"
+    },
+    "comments": {
+      "high": "찰떡궁합인 날들이었어요! 서로를 더 깊이 이해한 시간이었습니다.",
+      "good": "좋은 균형으로 발맞춘 기간이었어요. 대화 소재도 한가득 늘었네요.",
+      "mixed": "닮은 점과 새로운 모습을 함께 발견한 시간이었어요.",
+      "discover": "다름을 알아가는 재미가 가득한 기간! 이야기를 나눌수록 더 가까워질 거예요."
+    },
+    "card": {
+      "badgeMonthly": "MONTHLY RECAP",
+      "badgeYearly": "YEARLY RECAP",
+      "rateCaptionMonthly": "이번 달 일치율",
+      "rateCaptionYearly": "올해 일치율",
+      "metricDays": "함께 답한 날",
+      "metricQuestions": "답한 질문",
+      "questionsValue_other": "{{count}}문항",
+      "metricBestStreak": "최장 연속",
+      "topCategoryLabel": "가장 뜨거웠던 카테고리",
+      "changedQuestionLabel": "예전과 답이 달라진 질문",
+      "noChangedYet": "시간이 흘러 지난 질문이 다시 나오면, 달라진 두 사람의 변화가 여기에 담겨요.",
+      "footerTag": "{{brand}} — 매일 조금씩 서로를 알아가는 커플 앱"
+    },
+    "changed": {
+      "daysApart_other": "{{count}}일 전과 변화",
+      "becameMatchedBadge": "예전엔 달랐지만 지금은 일치!",
+      "bothChanged": "두 사람 모두 답변 변화",
+      "personChanged": "{{name}}님의 답변 변화",
+      "emptyHint": "같은 질문이 시간이 지난 뒤 다시 나왔을 때 예전과 달라진 답변이 여기에 정리됩니다."
+    },
+    "sections": {
+      "categoryRanking": "카테고리별 일치율",
+      "changedAnswers": "예전과 답이 달라진 질문"
+    },
+    "share": {
+      "dialogTitle": "{{brand}} 리캡 카드 공유",
+      "imageBtn": "요약 카드 이미지로 공유",
+      "generating": "이미지를 준비 중입니다...",
+      "textBtn": "텍스트로 공유",
+      "privacyHint": "이미지 카드에는 일치율, 인기 카테고리, 변화 하이라이트만 표시됩니다.",
+      "imageErrorTitle": "이미지 생성에 실패했어요",
+      "imageErrorBody": "잠시 후 다시 시도하거나 텍스트 공유를 이용해 주세요.",
+      "copiedTitle": "복사 완료",
+      "copiedBody": "리캡 요약이 클립보드에 복사되었습니다.",
+      "textHeader": "✨ {{brand}} {{period}} 둘만의 리캡",
+      "textMatchLine": "일치율 {{rate}}% ({{days}}일 · {{questions}}문항)",
+      "textTopCategory": "가장 뜨거웠던 카테고리: {{category}} ({{rate}}%)",
+      "textChangedLine": "{{days}}일 전과 답이 달라진 질문: \"{{title}}\"",
+      "textFooter": "매일 조금씩 서로를 알아가는 커플 앱 {{url}}"
+    },
+    "empty": {
+      "noPairTitle": "파트너 연결 후 리캡이 만들어져요",
+      "noPairDesc": "파트너와 연결해 질문에 함께 답하면 월간·연간 리캡 카드가 자동으로 생성됩니다.",
+      "noDataTitle": "이 기간의 리캡이 아직 없어요",
+      "noDataDesc": "{{period}}에 두 사람이 함께 완료한 날이 하루 이상 있으면 리캡 카드가 표시됩니다.",
+      "switchToYearly": "연간 리캡 보기"
     }
   }
 }
