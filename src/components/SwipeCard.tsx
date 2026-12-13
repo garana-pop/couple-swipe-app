@@ -18,7 +18,8 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
 import { Question, SwipeDirection } from '../types';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { isCompactCjkLocale, isLongTextLocale, isThaiLocale } from '../i18n/locale';
 
 const VERTICAL_OVERLAP_MIN = 12;
@@ -150,6 +151,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   onSwipe,
 }) => {
   const { t, i18n } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { width: windowWidth } = useWindowDimensions();
   const locale = i18n.resolvedLanguage || i18n.language || 'en';
   const isCompactCjk = isCompactCjkLocale(locale);
@@ -334,9 +337,9 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
     };
   });
 
-  const activeColor = activeDirection ? COLORS.directions[activeDirection].color : null;
-  const cardBorderColor = activeColor ?? COLORS.darkCardBorder;
-  const cardAccentColor = activeColor ?? COLORS.primary;
+  const activeColor = activeDirection ? colors.directions[activeDirection].color : null;
+  const cardBorderColor = activeColor ?? colors.darkCardBorder;
+  const cardAccentColor = activeColor ?? colors.primary;
 
   const titleLen = question.title.length;
   const isVeryLongTitle = titleLen > 32;
@@ -370,7 +373,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           styles.slotPlate,
           styles.slotTop,
           activeDirection === 'UP' && {
-            backgroundColor: COLORS.directions.UP.bg,
+            backgroundColor: colors.directions.UP.bg,
             transform: [{ scale: 1.04 }],
           },
         ]}
@@ -378,13 +381,13 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Ionicons
           name="arrow-up"
           size={18}
-          color={activeDirection === 'UP' ? COLORS.directions.UP.activeText : COLORS.directions.UP.color}
+          color={activeDirection === 'UP' ? colors.directions.UP.activeText : colors.directions.UP.color}
         />
         <Text
           style={[
             ...horizontalSlotTextStyle,
             activeDirection === 'UP' && {
-              color: COLORS.directions.UP.activeText,
+              color: colors.directions.UP.activeText,
               fontWeight: '800',
             },
           ]}
@@ -406,7 +409,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           styles.slotLeft,
           { width: sideSlotWidth },
           activeDirection === 'LEFT' && {
-            backgroundColor: COLORS.directions.LEFT.bg,
+            backgroundColor: colors.directions.LEFT.bg,
             transform: [{ scale: 1.04 }],
           },
         ]}
@@ -414,14 +417,14 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Ionicons
           name="arrow-back"
           size={17}
-          color={activeDirection === 'LEFT' ? COLORS.directions.LEFT.activeText : COLORS.directions.LEFT.color}
+          color={activeDirection === 'LEFT' ? colors.directions.LEFT.activeText : colors.directions.LEFT.color}
         />
         <Text
           style={[
             ...verticalSlotTextStyle,
             isLongLeftChoice && styles.slotTextVerticalCompact,
             activeDirection === 'LEFT' && {
-              color: COLORS.directions.LEFT.activeText,
+              color: colors.directions.LEFT.activeText,
               fontWeight: '800',
             },
           ]}
@@ -443,7 +446,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           styles.slotRight,
           { width: sideSlotWidth },
           activeDirection === 'RIGHT' && {
-            backgroundColor: COLORS.directions.RIGHT.bg,
+            backgroundColor: colors.directions.RIGHT.bg,
             transform: [{ scale: 1.04 }],
           },
         ]}
@@ -451,14 +454,14 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Ionicons
           name="arrow-forward"
           size={17}
-          color={activeDirection === 'RIGHT' ? COLORS.directions.RIGHT.activeText : COLORS.directions.RIGHT.color}
+          color={activeDirection === 'RIGHT' ? colors.directions.RIGHT.activeText : colors.directions.RIGHT.color}
         />
         <Text
           style={[
             ...verticalSlotTextStyle,
             isLongRightChoice && styles.slotTextVerticalCompact,
             activeDirection === 'RIGHT' && {
-              color: COLORS.directions.RIGHT.activeText,
+              color: colors.directions.RIGHT.activeText,
               fontWeight: '800',
             },
           ]}
@@ -479,7 +482,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           styles.slotPlate,
           styles.slotBottom,
           activeDirection === 'DOWN' && {
-            backgroundColor: COLORS.directions.DOWN.bg,
+            backgroundColor: colors.directions.DOWN.bg,
             transform: [{ scale: 1.04 }],
           },
         ]}
@@ -488,7 +491,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           style={[
             ...horizontalSlotTextStyle,
             activeDirection === 'DOWN' && {
-              color: COLORS.directions.DOWN.activeText,
+              color: colors.directions.DOWN.activeText,
               fontWeight: '800',
             },
           ]}
@@ -501,7 +504,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         <Ionicons
           name="arrow-down"
           size={18}
-          color={activeDirection === 'DOWN' ? COLORS.directions.DOWN.activeText : COLORS.directions.DOWN.color}
+          color={activeDirection === 'DOWN' ? colors.directions.DOWN.activeText : colors.directions.DOWN.color}
         />
       </View>
 
@@ -513,7 +516,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         style={[
           styles.card,
           styles.cardBehind,
-          SHADOWS.cardSmall,
+          shadows.cardSmall,
           { width: cardWidth, height: cardHeight },
         ]}
       />
@@ -524,7 +527,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           style={[
             styles.card,
             styles.cardFront,
-            SHADOWS.darkCardFloating,
+            shadows.darkCardFloating,
             {
               width: cardWidth,
               height: cardHeight,
@@ -549,7 +552,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
                   </View>
                   {question.repeatBadge && (
                     <View style={styles.repeatBadge}>
-                      <Ionicons name="time-outline" size={11} color={COLORS.secondary} />
+                      <Ionicons name="time-outline" size={11} color={colors.secondary} />
                       <Text
                         style={[styles.repeatBadgeText, isThai && styles.thaiCompactLine]}
                         numberOfLines={1}
@@ -587,14 +590,14 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
                   <Ionicons
                     name="move-outline"
                     size={15}
-                    color={activeColor ? COLORS.darkCardText : COLORS.secondary}
+                    color={activeColor ? colors.darkCardText : colors.secondary}
                   />
                   <Text
                     style={[
                       styles.swipeGuideText,
                       isThai && styles.thaiGuideLine,
                       activeColor
-                        ? { color: COLORS.darkCardText, fontWeight: '700' }
+                        ? { color: colors.darkCardText, fontWeight: '700' }
                         : null,
                     ]}
                     numberOfLines={1}
@@ -614,7 +617,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   stageContainer: {
     flex: 1,
     alignItems: 'center',
@@ -671,7 +675,7 @@ const styles = StyleSheet.create({
   slotTextHorizontal: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -686,7 +690,7 @@ const styles = StyleSheet.create({
   slotTextVertical: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 17,
     width: '100%',
@@ -705,13 +709,13 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 24,
-    backgroundColor: COLORS.darkCard,
+    backgroundColor: colors.darkCard,
   },
   cardBehind: {
     position: 'absolute',
-    backgroundColor: COLORS.darkCardBehind,
+    backgroundColor: colors.darkCardBehind,
     borderWidth: 1,
-    borderColor: COLORS.darkCardBehindBorder,
+    borderColor: colors.darkCardBehindBorder,
     transform: [{ translateY: 10 }, { scale: 0.94 }],
     zIndex: 5,
   },
@@ -755,7 +759,7 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.secondary,
+    color: colors.secondary,
     lineHeight: 15,
   },
   repeatBadge: {
@@ -773,7 +777,7 @@ const styles = StyleSheet.create({
   repeatBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     lineHeight: 14,
   },
   thaiCompactLine: {
@@ -789,7 +793,7 @@ const styles = StyleSheet.create({
   questionTitle: {
     fontSize: 17.5,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     textAlign: 'center',
     lineHeight: 25,
     letterSpacing: -0.2,
@@ -823,11 +827,11 @@ const styles = StyleSheet.create({
   swipeGuideText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     flexShrink: 1,
     lineHeight: 16,
   },
   thaiGuideLine: {
     lineHeight: 19,
   },
-});
+  });

@@ -574,6 +574,18 @@
     "footerUpsellDefault_other": "用 Premium 隨時補答過去未答的 {{count}} 天 →"
   },
   "settings": {
+    "appearance": {
+      "title": "外觀與主題",
+      "sub": "在淺色、深色或跟隨系統之間切換",
+      "desc": "支援柔和的深色模式，睡前作答也不刺眼。",
+      "system": "跟隨系統",
+      "light": "淺色",
+      "dark": "深色",
+      "statusSystemLight": "自動（淺色）",
+      "statusSystemDark": "自動（深色）",
+      "statusLight": "淺色",
+      "statusDark": "深色"
+    },
     "reminder": {
       "title": "每日問題提醒",
       "subtitle": "每天定時提醒",
@@ -624,11 +636,6 @@
       "terms": "服務條款",
       "subscriptions": "管理／取消訂閱（{{storeName}}）",
       "accountDeletion": "刪除帳號與資料說明"
-    },
-    "customQuestions": {
-      "title": "自訂題目設定",
-      "subtitle": "建立前的確認視窗",
-      "confirmToggleTitle": "建立前顯示「不可編輯」確認提示"
     },
     "appLock": {
       "title": "應用程式鎖",
@@ -897,8 +904,8 @@
       "matchRuleLabel": "一致判定規則",
       "matchRuleExact": "一般一致（選擇相同方向）",
       "matchRuleExactDesc": "兩人選擇同一方向即判定為一致。",
-      "matchRuleMirror": "上下鏡像一致（上與下互補一致）",
-      "matchRuleMirrorDesc": "適合「我／對方」等角色對應的題目。",
+      "matchRuleMirror": "上下配對一致（上與下組合也算一致）",
+      "matchRuleMirrorDesc": "適合「我 / 伴侶」等上下互為角色配對的問題。",
       "sameTimingHint": "※ 建立時僅儲存題目，到達公開日後你與伴侶再同步滑動回答。",
       "urlWarning": "不支援輸入網址、電子郵件或外部連結。",
       "submitBtn": "建立這道題目",
@@ -919,7 +926,22 @@
       "validationTitleTooLong": "題目內容不能超過{{max}}字。",
       "validationChoicesEmpty": "請填滿上下左右全部4個選項。",
       "validationChoicesTooLong": "每個選項不能超過{{max}}字。",
-      "validationUrlNotAllowed": "不能包含網址或電子郵件地址。"
+      "validationUrlNotAllowed": "不能包含網址或電子郵件地址。",
+      "mirrorExampleLink": "查看範例",
+      "mirrorExample": {
+        "title": "上下配對一致範例",
+        "questionLabel": "問題範例",
+        "question": "週末做飯，誰來負責？",
+        "choices": {
+          "UP": "我想來做",
+          "DOWN": "想請伴侶來做",
+          "LEFT": "兩個人一起做",
+          "RIGHT": "外食 / 叫外送"
+        },
+        "howItMatches": "如果你選「↑ 我想來做」，伴侶選「↓ 想請伴侶來做」，雙方想法正好契合，因此判定為「一致」。",
+        "sideNote": "※ 雙方都選「↑」也會判定為一致（選擇相同選項均算一致）。",
+        "closeBtn": "關閉"
+      }
     },
     "play": {
       "scheduledTitle": "將於 {{date}} 公開",
@@ -1037,6 +1059,25 @@
       "noDataTitle": "此期間尚無回顧資料",
       "noDataDesc": "在 {{period}} 至少有 1 天雙方完成答題後，即可建立總結卡片。",
       "switchToYearly": "查看年度回顧"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 連續 {{count}} 天",
+    "treeLabel": "雙人小樹",
+    "status": {
+      "lockedTitle": "已開啟隱私鎖定",
+      "lockedSub": "點擊開啟並解鎖",
+      "unpairedTitle": "去與伴侶配對吧",
+      "unpairedSub": "完成配對即可開始每日問答",
+      "partnerAnsweredTitle": "伴侶已作答！",
+      "partnerAnsweredSub": "你作答後即可揭曉結果",
+      "todayReadyTitle": "今日問題已送達",
+      "todayReadySub": "點擊滑動回答",
+      "waitingPartnerTitle": "等待伴侶作答",
+      "waitingPartnerSub": "雙方完成後即可查看結果",
+      "bothCompletedTitle": "今日結果已揭曉",
+      "bothCompletedSub": "點擊查看默契結果"
     }
   }
 }

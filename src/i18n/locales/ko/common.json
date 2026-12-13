@@ -574,6 +574,18 @@
     "footerUpsellDefault_other": "놓친 지난 질문 {{count}}일치 프리미엄으로 풀기 →"
   },
   "settings": {
+    "appearance": {
+      "title": "화면 및 테마",
+      "sub": "라이트, 다크 또는 기기 설정에 맞춰 전환",
+      "desc": "취침 전에도 눈부시지 않은 따뜻한 다크 모드를 지원합니다.",
+      "system": "시스템 설정",
+      "light": "라이트",
+      "dark": "다크",
+      "statusSystemLight": "자동 (라이트)",
+      "statusSystemDark": "자동 (다크)",
+      "statusLight": "라이트",
+      "statusDark": "다크"
+    },
     "reminder": {
       "title": "매일 질문 리마인더",
       "subtitle": "매일 정해진 시각에 알림",
@@ -624,11 +636,6 @@
       "terms": "이용약관",
       "subscriptions": "구독 해지 · 관리 ({{storeName}})",
       "accountDeletion": "회원 탈퇴 · 계정 삭제 안내"
-    },
-    "customQuestions": {
-      "title": "우리만의 질문 설정",
-      "subtitle": "질문 생성 시 확인 팝업",
-      "confirmToggleTitle": "생성 전 \"수정 불가\" 확인 팝업 표시"
     },
     "appLock": {
       "title": "앱 잠금",
@@ -897,8 +904,8 @@
       "matchRuleLabel": "일치 판정 규칙",
       "matchRuleExact": "일반 일치 (같은 선택 시 일치)",
       "matchRuleExactDesc": "둘 다 같은 방향을 고르면 일치합니다.",
-      "matchRuleMirror": "상하 미러 일치 (위·아래 조합도 일치)",
-      "matchRuleMirrorDesc": "나/상대처럼 역할이 마주 보는 질문에 적합합니다.",
+      "matchRuleMirror": "위/아래 짝 일치 (위·아래 조합도 일치)",
+      "matchRuleMirrorDesc": "「나 / 상대」처럼 위와 아래가 짝을 이루는 질문에 적합해요.",
       "sameTimingHint": "※ 생성 시에는 질문만 등록되며, 공개일이 되면 나도 상대와 같은 타이밍에 스와이프 답변합니다.",
       "urlWarning": "URL, 이메일, 외부 링크는 입력할 수 없습니다.",
       "submitBtn": "이 내용으로 질문 만들기",
@@ -919,7 +926,22 @@
       "validationTitleTooLong": "질문은 {{max}}자 이내로 입력해 주세요.",
       "validationChoicesEmpty": "4방향 선택지를 모두 입력해 주세요.",
       "validationChoicesTooLong": "각 선택지는 {{max}}자 이내로 입력해 주세요.",
-      "validationUrlNotAllowed": "URL과 이메일 주소는 입력할 수 없습니다."
+      "validationUrlNotAllowed": "URL과 이메일 주소는 입력할 수 없습니다.",
+      "mirrorExampleLink": "작성 예시 보기",
+      "mirrorExample": {
+        "title": "위/아래 짝 일치 작성 예시",
+        "questionLabel": "질문 예시",
+        "question": "주말 요리, 누가 담당할까?",
+        "choices": {
+          "UP": "내가 만들고 싶어",
+          "DOWN": "상대가 만들어줬으면",
+          "LEFT": "둘이 같이 만들기",
+          "RIGHT": "외식 · 배달"
+        },
+        "howItMatches": "내가 「↑ 내가 만들고 싶어」, 파트너가 「↓ 상대가 만들어줬으면」을 고르면 서로의 바람이 딱 맞아 「일치」가 됩니다.",
+        "sideNote": "※ 둘 다 「↑」를 골라도 일치로 판정됩니다(같은 선택지끼리는 모두 일치).",
+        "closeBtn": "닫기"
+      }
     },
     "play": {
       "scheduledTitle": "{{date}} 공개 예정",
@@ -1037,6 +1059,25 @@
       "noDataTitle": "이 기간의 리캡이 아직 없어요",
       "noDataDesc": "{{period}}에 두 사람이 함께 완료한 날이 하루 이상 있으면 리캡 카드가 표시됩니다.",
       "switchToYearly": "연간 리캡 보기"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 {{count}}일 연속",
+    "treeLabel": "둘의 나무",
+    "status": {
+      "lockedTitle": "잠금 보호 중",
+      "lockedSub": "탭하여 잠금 해제",
+      "unpairedTitle": "파트너와 연결해 보세요",
+      "unpairedSub": "연결하고 오늘의 질문 시작하기",
+      "partnerAnsweredTitle": "파트너가 답변을 마쳤어요!",
+      "partnerAnsweredSub": "답변하면 결과가 공개돼요",
+      "todayReadyTitle": "오늘의 질문이 도착했어요",
+      "todayReadySub": "탭해서 스와이프로 답변하기",
+      "waitingPartnerTitle": "파트너의 답변 대기 중",
+      "waitingPartnerSub": "둘 다 완료하면 결과가 열려요",
+      "bothCompletedTitle": "오늘의 결과를 볼 수 있어요",
+      "bothCompletedSub": "탭해서 서로의 답 확인하기"
     }
   }
 }

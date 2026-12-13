@@ -574,6 +574,18 @@
     "footerUpsellDefault_other": "开通会员随时补答 {{count}} 天往期题目 →"
   },
   "settings": {
+    "appearance": {
+      "title": "外观与主题",
+      "sub": "在浅色、深色或跟随系统之间切换",
+      "desc": "支持柔和的深色模式，睡前作答也不刺眼。",
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色",
+      "statusSystemLight": "自动（浅色）",
+      "statusSystemDark": "自动（深色）",
+      "statusLight": "浅色",
+      "statusDark": "深色"
+    },
     "reminder": {
       "title": "每日问答提醒",
       "subtitle": "每天定时提醒",
@@ -624,11 +636,6 @@
       "terms": "服务条款",
       "subscriptions": "管理或取消订阅（{{storeName}}）",
       "accountDeletion": "注销与删除账号说明"
-    },
-    "customQuestions": {
-      "title": "自定义问题设置",
-      "subtitle": "创建前的确认弹窗",
-      "confirmToggleTitle": "创建前显示“不可编辑”确认提示"
     },
     "appLock": {
       "title": "应用锁",
@@ -897,8 +904,8 @@
       "matchRuleLabel": "一致判定规则",
       "matchRuleExact": "普通一致（选择相同方向）",
       "matchRuleExactDesc": "两人选择同一方向即判定为一致。",
-      "matchRuleMirror": "上下镜像一致（上与下互补一致）",
-      "matchRuleMirrorDesc": "适合“我/对方”等角色对应的题目。",
+      "matchRuleMirror": "上下配对一致（上与下组合也算一致）",
+      "matchRuleMirrorDesc": "适合「我 / 伴侣」等上下互为角色配对的问题。",
       "sameTimingHint": "※ 创建时仅保存题目，到达公开日后你和伴侣再同步滑动回答。",
       "urlWarning": "不支持输入网址、邮箱或外部链接。",
       "submitBtn": "创建这道问题",
@@ -919,7 +926,22 @@
       "validationTitleTooLong": "问题内容不能超过{{max}}字。",
       "validationChoicesEmpty": "请填满上下左右全部4个选项。",
       "validationChoicesTooLong": "每个选项不能超过{{max}}字。",
-      "validationUrlNotAllowed": "不能包含网址或邮箱地址。"
+      "validationUrlNotAllowed": "不能包含网址或邮箱地址。",
+      "mirrorExampleLink": "查看示例",
+      "mirrorExample": {
+        "title": "上下配对一致示例",
+        "questionLabel": "问题示例",
+        "question": "周末做饭，谁来负责？",
+        "choices": {
+          "UP": "我想来做",
+          "DOWN": "想请伴侣来做",
+          "LEFT": "两个人一起做",
+          "RIGHT": "外食 / 点外卖"
+        },
+        "howItMatches": "如果你选「↑ 我想来做」，伴侣选「↓ 想请伴侣来做」，双方想法正好契合，因此判定为「一致」。",
+        "sideNote": "※ 双方都选「↑」也会判定为一致（选择相同选项均算一致）。",
+        "closeBtn": "关闭"
+      }
     },
     "play": {
       "scheduledTitle": "将于 {{date}} 公开",
@@ -1037,6 +1059,25 @@
       "noDataTitle": "该时间段暂无回顾数据",
       "noDataDesc": "在 {{period}} 至少有 1 天双方完成答题后，即可生成总结卡片。",
       "switchToYearly": "查看年度回顾"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 连续 {{count}} 天",
+    "treeLabel": "双人小树",
+    "status": {
+      "lockedTitle": "已开启隐私锁定",
+      "lockedSub": "点击打开并解锁",
+      "unpairedTitle": "去与伴侣配对吧",
+      "unpairedSub": "完成配对即可开始每日问答",
+      "partnerAnsweredTitle": "伴侣已作答！",
+      "partnerAnsweredSub": "你作答后即可揭晓结果",
+      "todayReadyTitle": "今日问题已送达",
+      "todayReadySub": "点击滑动回答",
+      "waitingPartnerTitle": "等待伴侣作答",
+      "waitingPartnerSub": "双方完成后即可查看结果",
+      "bothCompletedTitle": "今日结果已揭晓",
+      "bothCompletedSub": "点击查看默契结果"
     }
   }
 }

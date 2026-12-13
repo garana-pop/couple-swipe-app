@@ -16,7 +16,8 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate, formatYearMonth } from '../i18n/format';
 import { APP_DISPLAY_NAME, getAppStoreShareUrl } from '../lib/links';
@@ -42,6 +43,8 @@ import { HistoryDayItem } from '../types';
 
 export default function RecapScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const locale = getCurrentLocale();
   const insets = useSafeAreaInsets();
   const {
@@ -291,7 +294,11 @@ export default function RecapScreen() {
         {/* 期間モード切替（月間 / 年間） */}
         <View style={styles.segmentWrap}>
           <TouchableOpacity
-            style={[styles.segmentBtn, periodType === 'monthly' && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              periodType === 'monthly' && styles.segmentBtnActive,
+              periodType === 'monthly' && shadows.cardSmall,
+            ]}
             activeOpacity={0.8}
             onPress={() => setPeriodType('monthly')}
           >
@@ -305,7 +312,11 @@ export default function RecapScreen() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segmentBtn, periodType === 'yearly' && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              periodType === 'yearly' && styles.segmentBtnActive,
+              periodType === 'yearly' && shadows.cardSmall,
+            ]}
             activeOpacity={0.8}
             onPress={() => setPeriodType('yearly')}
           >
@@ -321,7 +332,7 @@ export default function RecapScreen() {
         </View>
 
         {/* 対象月 / 対象年ナビゲーター */}
-        <View style={[styles.periodNav, SHADOWS.cardSmall]}>
+        <View style={[styles.periodNav, shadows.cardSmall]}>
           <TouchableOpacity
             style={[styles.periodNavBtn, !canGoPrev && styles.periodNavBtnDisabled]}
             disabled={!canGoPrev}
@@ -331,14 +342,14 @@ export default function RecapScreen() {
             <Ionicons
               name="chevron-back"
               size={20}
-              color={canGoPrev ? COLORS.text : COLORS.border}
+              color={canGoPrev ? colors.text : colors.border}
             />
           </TouchableOpacity>
 
           <View style={styles.periodNavCenter}>
             <Text style={styles.periodNavTitle}>{periodLabel}</Text>
             {isLoadingExtended ? (
-              <ActivityIndicator size="small" color={COLORS.primary} />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : null}
           </View>
 
@@ -351,7 +362,7 @@ export default function RecapScreen() {
             <Ionicons
               name="chevron-forward"
               size={20}
-              color={canGoNext ? COLORS.text : COLORS.border}
+              color={canGoNext ? colors.text : colors.border}
             />
           </TouchableOpacity>
         </View>
@@ -364,7 +375,7 @@ export default function RecapScreen() {
               collapsable={false}
               style={styles.shareCardCaptureFrame}
             >
-              <View style={[styles.wrappedCard, SHADOWS.darkCardFloating]}>
+              <View style={[styles.wrappedCard, shadows.darkCardFloating]}>
                 <View style={styles.wrappedAccentBar} />
                 <View style={styles.wrappedGlowTop} pointerEvents="none" />
                 <View style={styles.wrappedGlowBottom} pointerEvents="none" />
@@ -373,7 +384,7 @@ export default function RecapScreen() {
                   {/* ヘッダー行 */}
                   <View style={styles.wrappedTopRow}>
                     <View style={styles.brandPill}>
-                      <Ionicons name="sparkles" size={12} color={COLORS.secondary} />
+                      <Ionicons name="sparkles" size={12} color={colors.secondary} />
                       <Text style={styles.brandPillText}>{APP_DISPLAY_NAME}</Text>
                     </View>
                     <View style={styles.periodTagPill}>
@@ -437,7 +448,7 @@ export default function RecapScreen() {
                   {summary.topCategory ? (
                     <View style={styles.highlightBox}>
                       <View style={styles.highlightHeader}>
-                        <Ionicons name="flame" size={14} color={COLORS.secondary} />
+                        <Ionicons name="flame" size={14} color={colors.secondary} />
                         <Text style={styles.highlightLabel}>
                           {t('recap.card.topCategoryLabel')}
                         </Text>
@@ -517,7 +528,7 @@ export default function RecapScreen() {
                   <TouchableOpacity
                     style={[
                       styles.primaryShareBtn,
-                      SHADOWS.cardSmall,
+                      shadows.cardSmall,
                       sharingImage && styles.btnDisabled,
                     ]}
                     activeOpacity={0.85}
@@ -542,7 +553,7 @@ export default function RecapScreen() {
                     disabled={sharingImage}
                     onPress={() => void handleShareText()}
                   >
-                    <Ionicons name="paper-plane-outline" size={15} color={COLORS.primaryDark} />
+                    <Ionicons name="paper-plane-outline" size={15} color={colors.primaryDark} />
                     <Text style={styles.secondaryShareBtnText}>
                       {t('recap.share.textBtn')}
                     </Text>
@@ -550,7 +561,7 @@ export default function RecapScreen() {
                 </>
               ) : (
                 <TouchableOpacity
-                  style={[styles.primaryShareBtn, SHADOWS.cardSmall]}
+                  style={[styles.primaryShareBtn, shadows.cardSmall]}
                   activeOpacity={0.85}
                   onPress={() => void handleShareText()}
                 >
@@ -563,16 +574,16 @@ export default function RecapScreen() {
 
             {/* カテゴリ別ランキング詳細 */}
             {summary.categoryStats.length > 0 ? (
-              <View style={[styles.detailCard, SHADOWS.cardSmall]}>
+              <View style={[styles.detailCard, shadows.cardSmall]}>
                 <Text style={styles.detailHeading}>{t('recap.sections.categoryRanking')}</Text>
                 <View style={styles.catList}>
                   {summary.categoryStats.slice(0, 6).map((stat) => {
                     const barColor =
                       stat.percentage >= 75
-                        ? '#4A7C59'
+                        ? colors.directions.UP.color
                         : stat.percentage >= 50
-                          ? COLORS.primary
-                          : '#C97A2B';
+                          ? colors.primary
+                          : colors.directions.RIGHT.color;
                     return (
                       <View key={stat.categoryKey ?? stat.category} style={styles.catRow}>
                         <View style={styles.catRowTop}>
@@ -599,7 +610,7 @@ export default function RecapScreen() {
             ) : null}
 
             {/* 過去から答えが変わった質問リスト（詳細 Before → After） */}
-            <View style={[styles.detailCard, SHADOWS.cardSmall]}>
+            <View style={[styles.detailCard, shadows.cardSmall]}>
               <Text style={styles.detailHeading}>{t('recap.sections.changedAnswers')}</Text>
               {summary.changedAnswers.length > 0 ? (
                 <View style={styles.changedList}>
@@ -641,7 +652,7 @@ export default function RecapScreen() {
                       </View>
 
                       <View style={styles.compareArrow}>
-                        <Ionicons name="arrow-down" size={14} color={COLORS.primary} />
+                        <Ionicons name="arrow-down" size={14} color={colors.primary} />
                       </View>
 
                       <View style={[styles.compareBox, styles.compareBoxAfter]}>
@@ -683,9 +694,9 @@ export default function RecapScreen() {
             </View>
           </>
         ) : (
-          <View style={[styles.emptyCard, SHADOWS.cardSmall]}>
+          <View style={[styles.emptyCard, shadows.cardSmall]}>
             <View style={styles.emptyIconCircle}>
-              <Ionicons name="sparkles-outline" size={28} color={COLORS.primary} />
+              <Ionicons name="sparkles-outline" size={28} color={colors.primary} />
             </View>
             <Text style={styles.emptyTitle}>
               {!hasPair ? t('recap.empty.noPairTitle') : t('recap.empty.noDataTitle')}
@@ -722,10 +733,11 @@ export default function RecapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   contentContainer: {
     paddingTop: 14,
@@ -733,11 +745,11 @@ const styles = StyleSheet.create({
   },
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   segmentBtn: {
     flex: 1,
@@ -747,27 +759,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentBtnActive: {
-    backgroundColor: COLORS.card,
-    ...SHADOWS.cardSmall,
+    backgroundColor: colors.card,
   },
   segmentBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   segmentBtnTextActive: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   periodNav: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   periodNavBtn: {
     width: 34,
@@ -775,7 +786,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
   },
   periodNavBtnDisabled: {
     opacity: 0.45,
@@ -788,24 +799,24 @@ const styles = StyleSheet.create({
   periodNavTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   shareCardCaptureFrame: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     padding: 4,
     borderRadius: 26,
   },
   wrappedCard: {
-    backgroundColor: COLORS.darkCard,
+    backgroundColor: colors.darkCard,
     borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: COLORS.darkCardBorder,
+    borderColor: colors.darkCardBorder,
     position: 'relative',
   },
   wrappedAccentBar: {
     height: 5,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   wrappedGlowTop: {
     position: 'absolute',
@@ -847,7 +858,7 @@ const styles = StyleSheet.create({
   brandPillText: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: COLORS.secondary,
+    color: colors.secondary,
     letterSpacing: 0.3,
   },
   periodTagPill: {
@@ -861,20 +872,20 @@ const styles = StyleSheet.create({
   periodTagText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     letterSpacing: 0.5,
   },
   wrappedPeriodTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     textAlign: 'center',
     marginTop: 2,
   },
   wrappedCoupleNames: {
     fontSize: 12.5,
     fontWeight: '600',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     textAlign: 'center',
     marginTop: -8,
   },
@@ -890,19 +901,19 @@ const styles = StyleSheet.create({
   heroRateCaption: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     marginBottom: 2,
   },
   heroRateValue: {
     fontSize: 48,
     fontWeight: '900',
-    color: COLORS.secondary,
+    color: colors.secondary,
     letterSpacing: -1,
     lineHeight: 56,
   },
   heroRateComment: {
     fontSize: 12.5,
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     textAlign: 'center',
     lineHeight: 19,
     marginTop: 4,
@@ -923,12 +934,12 @@ const styles = StyleSheet.create({
   miniMetricValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     marginBottom: 2,
   },
   miniMetricLabel: {
     fontSize: 10.5,
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     textAlign: 'center',
     lineHeight: 14,
   },
@@ -953,7 +964,7 @@ const styles = StyleSheet.create({
   highlightLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
   },
   highlightRow: {
     flexDirection: 'row',
@@ -965,22 +976,22 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15.5,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
   },
   highlightMeta: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   highlightQuestion: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     lineHeight: 19,
   },
   highlightEmptyText: {
     fontSize: 12,
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     lineHeight: 18,
   },
   changedChipRow: {
@@ -999,7 +1010,7 @@ const styles = StyleSheet.create({
   changedDaysPillText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
   },
   changedStatusPill: {
     backgroundColor: 'rgba(242, 160, 126, 0.18)',
@@ -1013,7 +1024,7 @@ const styles = StyleSheet.create({
   changedStatusPillText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   changedStatusPillTextMatched: {
     color: '#A7DFBD',
@@ -1021,7 +1032,7 @@ const styles = StyleSheet.create({
   wrappedFooterTag: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     textAlign: 'center',
     marginTop: 2,
     letterSpacing: 0.2,
@@ -1034,7 +1045,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 15,
     paddingVertical: 14,
     paddingHorizontal: 18,
@@ -1049,39 +1060,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 13,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   secondaryShareBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   btnDisabled: {
     opacity: 0.7,
   },
   shareHint: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 16,
   },
   detailCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   detailHeading: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   catList: {
     gap: 10,
@@ -1099,7 +1110,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   catScore: {
     fontSize: 12.5,
@@ -1108,7 +1119,7 @@ const styles = StyleSheet.create({
   catTrack: {
     height: 7,
     borderRadius: 4,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     overflow: 'hidden',
   },
   catFill: {
@@ -1119,11 +1130,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   changedItemCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 8,
   },
   changedItemTop: {
@@ -1133,7 +1144,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   catBadge: {
-    backgroundColor: 'rgba(224, 109, 83, 0.12)',
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 7,
@@ -1141,30 +1152,30 @@ const styles = StyleSheet.create({
   catBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   changedDaysText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   changedQuestionTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 20,
   },
   compareBox: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 10,
     padding: 10,
     gap: 4,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   compareBoxAfter: {
-    borderColor: 'rgba(224, 109, 83, 0.35)',
-    backgroundColor: '#FFF9F6',
+    borderColor: isDark ? 'rgba(230, 125, 99, 0.42)' : 'rgba(224, 109, 83, 0.35)',
+    backgroundColor: colors.talkStarterBg,
   },
   compareAfterHeader: {
     flexDirection: 'row',
@@ -1175,13 +1186,13 @@ const styles = StyleSheet.create({
   compareDateLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   compareDateLabelAfter: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   matchedNowPill: {
-    backgroundColor: '#E8F3EC',
+    backgroundColor: colors.successBg,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1189,15 +1200,15 @@ const styles = StyleSheet.create({
   matchedNowPillText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#2F6844',
+    color: colors.successText,
   },
   compareLine: {
     fontSize: 12.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   compareLineAfter: {
-    color: COLORS.text,
+    color: colors.text,
     fontWeight: '600',
   },
   compareArrow: {
@@ -1206,23 +1217,23 @@ const styles = StyleSheet.create({
   },
   emptyChangedHint: {
     fontSize: 12.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
   },
   emptyCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 10,
   },
   emptyIconCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(224, 109, 83, 0.12)',
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -1230,12 +1241,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
   },
   emptyDesc: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -1245,7 +1256,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   emptyPrimaryBtn: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 13,
     paddingVertical: 12,
     alignItems: 'center',
@@ -1256,16 +1267,16 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   emptySecondaryBtn: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 13,
     paddingVertical: 11,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   emptySecondaryBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
 });

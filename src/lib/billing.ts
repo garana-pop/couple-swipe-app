@@ -11,10 +11,15 @@ import type {
   PairBreakupReflectionRecord,
   PairEntitlement,
   Question,
-  RiskLevelKey,
 } from '../types';
 import { supabase } from './supabase';
 import { runWithAppLockBypass } from './appLock';
+import {
+  hasAnyActivePremiumEntitlement,
+  normalizeRiskLevel,
+} from './billingEntitlement';
+
+export { normalizeRiskLevel };
 
 export interface BillingOfferingPrices {
   isStoreReady: boolean;
@@ -114,19 +119,7 @@ function getNativePurchasesModule(): {
 }
 
 function hasAnyActiveEntitlement(info: unknown): boolean {
-  if (!info || typeof info !== 'object') return false;
-  const ci = info as RcCustomerInfo;
-  const active = ci.entitlements?.active;
-  if (!active || typeof active !== 'object') return false;
-  return Boolean(active.premium);
-}
-
-export function normalizeRiskLevel(level: unknown): RiskLevelKey {
-  if (typeof level !== 'string') return 'medium';
-  const normalized = level.trim().toLowerCase();
-  if (normalized === 'low' || normalized === '低') return 'low';
-  if (normalized === 'high' || normalized === '高') return 'high';
-  return 'medium';
+  return hasAnyActivePremiumEntitlement(info);
 }
 
 function formatYearlyMeta(

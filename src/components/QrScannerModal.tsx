@@ -18,7 +18,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { runWithAppLockBypass, suppressNextAppLockReturn } from '../lib/appLock';
 import { parsePairingQrPayload } from '../lib/qrPairing';
 
@@ -56,6 +57,8 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
   onJoiningStateChange,
 }) => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const [permission, requestPermission] = useCameraPermissions();
@@ -179,7 +182,7 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
   if (!permission) {
     return (
       <View style={styles.permissionScreen}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -196,9 +199,9 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
           },
         ]}
       >
-        <View style={[styles.permissionCard, SHADOWS.cardFloating]}>
+        <View style={[styles.permissionCard, shadows.cardFloating]}>
           <View style={styles.permissionIconCircle}>
-            <Ionicons name="camera-outline" size={28} color={COLORS.primaryDark} />
+            <Ionicons name="camera-outline" size={28} color={colors.primaryDark} />
           </View>
           <Text style={styles.permissionTitle}>{t('home.qr.scanner.permissionTitle')}</Text>
           <Text style={styles.permissionBody}>
@@ -320,7 +323,7 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
 
             {phase === 'joining' ? (
               <View style={styles.joiningOverlay}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
+                <ActivityIndicator size="large" color={colors.primary} />
                 <Text style={styles.joiningLabel}>{t('home.qr.scanner.joining')}</Text>
                 {detectedCode ? (
                   <Text style={styles.joiningCode}>{detectedCode}</Text>
@@ -349,9 +352,9 @@ const NativeQrScannerContent: React.FC<NativeQrScannerContentProps> = ({
           ) : null}
 
           {phase === 'join_error' || phase === 'camera_error' ? (
-            <View style={[styles.errorCard, SHADOWS.card]}>
+            <View style={[styles.errorCard, shadows.card]}>
               <View style={styles.errorHeader}>
-                <Ionicons name="alert-circle-outline" size={18} color="#B84A39" />
+                <Ionicons name="alert-circle-outline" size={18} color={colors.dangerText} />
                 <Text style={styles.errorText}>
                   {errorMessage ?? t('home.alerts.connectErrorBody')}
                 </Text>
@@ -411,6 +414,8 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
   onJoinSuccess,
 }) => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const [isJoining, setIsJoining] = useState(false);
 
@@ -436,9 +441,9 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
             },
           ]}
         >
-          <View style={[styles.permissionCard, SHADOWS.cardFloating]}>
+          <View style={[styles.permissionCard, shadows.cardFloating]}>
             <View style={styles.permissionIconCircle}>
-              <Ionicons name="phone-portrait-outline" size={28} color={COLORS.primaryDark} />
+              <Ionicons name="phone-portrait-outline" size={28} color={colors.primaryDark} />
             </View>
             <Text style={styles.permissionTitle}>
               {t('home.qr.scanner.webUnsupportedTitle')}
@@ -466,10 +471,11 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
 const CORNER_SIZE = 28;
 const CORNER_THICKNESS = 4;
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   permissionScreen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 22,
@@ -477,18 +483,18 @@ const styles = StyleSheet.create({
   permissionCard: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 24,
     padding: 24,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
   },
   permissionIconCircle: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -496,14 +502,14 @@ const styles = StyleSheet.create({
   permissionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 8,
   },
   permissionBody: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -514,7 +520,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 14,
     paddingVertical: 13,
     paddingHorizontal: 16,
@@ -530,17 +536,17 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
   secondaryBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
   },
   cameraRoot: {
@@ -605,7 +611,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: CORNER_SIZE,
     height: CORNER_SIZE,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
   },
   cornerTL: {
     top: 0,
@@ -655,7 +661,7 @@ const styles = StyleSheet.create({
   joiningCode: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.secondary,
+    color: colors.secondary,
     letterSpacing: 2,
   },
   bottomArea: {
@@ -709,11 +715,11 @@ const styles = StyleSheet.create({
   errorCard: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: COLORS.background,
+    backgroundColor: isDark ? colors.card : colors.background,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   errorHeader: {
@@ -725,7 +731,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 19,
   },
   errorActionsRow: {
@@ -738,7 +744,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 12,
@@ -752,9 +758,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 12,
@@ -762,6 +768,6 @@ const styles = StyleSheet.create({
   closeErrorBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
-});
+  });

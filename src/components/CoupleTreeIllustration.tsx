@@ -1,4 +1,13 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, {
   Defs,
@@ -11,6 +20,7 @@ import Svg, {
 import {
   CoupleTreeProgress,
   DAYS_PER_TREE,
+  GROWN_TREE_LEAF_DROP_MIN_DAY,
   SILHOUETTE_TREE_PALETTE,
   SilhouetteTreePalette,
   TreeSpeciesId,
@@ -18,6 +28,11 @@ import {
   hashPairSeed,
   pickTreeSpecies,
 } from '../constants/coupleTree';
+
+export interface CoupleTreeIllustrationHandle {
+  /** タッチ操作で木を揺らし、成長した木なら葉を落とす */
+  triggerTap: (direction: 1 | -1, tapRatioX: number) => void;
+}
 
 export interface CoupleTreeIllustrationProps {
   /** 累計双方完了日数（progress を直接渡す場合は省略可） */
@@ -777,17 +792,54 @@ function renderEarlyStageSilhouette(day: number, species: TreeSpeciesId, color: 
   );
 }
 
-export const CoupleTreeIllustration: React.FC<CoupleTreeIllustrationProps> = ({
-  totalDays = 0,
-  progress: progressProp,
-  pairSeed,
-  previewDay,
-  previewSpecies,
-  palette = SILHOUETTE_TREE_PALETTE,
-  height = 186,
-  animated = true,
-  critterSlot,
-}) => {
+interface TapLeafItem {
+  id: string;
+  pathD: string;
+  anim: Animated.Value;
+  fallY: number;
+  driftX1: number;
+  driftX2: number;
+  driftX3: number;
+  rotStart: string;
+  rotEnd: string;
+}
+
+function buildTapFallingLeafPath(
+  species: TreeSpeciesId,
+  x: number,
+  y: number,
+  scale: number,
+  angle: number
+): string {
+  if (species === 'sakura') {
+    return appendNotchedSakuraPetal(x, y, 5.4 * scale, 2.2 * scale, angle);
+  }
+  if (species === 'maple') {
+    return appendMapleLeaf(x, y, 4.4 * scale, angle);
+  }
+  if (species === 'winter') {
+    return appendSnowCrystal(x, y, 2.8 * scale, angle);
+  }
+  return appendBroadLeaf(x, y, 5.8 * scale, 2.1 * scale, angle);
+}
+
+export const CoupleTreeIllustration = forwardRef<
+  CoupleTreeIllustrationHandle,
+  CoupleTreeIllustrationProps
+>(function CoupleTreeIllustration(
+  {
+    totalDays = 0,
+    progress: progressProp,
+    pairSeed,
+    previewDay,
+    previewSpecies,
+    palette = SILHOUETTE_TREE_PALETTE,
+    height = 186,
+    animated = true,
+    critterSlot,
+  },
+  ref
+) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const shadowGradId = `sil-shd-${uid}`;
   const castShadowGradId = `sil-cast-${uid}`;
@@ -843,8 +895,141 @@ export const CoupleTreeIllustration: React.FC<CoupleTreeIllustrationProps> = ({
   );
 
   const [swayAnim] = useState(() => new Animated.Value(0));
+  const [touchSwayAnim] = useState(() => new Animated.Value(0));
   const [driftAnimA] = useState(() => new Animated.Value(0));
   const [driftAnimB] = useState(() => new Animated.Value(0));
+  const [tapLeaves, setTapLeaves] = useState<TapLeafItem[]>([]);
+  const tapCounterRef = useRef<number>(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // タッチ時の自然な減衰揺れ＆成長した木の落葉アニメーション
+  const triggerTap = useCallback(
+    (dir: 1 | -1, tapRatioX: number) => {
+      const tapId = tapCounterRef.current + 1;
+      tapCounterRef.current = tapId;
+
+      const useNative = Platform.OS !== 'web';
+      const strength =
+        maxDayOnStage <= 0 ? 0.35 : maxDayOnStage < GROWN_TREE_LEAF_DROP_MIN_DAY ? 0.72 : 1;
+
+      touchSwayAnim.stopAnimation();
+      touchSwayAnim.setValue(0);
+      Animated.sequence([
+        Animated.timing(touchSwayAnim, {
+          toValue: dir * strength,
+          duration: 130,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(touchSwayAnim, {
+          toValue: -dir * strength * 0.68,
+          duration: 190,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(touchSwayAnim, {
+          toValue: dir * strength * 0.36,
+          duration: 200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(touchSwayAnim, {
+          toValue: -dir * strength * 0.14,
+          duration: 180,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(touchSwayAnim, {
+          toValue: 0,
+          duration: 180,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: useNative,
+        }),
+      ]).start();
+
+      // 成長した木（10日以上）がステージにある場合のみ、枝葉から数枚の葉（花びら・もみじ・雪）を落とす
+      const grownTrees = treesToRender.filter(
+        (item) => item.treeDay >= GROWN_TREE_LEAF_DROP_MIN_DAY
+      );
+      if (grownTrees.length === 0) return;
+
+      const tapSvgX = tapRatioX * VIEW_W;
+      let targetTree = grownTrees[grownTrees.length - 1];
+      let bestDist = Infinity;
+      for (const candidate of grownTrees) {
+        const dist = Math.abs(candidate.slot.x - tapSvgX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          targetTree = candidate;
+        }
+      }
+
+      const leafCount = targetTree.treeDay >= 50 ? 5 : targetTree.treeDay >= 25 ? 4 : 3;
+      const rng = createRng((tapId * 2654435761 + targetTree.treeNumber * 97) >>> 0);
+      const canopySpreadX =
+        lerp(24, 52, Math.min(1, (targetTree.treeDay - 10) / 80)) * targetTree.slot.scale;
+      const canopyTopY =
+        GROUND_Y +
+        targetTree.slot.yOffset -
+        lerp(56, 102, Math.min(1, (targetTree.treeDay - 10) / 80)) * targetTree.slot.scale;
+
+      const created: TapLeafItem[] = [];
+      for (let i = 0; i < leafCount; i++) {
+        const startX = targetTree.slot.x + (rng() - 0.5) * canopySpreadX * 1.4;
+        const startY = canopyTopY + rng() * 32 * targetTree.slot.scale;
+        const leafScale = Math.max(0.75, targetTree.slot.scale * (0.85 + rng() * 0.3));
+        const initialAngle = rng() * Math.PI * 2;
+        const pathD = buildTapFallingLeafPath(
+          targetTree.species,
+          startX,
+          startY,
+          leafScale,
+          initialAngle
+        );
+        const swaySign = rng() > 0.5 ? 1 : -1;
+        const item: TapLeafItem = {
+          id: `tap-leaf-${tapId}-${i}`,
+          pathD,
+          anim: new Animated.Value(0),
+          fallY: 46 + rng() * 34,
+          driftX1: dir * (4 + rng() * 7) + swaySign * 3,
+          driftX2: -swaySign * (6 + rng() * 8),
+          driftX3: swaySign * (5 + rng() * 8) + dir * 3,
+          rotStart: `${Math.round((rng() - 0.5) * 20)}deg`,
+          rotEnd: `${Math.round(swaySign * (20 + rng() * 24))}deg`,
+        };
+        created.push(item);
+
+        const delay = i * 85 + Math.floor(rng() * 60);
+        const duration = 1450 + Math.floor(rng() * 550);
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(item.anim, {
+            toValue: 1,
+            duration,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: useNative,
+          }),
+        ]).start(({ finished }) => {
+          if (finished && mountedRef.current) {
+            setTapLeaves((prev) => prev.filter((leaf) => leaf.id !== item.id));
+          }
+        });
+      }
+
+      setTapLeaves((prev) => [...prev.slice(-12), ...created]);
+    },
+    [maxDayOnStage, treesToRender, touchSwayAnim]
+  );
+
+  useImperativeHandle(ref, () => ({ triggerTap }), [triggerTap]);
 
   useEffect(() => {
     if (!animated || maxDayOnStage <= 0) {
@@ -917,6 +1102,15 @@ export const CoupleTreeIllustration: React.FC<CoupleTreeIllustrationProps> = ({
   const swayTranslateX = swayAnim.interpolate({
     inputRange: [-1, 1],
     outputRange: [-0.8, 0.8],
+  });
+
+  const touchRotate = touchSwayAnim.interpolate({
+    inputRange: [-1, 1],
+    outputRange: ['-2.5deg', '2.5deg'],
+  });
+  const touchTranslateX = touchSwayAnim.interpolate({
+    inputRange: [-1, 1],
+    outputRange: [-2.4, 2.4],
   });
 
   const driftAY = driftAnimA.interpolate({
@@ -1000,7 +1194,12 @@ export const CoupleTreeIllustration: React.FC<CoupleTreeIllustrationProps> = ({
         style={[
           StyleSheet.absoluteFill,
           {
-            transform: [{ translateX: swayTranslateX }, { rotate: swayRotate }],
+            transform: [
+              { translateX: swayTranslateX },
+              { translateX: touchTranslateX },
+              { rotate: swayRotate },
+              { rotate: touchRotate },
+            ],
           },
         ]}
       >
@@ -1100,9 +1299,50 @@ export const CoupleTreeIllustration: React.FC<CoupleTreeIllustrationProps> = ({
           </Animated.View>
         </>
       )}
+      {/* レイヤー4: タッチ時に成長した木からひらひら落ちる葉／花びら／もみじ／雪 */}
+      {tapLeaves.map((leaf) => {
+        const translateY = leaf.anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, leaf.fallY],
+        });
+        const translateX = leaf.anim.interpolate({
+          inputRange: [0, 0.35, 0.7, 1],
+          outputRange: [0, leaf.driftX1, leaf.driftX2, leaf.driftX3],
+        });
+        const opacity = leaf.anim.interpolate({
+          inputRange: [0, 0.12, 0.72, 1],
+          outputRange: [0, 0.92, 0.82, 0],
+        });
+        const rotate = leaf.anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [leaf.rotStart, leaf.rotEnd],
+        });
+        return (
+          <Animated.View
+            key={leaf.id}
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                opacity,
+                transform: [{ translateX }, { translateY }, { rotate }],
+              },
+            ]}
+          >
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <Path d={leaf.pathD} fill={palette.silhouetteColor} />
+            </Svg>
+          </Animated.View>
+        );
+      })}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   wrap: {

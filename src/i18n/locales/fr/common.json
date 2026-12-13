@@ -607,6 +607,18 @@
     "footerUpsellDefault_other": "Rattrape {{count}} jours manqués avec Premium →"
   },
   "settings": {
+    "appearance": {
+      "title": "Apparence et thème",
+      "sub": "Choisir le thème clair, sombre ou système",
+      "desc": "Inclut un mode sombre chaleureux pensé pour le confort visuel le soir.",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "statusSystemLight": "Auto (Clair)",
+      "statusSystemDark": "Auto (Sombre)",
+      "statusLight": "Clair",
+      "statusDark": "Sombre"
+    },
     "reminder": {
       "title": "Rappel quotidien du quiz",
       "subtitle": "Rappel quotidien à l'heure choisie",
@@ -657,11 +669,6 @@
       "terms": "Conditions d'utilisation",
       "subscriptions": "Gérer l'abonnement ({{storeName}})",
       "accountDeletion": "Suppression du compte et des données"
-    },
-    "customQuestions": {
-      "title": "Questions personnalisées",
-      "subtitle": "Confirmation avant création",
-      "confirmToggleTitle": "Afficher l’alerte « non modifiable »"
     },
     "appLock": {
       "title": "Verrouillage de l’app",
@@ -932,8 +939,8 @@
       "matchRuleLabel": "Règle de correspondance",
       "matchRuleExact": "Correspondance exacte",
       "matchRuleExactDesc": "Accord lorsque vous choisissez la même direction.",
-      "matchRuleMirror": "Miroir Haut / Bas",
-      "matchRuleMirrorDesc": "Idéal pour les rôles complémentaires (Moi / Toi).",
+      "matchRuleMirror": "Correspondance Haut / Bas",
+      "matchRuleMirrorDesc": "Idéal pour les rôles complémentaires (Moi / Partenaire) entre Haut et Bas.",
       "sameTimingHint": "* Seule la question est créée maintenant. Le jour J, vous répondrez tous les deux au même moment.",
       "urlWarning": "Les liens URL et adresses e-mail sont interdits.",
       "submitBtn": "Créer la question",
@@ -954,7 +961,22 @@
       "validationTitleTooLong": "La question ne doit pas dépasser {{max}} caractères.",
       "validationChoicesEmpty": "Veuillez remplir les 4 choix.",
       "validationChoicesTooLong": "Chaque choix ne doit pas dépasser {{max}} caractères.",
-      "validationUrlNotAllowed": "Les URL et adresses e-mail sont interdites."
+      "validationUrlNotAllowed": "Les URL et adresses e-mail sont interdites.",
+      "mirrorExampleLink": "Voir un exemple",
+      "mirrorExample": {
+        "title": "Exemple de correspondance Haut / Bas",
+        "questionLabel": "Exemple de question",
+        "question": "Qui cuisine ce week-end ?",
+        "choices": {
+          "UP": "Je veux cuisiner",
+          "DOWN": "Je préfère que mon partenaire cuisine",
+          "LEFT": "Cuisiner ensemble",
+          "RIGHT": "Restaurant / livraison"
+        },
+        "howItMatches": "Si vous choisissez « ↑ Je veux cuisiner » et votre partenaire « ↓ Je préfère que mon partenaire cuisine », vos envies concordent : c’est un match !",
+        "sideNote": "* Choisir la même option (y compris « ↑ » ou « ↓ » tous les deux) compte aussi comme un match.",
+        "closeBtn": "Fermer"
+      }
     },
     "play": {
       "scheduledTitle": "Prévue pour le {{date}}",
@@ -1074,6 +1096,25 @@
       "noDataTitle": "Pas encore de bilan pour cette période",
       "noDataDesc": "Complétez au moins une journée ensemble en {{period}} pour voir votre carte bilan.",
       "switchToYearly": "Voir le bilan annuel"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 {{count}} j de suite",
+    "treeLabel": "Arbre du couple",
+    "status": {
+      "lockedTitle": "Verrouillé",
+      "lockedSub": "Appuyez pour déverrouiller",
+      "unpairedTitle": "Associez votre partenaire",
+      "unpairedSub": "Formez un duo pour commencer",
+      "partnerAnsweredTitle": "Votre partenaire a répondu !",
+      "partnerAnsweredSub": "Répondez pour voir les résultats",
+      "todayReadyTitle": "Questions du jour prêtes",
+      "todayReadySub": "Appuyez pour répondre",
+      "waitingPartnerTitle": "En attente du partenaire",
+      "waitingPartnerSub": "Résultats dès que vous avez répondu",
+      "bothCompletedTitle": "Résultats du jour prêts",
+      "bothCompletedSub": "Appuyez pour comparer vos choix"
     }
   }
 }

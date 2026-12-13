@@ -13,11 +13,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatDateOnlyFromIso, formatDateTimeFromIso } from '../i18n/format';
 import { showAlert } from '../lib/alert';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
+import { shouldReconcileServerEntitlement } from '../lib/billingEntitlement';
 import {
   BillingOfferingPrices,
   checkStoreActiveEntitlement,
@@ -42,7 +44,10 @@ import type {
 
 type RelationshipStyleKey = 'sync' | 'harmony' | 'complementary' | 'discovery';
 
-function getRelationshipStyleMeta(score: number): {
+function getRelationshipStyleMeta(
+  score: number,
+  colors: ThemeColors
+): {
   key: RelationshipStyleKey;
   color: string;
   bg: string;
@@ -51,37 +56,39 @@ function getRelationshipStyleMeta(score: number): {
   if (score >= 80) {
     return {
       key: 'sync',
-      color: '#4A7C59',
-      bg: '#EFF6F1',
+      color: colors.successText,
+      bg: colors.successBg,
       icon: 'sparkles',
     };
   }
   if (score >= 60) {
     return {
       key: 'harmony',
-      color: COLORS.primaryDark,
-      bg: '#FDF1EC',
+      color: colors.primaryDark,
+      bg: colors.primaryLight,
       icon: 'leaf-outline',
     };
   }
   if (score >= 40) {
     return {
       key: 'complementary',
-      color: '#9E6B24',
-      bg: '#FBF3E4',
+      color: colors.warningText,
+      bg: colors.warningBg,
       icon: 'extension-puzzle-outline',
     };
   }
   return {
     key: 'discovery',
-    color: '#4D779E',
-    bg: '#EFF5F9',
+    color: colors.partnerTagText,
+    bg: colors.partnerTagBg,
     icon: 'compass-outline',
   };
 }
 
 export default function AiReportScreen() {
   const { t, i18n } = useTranslation();
+  const { colors, shadows, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const legalUrls = getLegalUrls(locale);
@@ -262,11 +269,7 @@ export default function AiReportScreen() {
     // DB上が非プレミアムでも、ストア側で契約中または自動更新遅延の可能性がある場合は即時サーバー同期を試行
     if (isSupabaseReady && userId && !initialEnt?.isPremium) {
       const storeActive = await checkStoreActiveEntitlement(userId);
-      const shouldSyncServer =
-        storeActive ||
-        initialEnt?.status === 'active' ||
-        initialEnt?.status === 'grace_period' ||
-        Boolean(initialEnt?.willRenew);
+      const shouldSyncServer = shouldReconcileServerEntitlement(initialEnt, storeActive);
       if (shouldSyncServer) {
         const syncedEnt = await syncAndFetchPairEntitlement(storeActive);
         if (syncedEnt) {
@@ -513,18 +516,18 @@ export default function AiReportScreen() {
   );
 
   const renderReportCards = () => {
-    const styleMeta = getRelationshipStyleMeta(displayReport.overallScore);
+    const styleMeta = getRelationshipStyleMeta(displayReport.overallScore, colors);
     return (
     <>
       <View
-        style={[styles.card, SHADOWS.card]}
+        style={[styles.card, shadows.card]}
         onLayout={(e) => {
           reportDetailYRef.current = e.nativeEvent.layout.y;
         }}
       >
         <View style={styles.cardHeaderBetween}>
           <View style={styles.cardHeaderInline}>
-            <Ionicons name="analytics" size={19} color={COLORS.primary} />
+            <Ionicons name="analytics" size={19} color={colors.primary} />
             <Text style={styles.cardTitle}>{t('aiReport.reportCard.title')}</Text>
           </View>
           <View
@@ -590,10 +593,10 @@ export default function AiReportScreen() {
         </View>
       </View>
 
-      <View style={[styles.card, SHADOWS.card, styles.riskCard]}>
+      <View style={[styles.card, shadows.card, styles.riskCard]}>
         <View style={styles.riskHeader}>
           <View style={styles.riskBadge}>
-            <Ionicons name="warning" size={13} color="#C85338" />
+            <Ionicons name="warning" size={13} color={colors.dangerText} />
             <Text style={styles.riskBadgeText}>
               {isShowingSample
                 ? t('aiReport.reportCard.riskSampleBadge')
@@ -629,7 +632,7 @@ export default function AiReportScreen() {
 
         {displayReport.nextActionTip ? (
           <View style={styles.nextActionBox}>
-            <Ionicons name="bulb-outline" size={15} color={COLORS.primaryDark} />
+            <Ionicons name="bulb-outline" size={15} color={colors.primaryDark} />
             <Text style={styles.nextActionText}>{displayReport.nextActionTip}</Text>
           </View>
         ) : null}
@@ -661,12 +664,12 @@ export default function AiReportScreen() {
       ]}
     >
       {loadingEntitlement ? (
-        <View style={[styles.card, SHADOWS.card, styles.loadingBox]}>
-          <ActivityIndicator color={COLORS.primary} />
+        <View style={[styles.card, shadows.card, styles.loadingBox]}>
+          <ActivityIndicator color={colors.primary} />
           <Text style={styles.loadingText}>{t('aiReport.loading')}</Text>
         </View>
       ) : isPremium ? (
-        <View style={[styles.card, SHADOWS.card, styles.premiumControlCard]}>
+        <View style={[styles.card, shadows.card, styles.premiumControlCard]}>
           {(entitlement?.pastUnansweredDaysCount ?? 0) > 0 && (
             <TouchableOpacity
               style={styles.pastCatchUpBtn}
@@ -675,13 +678,13 @@ export default function AiReportScreen() {
                 router.push({ pathname: '/history', params: { openCalendar: '1' } })
               }
             >
-              <Ionicons name="calendar-outline" size={16} color="#8C5A1B" />
+              <Ionicons name="calendar-outline" size={16} color={colors.warningText} />
               <Text style={styles.pastCatchUpBtnText}>
                 {t('aiReport.premiumCard.pastCatchUpBtn', {
                   count: entitlement?.pastUnansweredDaysCount ?? 0,
                 })}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color="#8C5A1B" />
+              <Ionicons name="chevron-forward" size={14} color={colors.warningText} />
             </TouchableOpacity>
           )}
 
@@ -707,20 +710,20 @@ export default function AiReportScreen() {
         </View>
       ) : (
         <View
-          style={[styles.card, SHADOWS.card, styles.subCard]}
+          style={[styles.card, shadows.card, styles.subCard]}
           onLayout={(e) => {
             subCardYRef.current = e.nativeEvent.layout.y;
           }}
         >
           <View style={styles.subHeader}>
-            <Ionicons name="diamond" size={22} color="#C97A2B" />
+            <Ionicons name="diamond" size={22} color={colors.warningAccent} />
             <Text style={styles.subTitle}>{t('aiReport.paywall.title')}</Text>
           </View>
           <Text style={styles.subSubtitle}>{t('aiReport.paywall.subtitle')}</Text>
 
           {(entitlement?.pastUnansweredDaysCount ?? 0) > 0 && (
             <View style={styles.subUnansweredCallout}>
-              <Ionicons name="calendar" size={15} color="#8C5A1B" />
+              <Ionicons name="calendar" size={15} color={colors.warningText} />
               <Text style={styles.subUnansweredCalloutText}>
                 {t('aiReport.paywall.unansweredCallout', {
                   past: entitlement?.pastUnansweredDaysCount ?? 0,
@@ -737,15 +740,15 @@ export default function AiReportScreen() {
 
           <View style={styles.perksBox}>
             <View style={styles.perkRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
+              <Ionicons name="checkmark-circle" size={16} color={colors.directions.UP.color} />
               <Text style={styles.perkText}>{t('aiReport.paywall.perk1Bold')}</Text>
             </View>
             <View style={styles.perkRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
+              <Ionicons name="checkmark-circle" size={16} color={colors.directions.UP.color} />
               <Text style={styles.perkText}>{t('aiReport.paywall.perk2Bold')}</Text>
             </View>
             <View style={styles.perkRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#4A7C59" />
+              <Ionicons name="checkmark-circle" size={16} color={colors.directions.UP.color} />
               <Text style={styles.perkText}>{t('aiReport.paywall.perk4Bold')}</Text>
             </View>
           </View>
@@ -849,7 +852,7 @@ export default function AiReportScreen() {
         <View style={styles.archiveSection}>
           <View style={styles.archiveHeader}>
             <View style={styles.archiveTitleRow}>
-              <Ionicons name="albums-outline" size={16} color={COLORS.primaryDark} />
+              <Ionicons name="albums-outline" size={16} color={colors.primaryDark} />
               <Text style={styles.archiveTitle}>
                 {t('aiReport.archive.title', { count: reportHistory.length })}
               </Text>
@@ -871,14 +874,14 @@ export default function AiReportScreen() {
           >
             {reportHistory.map((item, idx) => {
               const isSelected = activeReportRecord?.id === item.id;
-              const itemStyleMeta = getRelationshipStyleMeta(item.report.overallScore);
+              const itemStyleMeta = getRelationshipStyleMeta(item.report.overallScore, colors);
 
               return (
                 <TouchableOpacity
                   key={item.id}
                   style={[
                     styles.archiveCard,
-                    SHADOWS.cardSmall,
+                    shadows.cardSmall,
                     isSelected && styles.archiveCardActive,
                   ]}
                   activeOpacity={0.8}
@@ -922,7 +925,7 @@ export default function AiReportScreen() {
                     <Text
                       style={[
                         styles.archiveStyleLabel,
-                        { color: isSelected ? itemStyleMeta.color : COLORS.text },
+                        { color: isSelected ? itemStyleMeta.color : colors.text },
                       ]}
                       numberOfLines={1}
                       adjustsFontSizeToFit
@@ -948,7 +951,7 @@ export default function AiReportScreen() {
 
           {isViewingOlderReport && activeReportRecord && (
             <View style={styles.olderViewingBanner}>
-              <Ionicons name="time-outline" size={14} color={COLORS.primaryDark} />
+              <Ionicons name="time-outline" size={14} color={colors.primaryDark} />
               <Text style={styles.olderViewingText}>
                 {t('aiReport.archive.olderBanner', {
                   datetime: formatDateTimeFromIso(activeReportRecord.createdAt, locale),
@@ -968,12 +971,12 @@ export default function AiReportScreen() {
               activeOpacity={0.75}
               onPress={() => setIsSampleOpen((prev) => !prev)}
             >
-              <Ionicons name="eye-outline" size={16} color={COLORS.primaryDark} />
+              <Ionicons name="eye-outline" size={16} color={colors.primaryDark} />
               <Text style={styles.sampleToggleText}>{t('aiReport.sampleToggle')}</Text>
               <Ionicons
                 name={isSampleOpen ? 'chevron-up' : 'chevron-down'}
                 size={16}
-                color={COLORS.textMuted}
+                color={colors.textMuted}
               />
             </TouchableOpacity>
 
@@ -1004,20 +1007,20 @@ export default function AiReportScreen() {
           activeOpacity={0.75}
           onPress={() => setReflectionExpandedOverride(!isReflectionOpen)}
         >
-          <Ionicons name="book-outline" size={15} color="#7C6A77" />
+          <Ionicons name="book-outline" size={15} color={colors.reflectionText} />
           <Text style={styles.reflectionToggleText}>{t('aiReport.reflection.toggle')}</Text>
           <Ionicons
             name={isReflectionOpen ? 'chevron-up' : 'chevron-down'}
             size={15}
-            color="#9C8D97"
+            color={colors.textMuted}
           />
         </TouchableOpacity>
 
         {isReflectionOpen && (
-          <View style={[styles.card, SHADOWS.cardSmall, styles.reflectionCard]}>
+          <View style={[styles.card, shadows.cardSmall, styles.reflectionCard]}>
             <View style={styles.reflectionHeader}>
               <View style={styles.reflectionTitleRow}>
-                <Ionicons name="leaf-outline" size={17} color="#6F5A6B" />
+                <Ionicons name="leaf-outline" size={17} color={colors.reflectionText} />
                 <Text style={styles.reflectionTitle}>{t('aiReport.reflection.title')}</Text>
               </View>
               {latestReflectionRecord && isPremium ? (
@@ -1100,7 +1103,11 @@ export default function AiReportScreen() {
 
                   <View style={styles.warmMessageBox}>
                     <View style={styles.warmMessageHeader}>
-                      <Ionicons name="sunny-outline" size={15} color="#8E5D6D" />
+                      <Ionicons
+                        name="sunny-outline"
+                        size={15}
+                        color={isDark ? '#E0A8B8' : '#8E5D6D'}
+                      />
                       <Text style={styles.warmMessageLabel}>
                         {t('aiReport.reflection.warmMessageLabel')}
                       </Text>
@@ -1152,7 +1159,11 @@ export default function AiReportScreen() {
 
                   {reflection.gentleNextStep ? (
                     <View style={styles.gentleStepBox}>
-                      <Ionicons name="sunny-outline" size={15} color="#7A5D4F" />
+                      <Ionicons
+                        name="sunny-outline"
+                        size={15}
+                        color={isDark ? '#D4B09A' : '#7A5D4F'}
+                      />
                       <Text style={styles.gentleStepText}>{reflection.gentleNextStep}</Text>
                     </View>
                   ) : null}
@@ -1166,10 +1177,11 @@ export default function AiReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   contentContainer: {
     padding: 18,
@@ -1182,12 +1194,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   premiumControlCard: {
-    backgroundColor: '#F4FAF6',
-    borderColor: '#C8E2D1',
+    backgroundColor: colors.successBg,
+    borderColor: colors.successBorder,
     padding: 14,
   },
   pastCatchUpBtn: {
@@ -1195,9 +1207,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FFFBF3',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#EBD3AA',
+    borderColor: colors.warningBorder,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -1207,11 +1219,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '800',
-    color: '#8C5A1B',
+    color: colors.warningText,
     lineHeight: 18,
   },
   generateBtn: {
-    backgroundColor: '#4A7C59',
+    backgroundColor: isDark ? '#4E8A61' : '#4A7C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1235,9 +1247,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 14,
     paddingVertical: 12,
     paddingHorizontal: 14,
@@ -1246,19 +1258,19 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 19,
   },
   sampleAccordionBody: {
     marginTop: 12,
   },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   cardHeaderBetween: {
     flexDirection: 'row',
@@ -1277,7 +1289,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flexShrink: 1,
     lineHeight: 21,
   },
@@ -1285,7 +1297,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4.5,
     borderRadius: 10,
@@ -1295,7 +1307,7 @@ const styles = StyleSheet.create({
   scoreBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 16,
     flexShrink: 1,
   },
@@ -1303,14 +1315,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   typeBox: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: 14,
     alignItems: 'flex-start',
   },
   typeUserPill: {
-    backgroundColor: '#FAF6F0',
+    backgroundColor: colors.historyBoxBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1320,21 +1332,21 @@ const styles = StyleSheet.create({
   typeUser: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
   },
   typeTag: {
     width: '100%',
     fontSize: 14.5,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 20,
     marginBottom: 4,
   },
   typeDesc: {
     width: '100%',
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   chemistryDivider: {
@@ -1346,15 +1358,15 @@ const styles = StyleSheet.create({
   chemistryDividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   plusSign: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#F3D7CC',
+    borderColor: isDark ? '#5A3A32' : '#F3D7CC',
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 10,
@@ -1362,30 +1374,30 @@ const styles = StyleSheet.create({
   plusText: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 16,
   },
   chemistryNote: {
-    backgroundColor: '#F2F7F4',
+    backgroundColor: colors.successBg,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#C8E2D1',
+    borderColor: colors.successBorder,
   },
   chemistryTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#4A7C59',
+    color: colors.directions.UP.color,
     lineHeight: 18,
     marginBottom: 4,
   },
   chemistryText: {
     fontSize: 12,
-    color: '#3B6347',
+    color: colors.successText,
     lineHeight: 19,
   },
   riskCard: {
-    borderColor: '#F8CBD2',
+    borderColor: colors.dangerBorder,
     borderWidth: 1.5,
   },
   riskHeader: {
@@ -1395,7 +1407,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FDF2F4',
+    backgroundColor: colors.dangerBg,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1405,17 +1417,17 @@ const styles = StyleSheet.create({
   riskBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#C85338',
+    color: colors.dangerText,
     lineHeight: 16,
   },
   riskTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 22,
   },
   riskItem: {
-    backgroundColor: '#FDF6F4',
+    backgroundColor: isDark ? '#2F211F' : '#FDF6F4',
     padding: 12,
     borderRadius: 14,
     marginBottom: 10,
@@ -1433,46 +1445,46 @@ const styles = StyleSheet.create({
     minWidth: '60%',
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 19,
   },
   riskItemLevel: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#C85338',
+    color: colors.dangerText,
     flexShrink: 0,
     lineHeight: 17,
   },
   riskItemDesc: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
     marginBottom: 8,
   },
   rxBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     padding: 10,
     borderRadius: 10,
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.primary,
+    borderLeftColor: colors.primary,
   },
   rxTitle: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 16,
     marginBottom: 2,
   },
   rxText: {
     fontSize: 11.5,
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 18,
   },
   nextActionBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     padding: 12,
     borderRadius: 12,
     marginTop: 4,
@@ -1481,13 +1493,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 19,
   },
   subCard: {
     borderWidth: 1.5,
-    borderColor: '#F6E5D0',
-    backgroundColor: '#FFFEFA',
+    borderColor: colors.warningBorder,
+    backgroundColor: isDark ? colors.card : '#FFFEFA',
   },
   subHeader: {
     flexDirection: 'row',
@@ -1498,13 +1510,13 @@ const styles = StyleSheet.create({
   subTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
     lineHeight: 22,
   },
   subSubtitle: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginBottom: 12,
     lineHeight: 19,
   },
@@ -1512,9 +1524,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FFF5E2',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#EBC98D',
+    borderColor: colors.warningBorder,
     borderRadius: 12,
     padding: 11,
     marginBottom: 12,
@@ -1523,17 +1535,17 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#7A4E16',
+    color: colors.warningText,
     lineHeight: 19,
   },
   perksBox: {
-    backgroundColor: '#FAF6EE',
+    backgroundColor: colors.historyBoxBg,
     borderRadius: 14,
     padding: 12,
     gap: 8,
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: '#F0DEC0',
+    borderColor: colors.warningBorder,
   },
   perkRow: {
     flexDirection: 'row',
@@ -1544,7 +1556,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 18,
   },
   planSelector: {
@@ -1555,9 +1567,9 @@ const styles = StyleSheet.create({
   },
   planCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 16,
     paddingTop: 16,
     paddingBottom: 12,
@@ -1567,13 +1579,13 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   planCardActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: '#FDF1EC',
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
   planBestBadge: {
     position: 'absolute',
     top: -10,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -1588,7 +1600,7 @@ const styles = StyleSheet.create({
   planName: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 3,
@@ -1596,19 +1608,19 @@ const styles = StyleSheet.create({
   planPrice: {
     fontSize: 14.5,
     fontWeight: '900',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     textAlign: 'center',
     lineHeight: 20,
   },
   planSubPrice: {
     fontSize: 10,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginTop: 3,
     textAlign: 'center',
     lineHeight: 15,
   },
   subscribeBtn: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1634,13 +1646,13 @@ const styles = StyleSheet.create({
   restoreBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     textDecorationLine: 'underline',
     lineHeight: 18,
   },
   subNotes: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -1655,13 +1667,13 @@ const styles = StyleSheet.create({
   legalLinkText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     textDecorationLine: 'underline',
     lineHeight: 17,
   },
   legalDot: {
     fontSize: 11,
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   premiumLegalFooter: {
     paddingVertical: 8,
@@ -1688,12 +1700,12 @@ const styles = StyleSheet.create({
   archiveTitle: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flexShrink: 1,
     lineHeight: 19,
   },
   backLatestBtn: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
@@ -1702,7 +1714,7 @@ const styles = StyleSheet.create({
   backLatestBtnText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 16,
   },
   archiveScrollContent: {
@@ -1712,15 +1724,15 @@ const styles = StyleSheet.create({
   },
   archiveCard: {
     width: 194,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   archiveCardActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: '#FDF4EF',
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
   archiveCardTop: {
     flexDirection: 'row',
@@ -1738,13 +1750,13 @@ const styles = StyleSheet.create({
   archiveDate: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   archiveDateActive: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   viewingChip: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1755,7 +1767,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   latestChip: {
-    backgroundColor: '#4A7C59',
+    backgroundColor: isDark ? '#4E8A61' : '#4A7C59',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1784,54 +1796,54 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 20,
   },
   archiveMeta: {
     fontSize: 10.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginBottom: 4,
     lineHeight: 15,
   },
   archiveTags: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 15,
   },
   olderViewingBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   olderViewingText: {
     flex: 1,
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 17,
   },
   reflectionOuter: {
     marginTop: 18,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E7DDD3',
+    borderTopColor: colors.border,
   },
   reflectionToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    backgroundColor: '#F8F4F2',
+    backgroundColor: colors.reflectionBg,
     borderWidth: 1,
-    borderColor: '#E7DEE2',
+    borderColor: colors.reflectionBorder,
     borderRadius: 14,
     paddingVertical: 11,
     paddingHorizontal: 14,
@@ -1840,13 +1852,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '600',
-    color: '#756470',
+    color: colors.reflectionText,
     lineHeight: 18,
   },
   reflectionCard: {
     marginTop: 12,
-    backgroundColor: '#FAF7F9',
-    borderColor: '#E6DCE2',
+    backgroundColor: colors.reflectionBg,
+    borderColor: colors.reflectionBorder,
     marginBottom: 4,
   },
   reflectionHeader: {
@@ -1862,22 +1874,22 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '800',
-    color: '#4F3E4B',
+    color: isDark ? '#EDE0EC' : '#4F3E4B',
     lineHeight: 21,
   },
   reflectionMeta: {
     fontSize: 11,
-    color: '#7E6E7A',
+    color: isDark ? '#B9A6B6' : '#7E6E7A',
     lineHeight: 17,
   },
   reflectionLead: {
     fontSize: 12,
-    color: '#6C5D68',
+    color: colors.reflectionText,
     lineHeight: 19,
     marginBottom: 14,
   },
   reflectionActionBtn: {
-    backgroundColor: '#7A6174',
+    backgroundColor: isDark ? '#7B5F74' : '#7A6174',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1899,24 +1911,24 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   reflectionPremiumNotice: {
-    backgroundColor: '#F3ECF1',
+    backgroundColor: isDark ? '#352A34' : '#F3ECF1',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2D4DF',
+    borderColor: colors.reflectionBorder,
     marginBottom: 14,
     gap: 10,
   },
   reflectionPremiumNoticeText: {
     fontSize: 11.5,
-    color: '#645260',
+    color: colors.reflectionText,
     lineHeight: 19,
   },
   reflectionScrollToSubBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#D6C3D1',
+    borderColor: colors.reflectionBorder,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1924,7 +1936,7 @@ const styles = StyleSheet.create({
   reflectionScrollToSubText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#6B5265',
+    color: colors.reflectionText,
     lineHeight: 18,
   },
   reflectionBody: {
@@ -1932,7 +1944,7 @@ const styles = StyleSheet.create({
   },
   reflectionSampleTag: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EFE6ED',
+    backgroundColor: isDark ? '#3B2F39' : '#EFE6ED',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1940,15 +1952,15 @@ const styles = StyleSheet.create({
   reflectionSampleTagText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#725D6D',
+    color: colors.reflectionText,
     lineHeight: 16,
   },
   warmMessageBox: {
-    backgroundColor: '#FFF9FA',
+    backgroundColor: isDark ? '#33262C' : '#FFF9FA',
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#EFDDE3',
+    borderColor: isDark ? '#543C46' : '#EFDDE3',
   },
   warmMessageHeader: {
     flexDirection: 'row',
@@ -1960,31 +1972,31 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '800',
-    color: '#8E5D6D',
+    color: isDark ? '#E0A8B8' : '#8E5D6D',
     lineHeight: 18,
   },
   warmMessageText: {
     fontSize: 12.5,
-    color: '#4C3D44',
+    color: isDark ? '#EFE4E8' : '#4C3D44',
     lineHeight: 20,
   },
   goodMemoriesBox: {
-    backgroundColor: '#F3F8F5',
+    backgroundColor: colors.successBg,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: '#D2E4D9',
+    borderColor: colors.successBorder,
   },
   goodMemoriesLabel: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#466F53',
+    color: colors.directions.UP.color,
     lineHeight: 17,
     marginBottom: 5,
   },
   goodMemoriesText: {
     fontSize: 12,
-    color: '#3B5844',
+    color: colors.successText,
     lineHeight: 19,
   },
   causesList: {
@@ -1993,73 +2005,75 @@ const styles = StyleSheet.create({
   causesHeading: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: '#574653',
+    color: isDark ? '#E6D6E3' : '#574653',
     lineHeight: 19,
     marginBottom: 2,
   },
   causeItem: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: '#EAE0E6',
+    borderColor: colors.reflectionBorder,
   },
   causeTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#463742',
+    color: colors.text,
     lineHeight: 19,
     marginBottom: 5,
   },
   causeBackground: {
     fontSize: 12,
-    color: '#6A5B66',
+    color: colors.textMuted,
     lineHeight: 19,
     marginBottom: 9,
   },
   takeawayBox: {
-    backgroundColor: '#F8F4F7',
+    backgroundColor: isDark ? '#332932' : '#F8F4F7',
     borderRadius: 10,
     padding: 10,
     borderLeftWidth: 3,
-    borderLeftColor: '#9E7B94',
+    borderLeftColor: isDark ? '#B28EA8' : '#9E7B94',
   },
   takeawayLabel: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#6E5467',
+    color: colors.reflectionText,
     lineHeight: 17,
     marginBottom: 3,
   },
   takeawayText: {
     fontSize: 11.5,
-    color: '#483944',
+    color: colors.text,
     lineHeight: 19,
   },
   strengthBox: {
-    backgroundColor: '#FDF8F2',
+    backgroundColor: colors.warningBg,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: '#EFE0CE',
+    borderColor: colors.warningBorder,
   },
   strengthLabel: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#8D6136',
+    color: colors.warningText,
     lineHeight: 17,
     marginBottom: 5,
   },
   strengthText: {
     fontSize: 12,
-    color: '#5A4532',
+    color: colors.warningSubtext,
     lineHeight: 19,
   },
   gentleStepBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#F7EFE8',
+    backgroundColor: colors.talkStarterBg,
+    borderWidth: isDark ? 1 : 0,
+    borderColor: colors.talkStarterBorder,
     borderRadius: 12,
     padding: 12,
   },
@@ -2067,13 +2081,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '600',
-    color: '#5B463B',
+    color: isDark ? '#EBDED6' : '#5B463B',
     lineHeight: 19,
   },
   customExcludedNotice: {
     marginTop: 10,
     fontSize: 11.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 17,
   },
 });

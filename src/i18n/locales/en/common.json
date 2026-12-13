@@ -607,6 +607,18 @@
     "footerUpsellDefault_other": "Catch up on {{count}} missed days anytime with Premium →"
   },
   "settings": {
+    "appearance": {
+      "title": "Appearance & Theme",
+      "sub": "Switch between Light, Dark, or System theme",
+      "desc": "Includes a warm dark mode designed for comfortable reading at night.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "statusSystemLight": "Auto (Light)",
+      "statusSystemDark": "Auto (Dark)",
+      "statusLight": "Light",
+      "statusDark": "Dark"
+    },
     "reminder": {
       "title": "Daily Quiz Reminder",
       "subtitle": "Daily reminder at your chosen time",
@@ -657,11 +669,6 @@
       "terms": "Terms of Service",
       "subscriptions": "Manage Subscription ({{storeName}})",
       "accountDeletion": "Account & Data Deletion Guide"
-    },
-    "customQuestions": {
-      "title": "Custom Question Settings",
-      "subtitle": "Confirmation dialog before creating",
-      "confirmToggleTitle": "Show \"cannot edit\" confirmation before creating"
     },
     "appLock": {
       "title": "App Lock",
@@ -932,8 +939,8 @@
       "matchRuleLabel": "Match Rule",
       "matchRuleExact": "Exact Match (same choice matches)",
       "matchRuleExactDesc": "Counts as a match when both pick the same direction.",
-      "matchRuleMirror": "Up/Down Mirror Match",
-      "matchRuleMirrorDesc": "Best for role-paired choices like Me / Partner.",
+      "matchRuleMirror": "Up/Down Pair Match",
+      "matchRuleMirrorDesc": "Best for paired roles like Me / Partner where Up and Down match together.",
       "sameTimingHint": "* Only the question is saved now. Once the reveal date arrives, both of you swipe to answer at the same time.",
       "urlWarning": "URLs, email addresses, and external links are not allowed.",
       "submitBtn": "Create Question",
@@ -954,7 +961,22 @@
       "validationTitleTooLong": "Question must be {{max}} characters or fewer.",
       "validationChoicesEmpty": "Please fill in all 4 choices.",
       "validationChoicesTooLong": "Each choice must be {{max}} characters or fewer.",
-      "validationUrlNotAllowed": "URLs and email addresses are not allowed."
+      "validationUrlNotAllowed": "URLs and email addresses are not allowed.",
+      "mirrorExampleLink": "See example",
+      "mirrorExample": {
+        "title": "Up/Down Pair Match Example",
+        "questionLabel": "Sample Question",
+        "question": "Who should cook on the weekend?",
+        "choices": {
+          "UP": "I want to cook",
+          "DOWN": "I want my partner to cook",
+          "LEFT": "Cook together",
+          "RIGHT": "Eat out / delivery"
+        },
+        "howItMatches": "If you pick \"↑ I want to cook\" and your partner picks \"↓ I want my partner to cook\", your wishes align—so it counts as a match!",
+        "sideNote": "* Choosing the same option (including both picking \"↑\" or \"↓\") also counts as a match.",
+        "closeBtn": "Close"
+      }
     },
     "play": {
       "scheduledTitle": "Scheduled for {{date}}",
@@ -1074,6 +1096,25 @@
       "noDataTitle": "No recap for this period yet",
       "noDataDesc": "Complete at least one day together in {{period}} to generate your recap card.",
       "switchToYearly": "View Yearly Recap"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 {{count}}-day streak",
+    "treeLabel": "Couple Tree",
+    "status": {
+      "lockedTitle": "Privacy Locked",
+      "lockedSub": "Tap to open & unlock",
+      "unpairedTitle": "Connect with your partner",
+      "unpairedSub": "Pair up to start daily questions",
+      "partnerAnsweredTitle": "Partner has answered!",
+      "partnerAnsweredSub": "Answer now to reveal results",
+      "todayReadyTitle": "Today's questions are ready",
+      "todayReadySub": "Tap to swipe & answer",
+      "waitingPartnerTitle": "Waiting for your partner",
+      "waitingPartnerSub": "Results unlock once both answer",
+      "bothCompletedTitle": "Today's results are ready",
+      "bothCompletedSub": "Tap to see how you matched"
     }
   }
 }

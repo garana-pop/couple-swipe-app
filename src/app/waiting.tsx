@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../constants/theme';
 
 const POLL_FAST_MS = 5_000; // 最初の 30 秒: 5 秒間隔
 const POLL_MEDIUM_MS = 10_000; // 30 秒〜2 分: 10 秒間隔
@@ -33,6 +34,8 @@ function computeNextPollDelay(elapsedMs: number, consecutiveErrors: number): num
 
 export default function WaitingScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const {
     partnerName,
@@ -167,6 +170,7 @@ export default function WaitingScreen() {
         <Animated.View
           style={[
             styles.lockCircle,
+            shadows.cardFloating,
             isPartnerCompleted ? styles.unlockedCircle : styles.lockedCircle,
             { transform: [{ scale: pulseAnim }] },
           ]}
@@ -190,7 +194,7 @@ export default function WaitingScreen() {
         </Text>
       </View>
 
-      <View style={[styles.statusCard, SHADOWS.card]}>
+      <View style={[styles.statusCard, shadows.card]}>
         <Text style={styles.cardHeaderTitle}>{t('waiting.statusCardTitle')}</Text>
 
         <View style={styles.userStatusRow}>
@@ -234,7 +238,7 @@ export default function WaitingScreen() {
 
       {isPartnerCompleted ? (
         <TouchableOpacity
-          style={styles.resultButton}
+          style={[styles.resultButton, shadows.cardSmall]}
           activeOpacity={0.8}
           onPress={() => router.replace('/result')}
         >
@@ -249,9 +253,9 @@ export default function WaitingScreen() {
           disabled={isRefreshing}
         >
           {isRefreshing ? (
-            <ActivityIndicator size="small" color={COLORS.primary} />
+            <ActivityIndicator size="small" color={colors.primary} />
           ) : (
-            <Ionicons name="refresh-outline" size={17} color={COLORS.primary} />
+            <Ionicons name="refresh-outline" size={17} color={colors.primary} />
           )}
           <Text style={styles.refreshButtonText}>{t('waiting.refreshBtn')}</Text>
         </TouchableOpacity>
@@ -282,7 +286,7 @@ export default function WaitingScreen() {
               <Ionicons
                 name={isPairPremium && pairStats.myPastUnansweredDays > 0 ? 'calendar-outline' : 'diamond-outline'}
                 size={14}
-                color="#8C5A1B"
+                color={colors.warningText}
               />
               <Text style={styles.premiumHintTitle}>
                 {pairStats.myPastUnansweredDays > 0
@@ -295,7 +299,7 @@ export default function WaitingScreen() {
                       })
                   : t('waiting.premiumHint.titleDefault')}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color="#8C5A1B" />
+              <Ionicons name="chevron-forward" size={14} color={colors.warningText} />
             </View>
             {premiumHintDesc ? <Text style={styles.premiumHintText}>{premiumHintDesc}</Text> : null}
           </TouchableOpacity>
@@ -312,10 +316,11 @@ export default function WaitingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   contentContainer: {
     padding: 24,
@@ -332,13 +337,12 @@ const styles = StyleSheet.create({
     borderRadius: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.cardFloating,
   },
   lockedCircle: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   unlockedCircle: {
-    backgroundColor: '#4A7C59',
+    backgroundColor: isDark ? '#4E8A61' : '#4A7C59',
   },
   textSection: {
     alignItems: 'center',
@@ -348,31 +352,31 @@ const styles = StyleSheet.create({
   statusTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 28,
     marginBottom: 8,
   },
   statusDesc: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 21,
     paddingHorizontal: 10,
   },
   statusCard: {
     width: '100%',
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 18,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   cardHeaderTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginBottom: 14,
     textAlign: 'center',
     lineHeight: 19,
@@ -390,13 +394,13 @@ const styles = StyleSheet.create({
   divider: {
     width: 1,
     height: 48,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   badgeDone: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#4A7C59',
+    backgroundColor: isDark ? '#4E8A61' : '#4A7C59',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -405,7 +409,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#B5AAA3',
+    backgroundColor: isDark ? '#5C524C' : '#B5AAA3',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -413,7 +417,7 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 4,
@@ -421,20 +425,20 @@ const styles = StyleSheet.create({
   userStatusDone: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4A7C59',
+    color: colors.successText,
     textAlign: 'center',
     lineHeight: 18,
   },
   userStatusPending: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#8D8179',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
   resultButton: {
     width: '100%',
-    backgroundColor: '#4A7C59',
+    backgroundColor: isDark ? '#4E8A61' : '#4A7C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -443,7 +447,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     gap: 8,
     marginBottom: 20,
-    ...SHADOWS.cardSmall,
   },
   resultButtonText: {
     color: '#FFFFFF',
@@ -458,30 +461,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     paddingVertical: 13,
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     gap: 8,
     marginBottom: 16,
   },
   refreshButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: colors.primary,
     flexShrink: 1,
     textAlign: 'center',
     lineHeight: 20,
   },
   premiumHintCard: {
     width: '100%',
-    backgroundColor: '#FFFBF3',
+    backgroundColor: colors.warningBg,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: '#EED9B7',
+    borderColor: colors.warningBorder,
     marginBottom: 14,
   },
   premiumHintHeader: {
@@ -494,12 +497,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '800',
-    color: '#8C5A1B',
+    color: colors.warningText,
     lineHeight: 18,
   },
   premiumHintText: {
     fontSize: 11.5,
-    color: '#7A5B32',
+    color: colors.warningSubtext,
     lineHeight: 19,
   },
   backHomeBtn: {
@@ -508,7 +511,7 @@ const styles = StyleSheet.create({
   },
   backHomeText: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
     lineHeight: 19,
   },

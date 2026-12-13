@@ -11,15 +11,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { SwipeCard } from '../components/SwipeCard';
 import { DayQuizData, SwipeDirection } from '../types';
-import { COLORS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoFullDate, formatIsoShortDate } from '../i18n/format';
 import { showAlert } from '../lib/alert';
 
 export default function QuizScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const locale = getCurrentLocale();
   const { date: dateParam } = useLocalSearchParams<{
     date?: string;
@@ -208,7 +211,7 @@ export default function QuizScreen() {
       <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
         <Stack.Screen options={{ title: screenTitle }} />
         <View style={styles.centerBox}>
-          <ActivityIndicator color={COLORS.primary} size="large" />
+          <ActivityIndicator color={colors.primary} size="large" />
           <Text style={styles.centerText}>{t('quiz.loadingPast')}</Text>
         </View>
       </SafeAreaView>
@@ -220,7 +223,7 @@ export default function QuizScreen() {
       <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
         <Stack.Screen options={{ title: screenTitle }} />
         <View style={styles.centerBox}>
-          <Ionicons name="alert-circle-outline" size={40} color={COLORS.textMuted} />
+          <Ionicons name="alert-circle-outline" size={40} color={colors.textMuted} />
           <Text style={styles.centerText}>
             {pastLoadError ?? t('quiz.cannotShowQuestions')}
           </Text>
@@ -239,7 +242,7 @@ export default function QuizScreen() {
         <View style={styles.header}>
           {isPastQuiz && (
             <View style={styles.pastBadge}>
-              <Ionicons name="diamond" size={12} color="#8C5A1B" />
+              <Ionicons name="diamond" size={12} color={colors.warningText} />
               <Text style={styles.pastBadgeText} numberOfLines={2}>
                 {t('quiz.pastBadge', { date: fullTargetDate })}
               </Text>
@@ -275,14 +278,15 @@ export default function QuizScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, _isDark: boolean) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   centerBox: {
     flex: 1,
@@ -293,13 +297,13 @@ const styles = StyleSheet.create({
   },
   centerText: {
     fontSize: 13.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 21,
   },
   backBtn: {
     marginTop: 8,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 11,
     borderRadius: 12,
@@ -320,9 +324,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#FBF1DF',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#EBD3AA',
+    borderColor: colors.warningBorder,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 10,
@@ -333,21 +337,21 @@ const styles = StyleSheet.create({
   pastBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#8C5A1B',
+    color: colors.warningText,
     flexShrink: 1,
     textAlign: 'center',
     lineHeight: 16,
   },
   progressBarBg: {
     height: 6,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     borderRadius: 3,
     overflow: 'hidden',
     marginBottom: 8,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 3,
   },
   stepInfoRow: {
@@ -357,7 +361,7 @@ const styles = StyleSheet.create({
   stepText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.4,
     lineHeight: 18,
   },

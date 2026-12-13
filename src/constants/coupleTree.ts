@@ -64,6 +64,12 @@ export const SILHOUETTE_TREE_PALETTE: SilhouetteTreePalette = {
   groundShadowColor: '#1A1715',
 };
 
+/** ダークモード時の温かみのある象牙・月明かりシルエットパレット */
+export const DARK_SILHOUETTE_TREE_PALETTE: SilhouetteTreePalette = {
+  silhouetteColor: '#E5DBD0',
+  groundShadowColor: '#090706',
+};
+
 /**
  * 将来、木が育ったときに小動物（小鳥・蝶・リス等）を配置するための SVG 座標アンカー（viewBox 320x156 基準）
  */
@@ -206,3 +212,31 @@ export function computeCoupleTreeProgress(totalRevealedDays: number): CoupleTree
     stageIndex,
   };
 }
+
+export interface TreeStageGrowthFraction {
+  /** 現在の木での累計日数（0〜100） */
+  current: number;
+  /** 次の成長段階到達に必要な日数（最大ステージ時は 100） */
+  target: number;
+  /** さりげない分数表示用文字列（例: "0/1", "1/3", "2/3", "3/7", "100/100"） */
+  label: string;
+}
+
+/**
+ * 次の成長段階までの進捗を「1/3」のような簡潔な分数で返す。
+ */
+export function getTreeStageGrowthFraction(
+  progress: CoupleTreeProgress
+): TreeStageGrowthFraction {
+  const nextStage = TREE_STAGES[progress.stageIndex + 1];
+  const current = progress.daysInCurrentTree;
+  const target = nextStage ? nextStage.minDay : DAYS_PER_TREE;
+  return {
+    current,
+    target,
+    label: `${current}/${target}`,
+  };
+}
+
+/** タッチ時に葉・花びら・雪が落ちる「成長した木」とみなす最小日数 */
+export const GROWN_TREE_LEAF_DROP_MIN_DAY = 10;

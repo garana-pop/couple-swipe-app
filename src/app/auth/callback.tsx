@@ -5,7 +5,8 @@ import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { completeAuthFromUrl, isOAuthFlowPending } from '../../lib/auth';
-import { COLORS } from '../../constants/theme';
+import { ThemeColors } from '../../constants/theme';
+import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 
 /**
  * OAuth リダイレクト（couple-swipe-app://auth/callback）で開かれた場合の受け口画面
@@ -14,6 +15,8 @@ import { COLORS } from '../../constants/theme';
  */
 export default function AuthCallbackScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const url = Linking.useLinkingURL();
 
   useEffect(() => {
@@ -34,26 +37,27 @@ export default function AuthCallbackScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ActivityIndicator size="large" color={COLORS.primary} />
+      <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.text}>{t('authCallback.completing')}</Text>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 24,
-  },
-  text: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textMuted,
-    textAlign: 'center',
-    lineHeight: 21,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 12,
+      paddingHorizontal: 24,
+    },
+    text: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textMuted,
+      textAlign: 'center',
+      lineHeight: 21,
+    },
+  });

@@ -11,11 +11,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { AnswerCalendarModal } from '../components/AnswerCalendarModal';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
 
 export default function HistoryScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { openCalendar } = useLocalSearchParams<{ openCalendar?: string }>();
   const {
@@ -121,7 +124,7 @@ export default function HistoryScreen() {
               activeOpacity={0.7}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="calendar-outline" size={22} color={COLORS.text} />
+              <Ionicons name="calendar-outline" size={22} color={colors.text} />
               {pairStats.myUnansweredDays > 0 && <View style={styles.headerCalendarDot} />}
             </TouchableOpacity>
           ),
@@ -140,14 +143,14 @@ export default function HistoryScreen() {
         ]}
       >
         {/* 連続回答ストリーク ＆ 自身の未回答日数 ＆ カテゴリ別一致率カード */}
-        <View style={[styles.card, SHADOWS.cardSmall, styles.statsCard]}>
+        <View style={[styles.card, shadows.cardSmall, styles.statsCard]}>
           <View style={styles.statsKpiRow}>
             <View style={styles.kpiItem}>
               <View style={styles.kpiValueRow}>
                 <Ionicons
                   name={pairStats.currentStreak > 0 ? 'flame' : 'flame-outline'}
                   size={16}
-                  color={pairStats.currentStreak > 0 ? '#D97559' : COLORS.textMuted}
+                  color={pairStats.currentStreak > 0 ? colors.primary : colors.textMuted}
                 />
                 <Text
                   style={styles.kpiValue}
@@ -174,7 +177,11 @@ export default function HistoryScreen() {
                 <Ionicons
                   name="calendar-outline"
                   size={15}
-                  color={pairStats.myUnansweredDays > 0 ? '#C97A2B' : '#4A7C59'}
+                  color={
+                    pairStats.myUnansweredDays > 0
+                      ? colors.warningAccent
+                      : colors.directions.UP.color
+                  }
                 />
                 <Text
                   style={[
@@ -221,10 +228,10 @@ export default function HistoryScreen() {
                 {pairStats.categoryStats.map((stat) => {
                   const barColor =
                     stat.percentage >= 75
-                      ? '#4A7C59'
+                      ? colors.directions.UP.color
                       : stat.percentage >= 50
-                        ? COLORS.primary
-                        : '#C97A2B';
+                        ? colors.primary
+                        : colors.directions.RIGHT.color;
                   return (
                     <View key={stat.categoryKey ?? stat.category} style={styles.categoryBarItem}>
                       <View style={styles.categoryBarHeader}>
@@ -257,14 +264,14 @@ export default function HistoryScreen() {
         <TouchableOpacity
           style={[
             styles.calendarTriggerCard,
-            SHADOWS.cardSmall,
+            shadows.cardSmall,
             pairStats.myPastUnansweredDays > 0 && styles.calendarTriggerCardHighlight,
           ]}
           activeOpacity={0.82}
           onPress={handleOpenCalendar}
         >
           <View style={styles.calendarTriggerIconBox}>
-            <Ionicons name="calendar" size={20} color={COLORS.primary} />
+            <Ionicons name="calendar" size={20} color={colors.primary} />
           </View>
           <View style={styles.calendarTriggerBody}>
             <View style={styles.calendarTriggerTopRow}>
@@ -285,17 +292,17 @@ export default function HistoryScreen() {
               <Text style={styles.calendarTriggerSub}>{calendarSubtext}</Text>
             ) : null}
           </View>
-          <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </TouchableOpacity>
 
         {/* 月間・年間リキャップ（Wrapped風まとめカード）導線 */}
         <TouchableOpacity
-          style={[styles.recapTriggerCard, SHADOWS.cardSmall]}
+          style={[styles.recapTriggerCard, shadows.cardSmall]}
           activeOpacity={0.84}
           onPress={() => router.push('/recap')}
         >
           <View style={styles.recapTriggerIconBox}>
-            <Ionicons name="sparkles" size={19} color={COLORS.secondary} />
+            <Ionicons name="sparkles" size={19} color={colors.secondary} />
           </View>
           <View style={styles.calendarTriggerBody}>
             <View style={styles.calendarTriggerTopRow}>
@@ -306,7 +313,7 @@ export default function HistoryScreen() {
             </View>
             <Text style={styles.recapTriggerSub}>{t('history.recapTriggerSub')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={COLORS.darkCardMuted} />
+          <Ionicons name="chevron-forward" size={18} color={colors.darkCardMuted} />
         </TouchableOpacity>
 
         {/* 今日の再出題比較セクション */}
@@ -318,14 +325,14 @@ export default function HistoryScreen() {
             const history = question.pastHistory;
 
             return (
-              <View key={question.id} style={[styles.card, SHADOWS.cardSmall]}>
+              <View key={question.id} style={[styles.card, shadows.cardSmall]}>
                 <View style={styles.cardTopRow}>
                   <View style={styles.categoryBadge}>
                     <Text style={styles.categoryText}>{question.category}</Text>
                   </View>
                   {question.repeatBadge && (
                     <View style={styles.repeatBadge}>
-                      <Ionicons name="time-outline" size={11} color={COLORS.primaryDark} />
+                      <Ionicons name="time-outline" size={11} color={colors.primaryDark} />
                       <Text style={styles.repeatBadgeText}>{question.repeatBadge}</Text>
                     </View>
                   )}
@@ -362,7 +369,7 @@ export default function HistoryScreen() {
                     </View>
 
                     <View style={styles.arrowRow}>
-                      <Ionicons name="arrow-down" size={14} color={COLORS.primary} />
+                      <Ionicons name="arrow-down" size={14} color={colors.primary} />
                     </View>
 
                     <View style={[styles.timeBlock, styles.timeBlockCurrent]}>
@@ -407,7 +414,7 @@ export default function HistoryScreen() {
           activeOpacity={0.8}
           onPress={() => router.dismissTo('/')}
         >
-          <Ionicons name="arrow-back" size={16} color={COLORS.text} />
+          <Ionicons name="arrow-back" size={16} color={colors.text} />
           <Text style={styles.backButtonText}>{t('common.backHome')}</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -434,7 +441,8 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   headerCalendarBtn: {
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -447,13 +455,13 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#C97A2B',
+    backgroundColor: colors.warningAccent,
     borderWidth: 1,
-    borderColor: COLORS.background,
+    borderColor: colors.background,
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   contentContainer: {
     padding: 18,
@@ -484,17 +492,17 @@ const styles = StyleSheet.create({
   kpiValue: {
     fontSize: 17,
     fontWeight: '900',
-    color: COLORS.text,
+    color: colors.text,
     flexShrink: 1,
     lineHeight: 23,
   },
   kpiValueUnanswered: {
-    color: '#C97A2B',
+    color: colors.warningAccent,
   },
   kpiLabel: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
     lineHeight: 15,
@@ -502,18 +510,18 @@ const styles = StyleSheet.create({
   kpiDivider: {
     width: 1,
     height: 30,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   categoryStatsSection: {
     marginTop: 14,
     paddingTop: 13,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
   },
   categoryStatsHeading: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 17,
     marginBottom: 10,
   },
@@ -533,7 +541,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 18,
   },
   categoryBarValue: {
@@ -543,11 +551,11 @@ const styles = StyleSheet.create({
   },
   categoryBarTrack: {
     height: 7,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 4,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   categoryBarFill: {
     height: '100%',
@@ -557,16 +565,16 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     fontSize: 11.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
   sectionLabel: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 19,
     marginBottom: 10,
     marginTop: 4,
@@ -575,23 +583,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     paddingVertical: 13,
     paddingHorizontal: 14,
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   calendarTriggerCardHighlight: {
-    backgroundColor: '#FFFDF8',
-    borderColor: '#EBD3AA',
+    backgroundColor: colors.warningBg,
+    borderColor: colors.warningBorder,
   },
   calendarTriggerIconBox: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -610,14 +618,14 @@ const styles = StyleSheet.create({
   calendarTriggerTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 20,
     flexShrink: 1,
   },
   calendarUnansweredPill: {
-    backgroundColor: '#FDF3E7',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#EED4AE',
+    borderColor: colors.warningBorder,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 7,
@@ -625,11 +633,11 @@ const styles = StyleSheet.create({
   calendarUnansweredPillText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#9E6B24',
+    color: colors.warningText,
     lineHeight: 15,
   },
   calendarDonePill: {
-    backgroundColor: '#E8F4EC',
+    backgroundColor: colors.successBg,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 7,
@@ -637,24 +645,24 @@ const styles = StyleSheet.create({
   calendarDonePillText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#3B6347',
+    color: colors.successText,
     lineHeight: 15,
   },
   calendarTriggerSub: {
     fontSize: 11.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   recapTriggerCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: COLORS.darkCard,
+    backgroundColor: colors.darkCard,
     borderRadius: 18,
     padding: 14,
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: COLORS.darkCardBorder,
+    borderColor: colors.darkCardBorder,
   },
   recapTriggerIconBox: {
     width: 40,
@@ -668,7 +676,7 @@ const styles = StyleSheet.create({
   recapTriggerTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     lineHeight: 20,
     flexShrink: 1,
   },
@@ -681,12 +689,12 @@ const styles = StyleSheet.create({
   recapBadgePillText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: COLORS.secondary,
+    color: colors.secondary,
     lineHeight: 15,
   },
   recapTriggerSub: {
     fontSize: 11.5,
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     lineHeight: 18,
   },
   list: {
@@ -694,11 +702,11 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -709,7 +717,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   categoryBadge: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -718,30 +726,30 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 16,
   },
   repeatBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   repeatBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 15,
   },
   questionTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 22,
     marginBottom: 12,
   },
@@ -749,44 +757,44 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   timeBlock: {
-    backgroundColor: '#FAF6F2',
+    backgroundColor: colors.historyBoxBg,
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ECE3D7',
+    borderColor: colors.historyBoxBorder,
   },
   timeBlockCurrent: {
-    backgroundColor: '#F4ECE4',
-    borderColor: '#E2D3C3',
+    backgroundColor: isDark ? '#352B27' : '#F4ECE4',
+    borderColor: isDark ? '#4E3F38' : '#E2D3C3',
   },
   timeBlockLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
     marginBottom: 4,
   },
   timeBlockLabelCurrent: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   answersRow: {
     gap: 3,
   },
   userAnswerText: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   userAnswerCurrent: {
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   arrowRow: {
     alignItems: 'center',
     paddingVertical: 2,
   },
   singleContainer: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     padding: 12,
     borderRadius: 10,
     alignItems: 'center',
@@ -794,14 +802,14 @@ const styles = StyleSheet.create({
   singleNotice: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 2,
   },
   singleSub: {
     fontSize: 11,
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
     lineHeight: 17,
   },
@@ -809,18 +817,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 6,
   },
   backButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 20,
   },
 });

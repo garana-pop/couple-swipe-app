@@ -9,9 +9,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 import { useSyncDeviceLocale } from '../i18n';
 import { AppContextProvider, useApp } from '../context/AppContext';
+import { useAuthPair, useDailyQuiz, useHistory } from '../context/DomainContexts';
 import { AppLockProvider, useAppLock } from '../context/AppLockContext';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AppLockOverlay } from '../components/AppLockOverlay';
-import { COLORS } from '../constants/theme';
+import { syncKotaeaiAndroidWidget } from '../lib/widgetSync';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -165,29 +167,60 @@ function NativeNotificationHandler() {
   return null;
 }
 
-export default function RootLayout() {
-  useSyncDeviceLocale();
-  const { t } = useTranslation();
+function AndroidWidgetSyncBridge() {
+  const { t, i18n } = useTranslation();
+  const { isInitialized, hasPair, pairId } = useAuthPair();
+  const { isMyCompleted, isPartnerCompleted } = useDailyQuiz();
+  const { pairStats } = useHistory();
+  const { isReady: isAppLockReady, isEnabled: isAppLockEnabled } = useAppLock();
 
-  useFonts({
-    'JosefinSans-Light': require('../../assets/fonts/JosefinSans-Light.ttf'),
-    'JosefinSans-Regular': require('../../assets/fonts/JosefinSans-Regular.ttf'),
-  });
+  useEffect(() => {
+    if (!isInitialized || !isAppLockReady) return;
+    syncKotaeaiAndroidWidget({
+      hasPair,
+      pairId,
+      isMyCompleted,
+      isPartnerCompleted,
+      currentStreak: pairStats.currentStreak,
+      totalRevealedDays: pairStats.totalRevealedDays,
+      isAppLockEnabled,
+      t: (key, options) => (options ? t(key, options) : t(key)),
+    });
+  }, [
+    isInitialized,
+    isAppLockReady,
+    hasPair,
+    pairId,
+    isMyCompleted,
+    isPartnerCompleted,
+    pairStats.currentStreak,
+    pairStats.totalRevealedDays,
+    isAppLockEnabled,
+    i18n.language,
+    t,
+  ]);
+
+  return null;
+}
+
+function RootNavigatorShell() {
+  const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
 
   const stack = (
     <Stack
       screenOptions={{
         headerStyle: {
-          backgroundColor: COLORS.background,
+          backgroundColor: colors.background,
         },
-        headerTintColor: COLORS.text,
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: '700',
           fontSize: 15,
         },
         headerShadowVisible: false,
         contentStyle: {
-          backgroundColor: COLORS.background,
+          backgroundColor: colors.background,
         },
       }}
     >
@@ -279,22 +312,42 @@ export default function RootLayout() {
   );
 
   return (
+    <>
+      {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
+      {Platform.OS === 'android' ? <AndroidWidgetSyncBridge /> : null}
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {Platform.OS === 'web' ? (
+        <View style={[styles.webOuter, { backgroundColor: colors.webOuterBg }]}>
+          <View style={[styles.webPhoneFrame, { backgroundColor: colors.background }]}>
+            {stack}
+          </View>
+        </View>
+      ) : (
+        stack
+      )}
+      <AppLockOverlay />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  useSyncDeviceLocale();
+
+  useFonts({
+    'JosefinSans-Light': require('../../assets/fonts/JosefinSans-Light.ttf'),
+    'JosefinSans-Regular': require('../../assets/fonts/JosefinSans-Regular.ttf'),
+  });
+
+  return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <AppLockProvider>
-          <AppContextProvider>
-            {Platform.OS !== 'web' ? <NativeNotificationHandler /> : null}
-            <StatusBar style="dark" />
-            {Platform.OS === 'web' ? (
-              <View style={styles.webOuter}>
-                <View style={styles.webPhoneFrame}>{stack}</View>
-              </View>
-            ) : (
-              stack
-            )}
-            <AppLockOverlay />
-          </AppContextProvider>
-        </AppLockProvider>
+        <ThemeProvider>
+          <AppLockProvider>
+            <AppContextProvider>
+              <RootNavigatorShell />
+            </AppContextProvider>
+          </AppLockProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
@@ -306,7 +359,6 @@ const styles = StyleSheet.create({
   },
   webOuter: {
     flex: 1,
-    backgroundColor: '#E8E0D6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -314,7 +366,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     maxWidth: 430,
-    backgroundColor: COLORS.background,
     overflow: 'hidden',
   },
 });

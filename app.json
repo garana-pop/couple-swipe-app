@@ -6,7 +6,7 @@
     "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.garanapop.coupleswipeapp",
@@ -80,7 +80,11 @@
           "backgroundColor": "#F5EFE7",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "resizeMode": "contain"
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#1A1614",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       "expo-sharing",
@@ -104,6 +108,27 @@
         {
           "configureAndroidBackup": false,
           "faceIDPermission": "Allow Kotaeai to use Face ID to unlock the app and protect your privacy."
+        }
+      ],
+      [
+        "./plugins/withAndroidOnlyWidgets",
+        {
+          "widgets": [
+            {
+              "name": "KotaeaiStatusWidget",
+              "displayName": "Kotaeai",
+              "description": "Today's status, streak, and Couple Tree progress.",
+              "ios": null,
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/KotaeaiStatusWidget.tsx"
+              }
+            }
+          ]
         }
       ]
     ],

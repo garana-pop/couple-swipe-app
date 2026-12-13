@@ -574,6 +574,18 @@
     "footerUpsellDefault_other": "過去の未回答 {{count}}日分をプレミアムでいつでも遡り回答 →"
   },
   "settings": {
+    "appearance": {
+      "title": "外観・テーマ",
+      "sub": "ライト・ダーク・端末設定に連動して切り替え",
+      "desc": "就寝前の回答でも眩しくならないダークモードに対応しています。",
+      "system": "端末に合わせる",
+      "light": "ライト",
+      "dark": "ダーク",
+      "statusSystemLight": "自動（現在ライト）",
+      "statusSystemDark": "自動（現在ダーク）",
+      "statusLight": "ライト",
+      "statusDark": "ダーク"
+    },
     "reminder": {
       "title": "毎日の質問リマインダー",
       "subtitle": "毎日決まった時刻にお知らせ",
@@ -624,11 +636,6 @@
       "terms": "利用規約",
       "subscriptions": "サブスクリプションの解約・管理（{{storeName}}）",
       "accountDeletion": "退会・アカウント削除のご案内"
-    },
-    "customQuestions": {
-      "title": "二人の質問の設定",
-      "subtitle": "作成時の確認ポップアップ",
-      "confirmToggleTitle": "作成前に「編集不可」の確認を表示する"
     },
     "appLock": {
       "title": "アプリロック",
@@ -897,8 +904,8 @@
       "matchRuleLabel": "一致判定ルール",
       "matchRuleExact": "通常一致（同じ選択肢で一致）",
       "matchRuleExactDesc": "ふたりが同じ方向を選んだときに一致になります。",
-      "matchRuleMirror": "上下ミラー一致（上と下の組み合わせも一致）",
-      "matchRuleMirrorDesc": "「自分／相手」など役割が対になる質問向けです。",
+      "matchRuleMirror": "上下ペア一致（上と下の組み合わせも一致）",
+      "matchRuleMirrorDesc": "「自分／相手」など、上と下が対になる質問向けです。",
       "sameTimingHint": "※ 作成時は質問の登録のみ行います。公開日になったらあなたも相手と同じタイミングでスワイプ回答できます。",
       "urlWarning": "URL・メールアドレス・SNSリンクは入力できません。",
       "submitBtn": "この内容で質問を作成",
@@ -919,7 +926,22 @@
       "validationTitleTooLong": "質問文は{{max}}文字以内で入力してください。",
       "validationChoicesEmpty": "上下左右の4つの選択肢をすべて入力してください。",
       "validationChoicesTooLong": "各選択肢は{{max}}文字以内で入力してください。",
-      "validationUrlNotAllowed": "URL やメールアドレスは入力できません。"
+      "validationUrlNotAllowed": "URL やメールアドレスは入力できません。",
+      "mirrorExampleLink": "作成例を見る",
+      "mirrorExample": {
+        "title": "上下ペア一致の作成例",
+        "questionLabel": "質問例",
+        "question": "休日のごはん、どっちが作る？",
+        "choices": {
+          "UP": "自分が作りたい",
+          "DOWN": "相手にお願いしたい",
+          "LEFT": "ふたりで一緒に作る",
+          "RIGHT": "外食・デリバリー派"
+        },
+        "howItMatches": "あなたが「↑ 自分が作りたい」、パートナーが「↓ 相手にお願いしたい」を選ぶと、希望がぴったり合うため「一致」になります。",
+        "sideNote": "※ ふたりとも「↑」を選んでも一致になります（同じ選択肢同士はすべて一致）。",
+        "closeBtn": "閉じる"
+      }
     },
     "play": {
       "scheduledTitle": "{{date}} に公開予定",
@@ -1037,6 +1059,25 @@
       "noDataTitle": "この期間のまとめはまだありません",
       "noDataDesc": "{{period}} にふたりで回答が揃った日が1日以上あると、まとめカードが表示されます。",
       "switchToYearly": "年間リキャップを見る"
+    }
+  },
+  "widget": {
+    "brand": "Kotaeai",
+    "streak": "🔥 {{count}}日連続",
+    "treeLabel": "ふたりの木",
+    "status": {
+      "lockedTitle": "ロック保護中",
+      "lockedSub": "タップしてロックを解除",
+      "unpairedTitle": "パートナーと連携しよう",
+      "unpairedSub": "ペアを組んで今日の質問へ",
+      "partnerAnsweredTitle": "パートナーが回答済み",
+      "partnerAnsweredSub": "あなたの回答で結果が開きます",
+      "todayReadyTitle": "今日の質問が届いています",
+      "todayReadySub": "タップしてスワイプ回答",
+      "waitingPartnerTitle": "パートナーの回答待ち",
+      "waitingPartnerSub": "ふたり揃うと結果が開きます",
+      "bothCompletedTitle": "ふたりの結果が見られます",
+      "bothCompletedSub": "タップして答え合わせ"
     }
   }
 }

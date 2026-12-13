@@ -14,7 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 import { useTranslation } from 'react-i18next';
 import { useAppLock } from '../context/AppLockContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { AppLockAuthKind } from '../lib/appLock';
 import { KotaeaiLogo } from './KotaeaiLogo';
 
@@ -33,6 +34,8 @@ function getUnlockIconName(kind: AppLockAuthKind): keyof typeof Ionicons.glyphMa
 
 export const AppLockOverlay: React.FC = () => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const {
     isReady,
@@ -108,11 +111,11 @@ export const AppLockOverlay: React.FC = () => {
       {showInteractiveLock ? (
         <View style={styles.centerBlock}>
           <View style={styles.haloOuter}>
-            <View style={[styles.lockCircle, SHADOWS.cardSmall]}>
+            <View style={[styles.lockCircle, shadows.cardSmall]}>
               <Ionicons
                 name={isAuthenticating ? 'lock-open-outline' : 'lock-closed'}
                 size={34}
-                color={COLORS.primary}
+                color={colors.primary}
               />
             </View>
           </View>
@@ -130,7 +133,7 @@ export const AppLockOverlay: React.FC = () => {
               <Ionicons
                 name={isWarningStatus ? 'alert-circle-outline' : 'information-circle-outline'}
                 size={18}
-                color={isWarningStatus ? COLORS.primaryDark : COLORS.textMuted}
+                color={isWarningStatus ? colors.primaryDark : colors.textMuted}
                 style={styles.noticeIcon}
               />
               <Text
@@ -148,7 +151,7 @@ export const AppLockOverlay: React.FC = () => {
             {isNotEnrolledRecovery ? (
               <>
                 <TouchableOpacity
-                  style={[styles.primaryButton, SHADOWS.cardSmall]}
+                  style={[styles.primaryButton, shadows.cardSmall]}
                   activeOpacity={0.85}
                   onPress={() => void handleOpenDeviceSettings()}
                 >
@@ -173,7 +176,7 @@ export const AppLockOverlay: React.FC = () => {
               <TouchableOpacity
                 style={[
                   styles.primaryButton,
-                  SHADOWS.cardSmall,
+                  shadows.cardSmall,
                   isAuthenticating && styles.primaryButtonDisabled,
                 ]}
                 activeOpacity={0.85}
@@ -206,7 +209,7 @@ export const AppLockOverlay: React.FC = () => {
       ) : (
         <View style={styles.coverCenter}>
           <View style={styles.coverLockPill}>
-            <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
+            <Ionicons name="lock-closed" size={16} color={colors.textMuted} />
           </View>
         </View>
       )}
@@ -240,20 +243,21 @@ export const AppLockOverlay: React.FC = () => {
   return <View style={styles.backdrop}>{overlayContent}</View>;
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   backdrop: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     zIndex: 9999,
     elevation: 9999,
   },
   surface: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -274,7 +278,7 @@ const styles = StyleSheet.create({
     width: 108,
     height: 108,
     borderRadius: 54,
-    backgroundColor: 'rgba(224, 109, 83, 0.11)',
+    backgroundColor: isDark ? 'rgba(230, 125, 99, 0.16)' : 'rgba(224, 109, 83, 0.11)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
@@ -283,22 +287,22 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: 21,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 13.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 22,
@@ -315,12 +319,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   noticeCardMuted: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   noticeCardWarn: {
-    backgroundColor: '#FDF1EC',
-    borderColor: '#EFC6B8',
+    backgroundColor: colors.primaryLight,
+    borderColor: isDark ? '#5C3A32' : '#EFC6B8',
   },
   noticeIcon: {
     marginTop: 1,
@@ -331,10 +335,10 @@ const styles = StyleSheet.create({
     lineHeight: 18.5,
   },
   noticeTextMuted: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   noticeTextWarn: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     fontWeight: '600',
   },
   actionsWrap: {
@@ -347,7 +351,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 16,
     paddingVertical: 15,
     paddingHorizontal: 20,
@@ -364,17 +368,17 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 14,
     paddingVertical: 13,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   secondaryButtonText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   coverCenter: {
     flex: 1,
@@ -386,10 +390,10 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+  });

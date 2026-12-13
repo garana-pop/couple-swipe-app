@@ -2,7 +2,11 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { encode, type QrCodeGenerateOptions } from 'uqr';
-import { COLORS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
+
+const QR_DEFAULT_FOREGROUND = '#2D2522';
+const QR_DEFAULT_BACKGROUND = '#FFFFFF';
 
 interface QrCodeSvgProps {
   /** QR コードに埋め込む文字列 */
@@ -29,12 +33,13 @@ interface QrCodeSvgProps {
 export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
   value,
   size = 200,
-  color = COLORS.text,
-  backgroundColor = '#FFFFFF',
+  color = QR_DEFAULT_FOREGROUND,
+  backgroundColor = QR_DEFAULT_BACKGROUND,
   ecc = 'M',
   border = 4,
   accessibilityLabel,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const encoded = useMemo(() => {
     const trimmed = value.trim();
     if (!trimmed) return null;
@@ -100,10 +105,11 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: ThemeColors, _isDark: boolean) =>
+  StyleSheet.create({
   wrapper: {
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+  });

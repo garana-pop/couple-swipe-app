@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import type { UgcReportReason } from '../types';
 
 const REPORT_REASONS: UgcReportReason[] = [
@@ -42,6 +43,8 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
   onSubmit,
 }) => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [selectedReason, setSelectedReason] = useState<UgcReportReason>('harassment');
   const [detail, setDetail] = useState('');
 
@@ -66,10 +69,10 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <Pressable style={styles.backdrop} onPress={handleClose} />
-        <View style={[styles.card, SHADOWS.cardFloating]}>
+        <View style={[styles.card, shadows.cardFloating]}>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Ionicons name="flag-outline" size={20} color="#B84A39" />
+              <Ionicons name="flag-outline" size={20} color={colors.dangerText} />
               <Text style={styles.title}>{t('customQuestions.report.title')}</Text>
             </View>
             <TouchableOpacity
@@ -77,7 +80,7 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
               disabled={submitting}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close" size={22} color={COLORS.textMuted} />
+              <Ionicons name="close" size={22} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
 
@@ -104,7 +107,7 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
                     <Ionicons
                       name={active ? 'radio-button-on' : 'radio-button-off'}
                       size={18}
-                      color={active ? '#B84A39' : COLORS.textLight}
+                      color={active ? colors.dangerText : colors.textLight}
                     />
                     <Text style={[styles.reasonText, active && styles.reasonTextActive]}>
                       {t(`customQuestions.report.reasons.${reason}`)}
@@ -119,7 +122,7 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
               value={detail}
               onChangeText={setDetail}
               placeholder={t('customQuestions.report.detailPlaceholder')}
-              placeholderTextColor={COLORS.textLight}
+              placeholderTextColor={colors.textLight}
               multiline
               maxLength={300}
               textAlignVertical="top"
@@ -153,7 +156,8 @@ export const CustomQuestionReportModal: React.FC<CustomQuestionReportModalProps>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'center',
@@ -166,17 +170,17 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(30, 23, 20, 0.5)',
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(30, 23, 20, 0.5)',
   },
   card: {
     width: '100%',
     maxWidth: 400,
     maxHeight: '86%',
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -193,29 +197,29 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   body: {
     marginBottom: 14,
   },
   subtitle: {
     fontSize: 12.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
     marginBottom: 10,
   },
   previewBox: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginBottom: 12,
   },
   previewText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
   },
   reasonList: {
     gap: 8,
@@ -228,38 +232,38 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   reasonRowActive: {
-    backgroundColor: '#FCEEEB',
-    borderColor: '#E3A497',
+    backgroundColor: colors.dangerBg,
+    borderColor: isDark ? colors.dangerBorder : '#E3A497',
   },
   reasonText: {
     fontSize: 13.5,
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
   },
   reasonTextActive: {
     fontWeight: '700',
-    color: '#9C3B2B',
+    color: isDark ? colors.dangerText : '#9C3B2B',
   },
   detailInput: {
     minHeight: 76,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: isDark ? colors.inputBg : colors.background,
     padding: 10,
     fontSize: 13.5,
-    color: COLORS.text,
+    color: colors.text,
   },
   charCount: {
     marginTop: 4,
     textAlign: 'right',
     fontSize: 11,
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   actions: {
     flexDirection: 'row',
@@ -270,21 +274,21 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   submitBtn: {
     flex: 1.4,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: '#B84A39',
+    backgroundColor: colors.dangerButton,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -293,4 +297,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
   },
-});
+  });

@@ -315,18 +315,4 @@ export function buildQuestionCatalog(
   };
 }
 
-/**
- * 質問スキーマの matchRule に基づいて一致判定を行う
- */
-export function evaluateMatch(
-  question: Question,
-  my?: SwipeDirection,
-  partner?: SwipeDirection
-): boolean {
-  if (!my || !partner) return false;
-  if (my === partner) return true;
-  if (question.matchRule === 'mirror_up_down') {
-    return (my === 'UP' && partner === 'DOWN') || (my === 'DOWN' && partner === 'UP');
-  }
-  return false;
-}
+export { evaluateMatch } from '../lib/matchLogic';

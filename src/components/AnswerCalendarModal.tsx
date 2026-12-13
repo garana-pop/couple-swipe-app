@@ -11,7 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { getCurrentLocale } from '../i18n';
 import {
   formatIsoFullDate,
@@ -101,6 +102,8 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
   onOpenPremium,
 }) => {
   const { t, i18n } = useTranslation();
+  const { colors, shadows, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const weekStartsOn = useMemo(() => getDeviceFirstWeekday(locale), [locale]);
@@ -314,7 +317,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
               <Ionicons
                 name={isPairPremium ? 'diamond' : 'lock-closed'}
                 size={11}
-                color="#8C5A1B"
+                color={colors.warningText}
               />
               <Text style={styles.badgeAmberText}>
                 {myCount > 0
@@ -326,7 +329,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
 
           {partnerCount > 0 ? (
             <View style={styles.partnerHighlightBox}>
-              <Ionicons name="person-circle-outline" size={15} color="#D97559" />
+              <Ionicons name="person-circle-outline" size={15} color={colors.primary} />
               <Text style={styles.partnerHighlightText}>
                 {isPairPremium
                   ? t('calendar.pastUnanswered.partnerDonePremium', {
@@ -428,7 +431,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
           <View style={styles.detailHeaderRow}>
             <Text style={styles.detailDate}>{fullDateText}</Text>
             <View style={styles.badgeDone}>
-              <Ionicons name="checkmark-circle" size={12} color="#3B6347" />
+              <Ionicons name="checkmark-circle" size={12} color={colors.successText} />
               <Text style={styles.badgeDoneText}>{t('calendar.badges.bothDone')}</Text>
             </View>
           </View>
@@ -438,9 +441,9 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
             activeOpacity={0.8}
             onPress={() => onOpenResult(selectedDate, selectedDate === todayDate)}
           >
-            <Ionicons name="sparkles-outline" size={15} color="#3B6347" />
+            <Ionicons name="sparkles-outline" size={15} color={colors.successText} />
             <Text style={styles.secondaryCtaBtnText}>{t('calendar.bothDone.cta')}</Text>
-            <Ionicons name="chevron-forward" size={14} color="#3B6347" />
+            <Ionicons name="chevron-forward" size={14} color={colors.successText} />
           </TouchableOpacity>
         </View>
       );
@@ -453,7 +456,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
         <View style={styles.detailHeaderRow}>
           <Text style={styles.detailDate}>{fullDateText}</Text>
           <View style={styles.badgeWaiting}>
-            <Ionicons name="time-outline" size={12} color="#33587A" />
+            <Ionicons name="time-outline" size={12} color={colors.directions.LEFT.activeText} />
             <Text style={styles.badgeWaitingText}>{t('calendar.badges.myDone')}</Text>
           </View>
         </View>
@@ -473,9 +476,9 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
             activeOpacity={0.8}
             onPress={onOpenWaiting}
           >
-            <Ionicons name="lock-closed-outline" size={15} color="#33587A" />
+            <Ionicons name="lock-closed-outline" size={15} color={colors.directions.LEFT.activeText} />
             <Text style={styles.waitingCtaBtnText}>{t('calendar.myDoneWaiting.ctaWaiting')}</Text>
-            <Ionicons name="chevron-forward" size={14} color="#33587A" />
+            <Ionicons name="chevron-forward" size={14} color={colors.directions.LEFT.activeText} />
           </TouchableOpacity>
         ) : canViewPastPartial ? (
           <TouchableOpacity
@@ -483,11 +486,11 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
             activeOpacity={0.8}
             onPress={() => onOpenResult(selectedDate, false)}
           >
-            <Ionicons name="diamond-outline" size={15} color="#33587A" />
+            <Ionicons name="diamond-outline" size={15} color={colors.directions.LEFT.activeText} />
             <Text style={styles.waitingCtaBtnText}>
               {t('calendar.myDoneWaiting.ctaPastPartial')}
             </Text>
-            <Ionicons name="chevron-forward" size={14} color="#33587A" />
+            <Ionicons name="chevron-forward" size={14} color={colors.directions.LEFT.activeText} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -509,11 +512,11 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
       >
         <Pressable style={styles.backdrop} onPress={onClose} />
 
-        <View style={[styles.sheet, SHADOWS.cardFloating]}>
+        <View style={[styles.sheet, shadows.cardFloating]}>
           <View style={styles.sheetHeader}>
             <View style={styles.sheetTitleRow}>
               <View style={styles.sheetIconBadge}>
-                <Ionicons name="calendar" size={16} color={COLORS.primary} />
+                <Ionicons name="calendar" size={16} color={colors.primary} />
               </View>
               <View style={styles.sheetTitleTextCol}>
                 <Text style={styles.sheetTitle} numberOfLines={1}>
@@ -534,7 +537,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
               onPress={onClose}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close" size={22} color={COLORS.text} />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -551,7 +554,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                 <Ionicons
                   name="chevron-back"
                   size={18}
-                  color={canGoPrevMonth ? COLORS.text : COLORS.textLight}
+                  color={canGoPrevMonth ? colors.text : colors.textLight}
                 />
               </TouchableOpacity>
 
@@ -588,7 +591,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                   <Ionicons
                     name="chevron-forward"
                     size={18}
-                    color={canGoNextMonth ? COLORS.text : COLORS.textLight}
+                    color={canGoNextMonth ? colors.text : colors.textLight}
                   />
                 </TouchableOpacity>
               </View>
@@ -600,8 +603,8 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                   <Text
                     style={[
                       styles.weekdayText,
-                      idx === sundayColIdx && { color: '#C85338' },
-                      idx === saturdayColIdx && { color: '#4D779E' },
+                      idx === sundayColIdx && { color: colors.primaryDark },
+                      idx === saturdayColIdx && { color: colors.directions.LEFT.color },
                     ]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
@@ -655,10 +658,10 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
 
                       <View style={styles.indicatorRow}>
                         {status === 'both_done' && (
-                          <Ionicons name="checkmark" size={11} color="#3B6347" />
+                          <Ionicons name="checkmark" size={11} color={colors.successText} />
                         )}
                         {status === 'my_done_waiting' && (
-                          <View style={[styles.dot, { backgroundColor: '#4D779E' }]} />
+                          <View style={[styles.dot, { backgroundColor: colors.directions.LEFT.color }]} />
                         )}
                         {status === 'today_unanswered' && (
                           <Text
@@ -672,17 +675,21 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                         )}
                         {status === 'past_unanswered_partner_done' && (
                           <View style={styles.miniIconsPair}>
-                            <Ionicons name="person-circle-outline" size={10} color="#D97559" />
+                            <Ionicons name="person-circle-outline" size={10} color={colors.primary} />
                             {!isPairPremium && (
-                              <Ionicons name="lock-closed" size={9} color="#9E6B24" />
+                              <Ionicons name="lock-closed" size={9} color={colors.warningText} />
                             )}
                           </View>
                         )}
                         {status === 'past_unanswered' &&
                           (isPairPremium ? (
-                            <View style={[styles.dot, { backgroundColor: '#D97559' }]} />
+                            <View style={[styles.dot, { backgroundColor: colors.primary }]} />
                           ) : (
-                            <Ionicons name="lock-closed" size={9} color="#B86B4B" />
+                            <Ionicons
+                              name="lock-closed"
+                              size={9}
+                              color={isDark ? colors.primaryDark : '#B86B4B'}
+                            />
                           ))}
                       </View>
                     </TouchableOpacity>
@@ -718,7 +725,7 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
                 activeOpacity={0.85}
                 onPress={onOpenPremium}
               >
-                <Ionicons name="diamond" size={14} color="#8C5A1B" />
+                <Ionicons name="diamond" size={14} color={colors.warningText} />
                 <Text style={styles.footerUpsellText}>
                   {pastPartnerAnsweredUnansweredDays > 0
                     ? t('calendar.footerUpsellPartner', {
@@ -736,10 +743,11 @@ export const AnswerCalendarModal: React.FC<AnswerCalendarModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(30, 24, 20, 0.52)',
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(30, 24, 20, 0.52)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -755,10 +763,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 404,
     maxHeight: '88%',
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   sheetHeader: {
@@ -770,8 +778,8 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.card,
   },
   sheetTitleRow: {
     flexDirection: 'row',
@@ -788,7 +796,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -796,13 +804,13 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 22,
   },
   sheetSubtitle: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginTop: 1,
     lineHeight: 16,
   },
@@ -825,9 +833,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -844,13 +852,13 @@ const styles = StyleSheet.create({
   monthLabel: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 21,
   },
   monthMiniStat: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginTop: 1,
     textAlign: 'center',
     lineHeight: 15,
@@ -862,9 +870,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   todayChip: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#F2CFC2',
+    borderColor: isDark ? '#5C3A32' : '#F2CFC2',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 9,
@@ -872,7 +880,7 @@ const styles = StyleSheet.create({
   todayChipText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 15,
   },
   weekdayRow: {
@@ -887,17 +895,17 @@ const styles = StyleSheet.create({
   weekdayText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: 6,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginBottom: 10,
   },
   dayCellOuter: {
@@ -914,59 +922,59 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   cellBothDone: {
-    backgroundColor: '#E8F4EC',
-    borderColor: '#C1E0CB',
+    backgroundColor: isDark ? colors.successBg : '#E8F4EC',
+    borderColor: isDark ? colors.successBorder : '#C1E0CB',
   },
   cellMyDoneWaiting: {
-    backgroundColor: '#EAF2F8',
-    borderColor: '#C2D9EB',
+    backgroundColor: isDark ? colors.directions.LEFT.bg : '#EAF2F8',
+    borderColor: isDark ? colors.directions.LEFT.border : '#C2D9EB',
   },
   cellTodayUnanswered: {
-    backgroundColor: '#FDF1EC',
-    borderColor: COLORS.primary,
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
     borderWidth: 1.5,
   },
   cellPastPartnerDone: {
-    backgroundColor: '#FFF3DC',
-    borderColor: '#E8BC6F',
+    backgroundColor: isDark ? '#3A2C19' : '#FFF3DC',
+    borderColor: isDark ? '#694F28' : '#E8BC6F',
   },
   cellPastUnanswered: {
-    backgroundColor: '#FCEEE9',
-    borderColor: '#EAC6B9',
+    backgroundColor: isDark ? '#35221E' : '#FCEEE9',
+    borderColor: isDark ? '#5A3830' : '#EAC6B9',
   },
   cellSelected: {
-    borderColor: COLORS.text,
+    borderColor: colors.text,
     borderWidth: 2,
   },
   dayNum: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 16,
   },
   dayNumInactive: {
-    color: COLORS.textLight,
+    color: colors.textLight,
     opacity: 0.45,
     fontWeight: '500',
   },
   dayNumBothDone: {
-    color: '#2F593C',
+    color: colors.directions.UP.activeText,
     fontWeight: '800',
   },
   dayNumWaiting: {
-    color: '#33587A',
+    color: colors.directions.LEFT.activeText,
     fontWeight: '800',
   },
   dayNumToday: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     fontWeight: '900',
   },
   dayNumPartnerDone: {
-    color: '#8C5A1B',
+    color: colors.warningText,
     fontWeight: '800',
   },
   dayNumPastUnanswered: {
-    color: '#A34B36',
+    color: isDark ? '#F09D89' : '#A34B36',
     fontWeight: '800',
   },
   indicatorRow: {
@@ -984,7 +992,7 @@ const styles = StyleSheet.create({
   todayTinyLabel: {
     fontSize: 8.5,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     maxWidth: '94%',
     textAlign: 'center',
   },
@@ -1015,35 +1023,35 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
   },
   detailCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   detailCardLocked: {
-    backgroundColor: '#FFFBF4',
-    borderColor: '#EED9B7',
+    backgroundColor: colors.warningBg,
+    borderColor: colors.warningBorder,
   },
   detailCardPremiumReady: {
-    backgroundColor: '#FFFDF8',
-    borderColor: '#EBD3AA',
+    backgroundColor: isDark ? '#2E251A' : '#FFFDF8',
+    borderColor: isDark ? colors.warningBorder : '#EBD3AA',
   },
   detailCardToday: {
-    backgroundColor: '#FFF9F6',
-    borderColor: '#F2CFC2',
+    backgroundColor: isDark ? colors.talkStarterBg : '#FFF9F6',
+    borderColor: isDark ? colors.talkStarterBorder : '#F2CFC2',
   },
   detailCardDone: {
-    backgroundColor: '#F5FAF6',
-    borderColor: '#C8E2D1',
+    backgroundColor: colors.successBg,
+    borderColor: colors.successBorder,
   },
   detailCardWaiting: {
-    backgroundColor: '#F5F9FC',
-    borderColor: '#C8DDEC',
+    backgroundColor: isDark ? colors.directions.LEFT.bg : '#F5F9FC',
+    borderColor: isDark ? colors.directions.LEFT.border : '#C8DDEC',
   },
   detailHeaderRow: {
     flexDirection: 'row',
@@ -1056,7 +1064,7 @@ const styles = StyleSheet.create({
   detailDate: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flexShrink: 1,
     lineHeight: 20,
   },
@@ -1064,7 +1072,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FDF3E7',
+    backgroundColor: isDark ? '#3B2F1F' : '#FDF3E7',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1074,9 +1082,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FBF1DF',
+    backgroundColor: isDark ? '#3B2F1F' : '#FBF1DF',
     borderWidth: 1,
-    borderColor: '#EBD3AA',
+    borderColor: isDark ? '#5E492C' : '#EBD3AA',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1085,12 +1093,12 @@ const styles = StyleSheet.create({
   badgeAmberText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#8C5A1B',
+    color: colors.warningText,
     lineHeight: 15,
     flexShrink: 1,
   },
   badgeToday: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1098,14 +1106,14 @@ const styles = StyleSheet.create({
   badgeTodayText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     lineHeight: 15,
   },
   badgeDone: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#E8F4EC',
+    backgroundColor: isDark ? '#253D2E' : '#E8F4EC',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1113,14 +1121,14 @@ const styles = StyleSheet.create({
   badgeDoneText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#3B6347',
+    color: colors.successText,
     lineHeight: 15,
   },
   badgeWaiting: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#EAF2F8',
+    backgroundColor: isDark ? '#26384A' : '#EAF2F8',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -1128,18 +1136,18 @@ const styles = StyleSheet.create({
   badgeWaitingText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#33587A',
+    color: colors.directions.LEFT.activeText,
     lineHeight: 15,
   },
   detailDesc: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 20,
     marginBottom: 11,
   },
   detailEmptyText: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -1147,7 +1155,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 7,
-    backgroundColor: '#FAF3E6',
+    backgroundColor: isDark ? '#382C1D' : '#FAF3E6',
     borderRadius: 11,
     padding: 10,
     marginBottom: 11,
@@ -1156,7 +1164,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11.5,
     fontWeight: '600',
-    color: '#7A5B32',
+    color: colors.warningSubtext,
     lineHeight: 19,
   },
   primaryCtaBtn: {
@@ -1164,7 +1172,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 11,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -1174,7 +1182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#C87D28',
+    backgroundColor: colors.warningAccent,
     paddingVertical: 11,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -1192,15 +1200,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: '#B8DEC4',
+    borderColor: isDark ? colors.successBorder : '#B8DEC4',
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 12,
   },
   secondaryCtaBtnText: {
-    color: '#3B6347',
+    color: colors.successText,
     fontSize: 12.5,
     fontWeight: '800',
     flexShrink: 1,
@@ -1212,15 +1220,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: '#BDD5E8',
+    borderColor: isDark ? colors.directions.LEFT.border : '#BDD5E8',
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 12,
   },
   waitingCtaBtnText: {
-    color: '#33587A',
+    color: colors.directions.LEFT.activeText,
     fontSize: 12.5,
     fontWeight: '800',
     flexShrink: 1,
@@ -1232,9 +1240,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FFF8EB',
+    backgroundColor: isDark ? colors.warningBg : '#FFF8EB',
     borderWidth: 1,
-    borderColor: '#EDD4A7',
+    borderColor: isDark ? colors.warningBorder : '#EDD4A7',
     borderRadius: 12,
     paddingVertical: 9,
     paddingHorizontal: 12,
@@ -1243,7 +1251,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11,
     fontWeight: '700',
-    color: '#8C5A1B',
+    color: colors.warningText,
     lineHeight: 18,
   },
-});
+  });

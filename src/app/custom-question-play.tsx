@@ -14,9 +14,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { SwipeCard } from '../components/SwipeCard';
 import { CustomQuestionReportModal } from '../components/CustomQuestionReportModal';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
 import { evaluateMatch } from '../constants/questions';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoFullDate } from '../i18n/format';
@@ -25,6 +26,8 @@ import type { Question, SwipeDirection, UgcReportReason } from '../types';
 
 export default function CustomQuestionPlayScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -203,16 +206,16 @@ export default function CustomQuestionPlayScreen() {
                 style={styles.iconActionBtn}
                 onPress={() => setReportModalVisible(true)}
               >
-                <Ionicons name="flag-outline" size={16} color="#B84A39" />
+                <Ionicons name="flag-outline" size={16} color={colors.dangerText} />
               </TouchableOpacity>
             ) : null}
             {canDelete ? (
               <TouchableOpacity style={styles.iconActionBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color="#B84A39" />
+                <Ionicons name="trash-outline" size={16} color={colors.dangerText} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity style={styles.iconActionBtn} onPress={handleHide}>
-                <Ionicons name="eye-off-outline" size={16} color={COLORS.textMuted} />
+                <Ionicons name="eye-off-outline" size={16} color={colors.textMuted} />
               </TouchableOpacity>
             )}
           </View>
@@ -220,7 +223,7 @@ export default function CustomQuestionPlayScreen() {
 
         {submitting ? (
           <View style={styles.submittingBox}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+            <ActivityIndicator size="large" color={colors.primary} />
           </View>
         ) : (
           <SwipeCard key={item.id} question={cardQuestion} onSwipe={handleSwipe} />
@@ -251,7 +254,7 @@ export default function CustomQuestionPlayScreen() {
                 router.back();
               }}
             />
-            <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+            <View style={[styles.modalCard, shadows.cardFloating]}>
               <Text style={styles.modalTitle}>{t('customQuestions.report.doneTitle')}</Text>
               <Text style={styles.modalBody}>{t('customQuestions.report.doneBody')}</Text>
               <View style={styles.modalActions}>
@@ -268,7 +271,7 @@ export default function CustomQuestionPlayScreen() {
                 </TouchableOpacity>
                 {isPairConnected ? (
                   <TouchableOpacity
-                    style={[styles.modalPrimaryBtn, { backgroundColor: '#B84A39' }]}
+                    style={[styles.modalPrimaryBtn, { backgroundColor: colors.dangerButton }]}
                     onPress={handleBlockAndLeave}
                   >
                     <Text style={styles.modalPrimaryBtnText}>
@@ -298,7 +301,7 @@ export default function CustomQuestionPlayScreen() {
       ]}
     >
       {/* 質問サマリーカード */}
-      <View style={[styles.card, SHADOWS.card]}>
+      <View style={[styles.card, shadows.card]}>
         <View style={styles.metaRow}>
           <View style={styles.categoryChip}>
             <Text style={styles.categoryChipText}>{categoryLabel}</Text>
@@ -318,7 +321,7 @@ export default function CustomQuestionPlayScreen() {
         <View style={styles.choicesPreview}>
           {(['UP', 'DOWN', 'LEFT', 'RIGHT'] as SwipeDirection[]).map((dir) => (
             <View key={dir} style={styles.choicePreviewRow}>
-              <Text style={[styles.choiceDirTag, { color: COLORS.directions[dir].activeText }]}>
+              <Text style={[styles.choiceDirTag, { color: colors.directions[dir].activeText }]}>
                 {t(`directions.short.${dir}`)}
               </Text>
               <Text style={styles.choicePreviewText}>{item.choices[dir]}</Text>
@@ -329,16 +332,16 @@ export default function CustomQuestionPlayScreen() {
 
       {/* 状態別パネル */}
       {isScheduled ? (
-        <View style={[styles.statusCard, styles.scheduledCard, SHADOWS.cardSmall]}>
-          <Ionicons name="time-outline" size={26} color="#9E6B24" />
+        <View style={[styles.statusCard, styles.scheduledCard, shadows.cardSmall]}>
+          <Ionicons name="time-outline" size={26} color={colors.warningText} />
           <Text style={styles.statusTitle}>
             {t('customQuestions.play.scheduledTitle', { date: formattedDate })}
           </Text>
           <Text style={styles.statusBody}>{t('customQuestions.play.scheduledBody')}</Text>
         </View>
       ) : !item.myAnswer && !isPairPremium ? (
-        <View style={[styles.statusCard, styles.scheduledCard, SHADOWS.cardSmall]}>
-          <Ionicons name="diamond" size={26} color="#9E6B24" />
+        <View style={[styles.statusCard, styles.scheduledCard, shadows.cardSmall]}>
+          <Ionicons name="diamond" size={26} color={colors.warningText} />
           <Text style={styles.statusTitle}>{t('customQuestions.play.premiumLockedTitle')}</Text>
           <Text style={styles.statusBody}>{t('customQuestions.play.premiumLockedBody')}</Text>
           <TouchableOpacity
@@ -349,8 +352,8 @@ export default function CustomQuestionPlayScreen() {
           </TouchableOpacity>
         </View>
       ) : item.myAnswer && !item.isRevealed ? (
-        <View style={[styles.statusCard, SHADOWS.cardSmall]}>
-          <Ionicons name="lock-closed-outline" size={26} color={COLORS.primaryDark} />
+        <View style={[styles.statusCard, shadows.cardSmall]}>
+          <Ionicons name="lock-closed-outline" size={26} color={colors.primaryDark} />
           <Text style={styles.statusTitle}>
             {t('customQuestions.play.waitingTitle', { name: partnerName })}
           </Text>
@@ -365,7 +368,7 @@ export default function CustomQuestionPlayScreen() {
           </View>
         </View>
       ) : item.isRevealed && item.myAnswer && item.partnerAnswer ? (
-        <View style={[styles.statusCard, SHADOWS.cardSmall]}>
+        <View style={[styles.statusCard, shadows.cardSmall]}>
           <View
             style={[
               styles.resultBanner,
@@ -375,12 +378,12 @@ export default function CustomQuestionPlayScreen() {
             <Ionicons
               name={isMatched ? 'sparkles' : 'chatbubbles-outline'}
               size={18}
-              color={isMatched ? '#2F593C' : COLORS.primaryDark}
+              color={isMatched ? colors.successText : colors.primaryDark}
             />
             <Text
               style={[
                 styles.resultBannerText,
-                { color: isMatched ? '#2F593C' : COLORS.primaryDark },
+                { color: isMatched ? colors.successText : colors.primaryDark },
               ]}
             >
               {isMatched
@@ -412,13 +415,13 @@ export default function CustomQuestionPlayScreen() {
       <View style={styles.footerActions}>
         {canDelete ? (
           <TouchableOpacity style={styles.dangerOutlineBtn} onPress={handleDelete}>
-            <Ionicons name="trash-outline" size={16} color="#B84A39" />
+            <Ionicons name="trash-outline" size={16} color={colors.dangerText} />
             <Text style={styles.dangerOutlineBtnText}>{t('customQuestions.menu.delete')}</Text>
           </TouchableOpacity>
         ) : null}
 
         <TouchableOpacity style={styles.neutralOutlineBtn} onPress={handleHide}>
-          <Ionicons name="eye-off-outline" size={16} color={COLORS.textMuted} />
+          <Ionicons name="eye-off-outline" size={16} color={colors.textMuted} />
           <Text style={styles.neutralOutlineBtnText}>{t('customQuestions.menu.hide')}</Text>
         </TouchableOpacity>
 
@@ -427,7 +430,7 @@ export default function CustomQuestionPlayScreen() {
             style={styles.dangerOutlineBtn}
             onPress={() => setReportModalVisible(true)}
           >
-            <Ionicons name="flag-outline" size={16} color="#B84A39" />
+            <Ionicons name="flag-outline" size={16} color={colors.dangerText} />
             <Text style={styles.dangerOutlineBtnText}>{t('customQuestions.menu.report')}</Text>
           </TouchableOpacity>
         ) : null}
@@ -458,7 +461,7 @@ export default function CustomQuestionPlayScreen() {
               router.back();
             }}
           />
-          <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+          <View style={[styles.modalCard, shadows.cardFloating]}>
             <Text style={styles.modalTitle}>{t('customQuestions.report.doneTitle')}</Text>
             <Text style={styles.modalBody}>{t('customQuestions.report.doneBody')}</Text>
             <View style={styles.modalActions}>
@@ -475,7 +478,7 @@ export default function CustomQuestionPlayScreen() {
               </TouchableOpacity>
               {isPairConnected ? (
                 <TouchableOpacity
-                  style={[styles.modalPrimaryBtn, { backgroundColor: '#B84A39' }]}
+                  style={[styles.modalPrimaryBtn, { backgroundColor: colors.dangerButton }]}
                   onPress={handleBlockAndLeave}
                 >
                   <Text style={styles.modalPrimaryBtnText}>
@@ -491,10 +494,11 @@ export default function CustomQuestionPlayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, _isDark: boolean) =>
+  StyleSheet.create({
   playRoot: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   playTopBar: {
     flexDirection: 'row',
@@ -511,9 +515,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -524,7 +528,7 @@ const styles = StyleSheet.create({
   },
   emptyRoot: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -532,11 +536,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   backBtn: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 12,
@@ -547,18 +551,18 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
     paddingTop: 14,
     gap: 14,
   },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 10,
   },
   metaRow: {
@@ -568,7 +572,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   categoryChip: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
@@ -576,10 +580,10 @@ const styles = StyleSheet.create({
   categoryChipText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   authorPill: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
@@ -587,23 +591,23 @@ const styles = StyleSheet.create({
   authorPillText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   questionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 26,
   },
   dateMeta: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
   },
   choicesPreview: {
     marginTop: 4,
     gap: 6,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 12,
   },
@@ -620,37 +624,37 @@ const styles = StyleSheet.create({
   choicePreviewText: {
     flex: 1,
     fontSize: 13,
-    color: COLORS.text,
+    color: colors.text,
     fontWeight: '600',
   },
   statusCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     gap: 10,
   },
   scheduledCard: {
-    backgroundColor: '#FDF7EC',
-    borderColor: '#EAD7B7',
+    backgroundColor: colors.warningBg,
+    borderColor: colors.warningBorder,
   },
   statusTitle: {
     fontSize: 15.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
   },
   statusBody: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
   upgradeBtn: {
     marginTop: 4,
-    backgroundColor: '#B87A24',
+    backgroundColor: colors.warningAccent,
     paddingHorizontal: 20,
     paddingVertical: 11,
     borderRadius: 12,
@@ -662,23 +666,23 @@ const styles = StyleSheet.create({
   },
   answerBox: {
     width: '100%',
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     gap: 4,
   },
   answerBoxLabel: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   answerBoxValue: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
   },
   resultBanner: {
@@ -692,10 +696,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   resultBannerMatch: {
-    backgroundColor: '#E3F2E8',
+    backgroundColor: colors.successBg,
   },
   resultBannerDiff: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
   },
   resultBannerText: {
     fontSize: 13.5,
@@ -708,17 +712,17 @@ const styles = StyleSheet.create({
   },
   compareBox: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     gap: 5,
   },
   resultHint: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 17,
   },
@@ -733,13 +737,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E3A497',
-    backgroundColor: '#FCEEEB',
+    borderColor: colors.dangerBorder,
+    backgroundColor: colors.dangerBg,
   },
   dangerOutlineBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#B84A39',
+    color: colors.dangerText,
   },
   neutralOutlineBtn: {
     flexDirection: 'row',
@@ -749,13 +753,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
   neutralOutlineBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   modalOverlay: {
     flex: 1,
@@ -769,26 +773,26 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(30, 23, 20, 0.5)',
+    backgroundColor: colors.overlayBg,
   },
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   modalBody: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
   },
   modalActions: {
@@ -801,20 +805,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     alignItems: 'center',
   },
   modalSecondaryBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   modalPrimaryBtn: {
     flex: 1.3,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
   },
   modalPrimaryBtnText: {

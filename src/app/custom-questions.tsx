@@ -15,7 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../constants/theme';
 import { evaluateMatch } from '../constants/questions';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoShortDate } from '../i18n/format';
@@ -33,6 +34,8 @@ type TabKey = 'unanswered' | 'waiting' | 'revealed' | 'scheduled';
 
 export default function CustomQuestionsScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const legalUrls = getLegalUrls(locale);
@@ -263,16 +266,16 @@ export default function CustomQuestionsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void onRefresh()}
-            tintColor={COLORS.primary}
-            colors={[COLORS.primary]}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
           />
         }
       >
         {/* ヒーロー＆作成ボタンカード */}
-        <View style={[styles.heroCard, SHADOWS.cardSmall]}>
+        <View style={[styles.heroCard, shadows.cardSmall]}>
           <View style={styles.heroHeaderRow}>
             <View style={styles.heroIconBox}>
-              <Ionicons name="create-outline" size={20} color={COLORS.primaryDark} />
+              <Ionicons name="create-outline" size={20} color={colors.primaryDark} />
             </View>
             <View style={styles.heroTexts}>
               <Text style={styles.heroTitle}>{t('customQuestions.title')}</Text>
@@ -283,7 +286,7 @@ export default function CustomQuestionsScreen() {
           {isPairPremium ? (
             <>
               <View style={styles.quotaBar}>
-                <Ionicons name="stats-chart-outline" size={14} color={COLORS.textMuted} />
+                <Ionicons name="stats-chart-outline" size={14} color={colors.textMuted} />
                 <Text style={styles.quotaText}>
                   {t('customQuestions.quota.summary', {
                     dailyUsed: quotaDailyUsed,
@@ -307,7 +310,7 @@ export default function CustomQuestionsScreen() {
           ) : (
             <View style={styles.premiumBanner}>
               <View style={styles.premiumBannerTop}>
-                <Ionicons name="diamond" size={16} color="#9E6B24" />
+                <Ionicons name="diamond" size={16} color={colors.warningText} />
                 <Text style={styles.premiumBannerTitle}>
                   {t('customQuestions.premiumBannerTitle')}
                 </Text>
@@ -370,11 +373,11 @@ export default function CustomQuestionsScreen() {
         {/* 一覧 */}
         {isCustomQuestionsSyncing && customQuestions.length === 0 ? (
           <View style={styles.emptyBox}>
-            <ActivityIndicator color={COLORS.primary} />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : displayedItems.length === 0 ? (
-          <View style={[styles.emptyBox, SHADOWS.cardSmall]}>
-            <Ionicons name="chatbubbles-outline" size={30} color={COLORS.textLight} />
+          <View style={[styles.emptyBox, shadows.cardSmall]}>
+            <Ionicons name="chatbubbles-outline" size={30} color={colors.textLight} />
             <Text style={styles.emptyText}>
               {customQuestions.length === 0 && activeTab === 'unanswered'
                 ? t('customQuestions.empty.noQuestions')
@@ -406,7 +409,7 @@ export default function CustomQuestionsScreen() {
               return (
                 <TouchableOpacity
                   key={q.id}
-                  style={[styles.qCard, SHADOWS.cardSmall]}
+                  style={[styles.qCard, shadows.cardSmall]}
                   activeOpacity={0.8}
                   onPress={() => handleOpenQuestion(q)}
                 >
@@ -430,7 +433,7 @@ export default function CustomQuestionsScreen() {
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       onPress={() => setMenuTarget(q)}
                     >
-                      <Ionicons name="ellipsis-horizontal" size={18} color={COLORS.textMuted} />
+                      <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
                     </TouchableOpacity>
                   </View>
 
@@ -441,7 +444,7 @@ export default function CustomQuestionsScreen() {
                       <Ionicons
                         name={isScheduled ? 'time-outline' : 'calendar-outline'}
                         size={13}
-                        color={isScheduled ? '#9E6B24' : COLORS.textMuted}
+                        color={isScheduled ? colors.warningText : colors.textMuted}
                       />
                       <Text style={[styles.dateText, isScheduled && styles.dateTextScheduled]}>
                         {isScheduled
@@ -470,7 +473,7 @@ export default function CustomQuestionsScreen() {
                       </View>
                     ) : q.myAnswer ? (
                       <View style={styles.statusPillWaiting}>
-                        <Ionicons name="lock-closed-outline" size={11} color={COLORS.textMuted} />
+                        <Ionicons name="lock-closed-outline" size={11} color={colors.textMuted} />
                         <Text style={styles.statusPillWaitingText}>
                           {t('customQuestions.badges.waitingPartner', { name: partnerName })}
                         </Text>
@@ -480,11 +483,11 @@ export default function CustomQuestionsScreen() {
                         <Text style={styles.statusPillActionText}>
                           {t('customQuestions.badges.answerNow')}
                         </Text>
-                        <Ionicons name="chevron-forward" size={12} color={COLORS.primaryDark} />
+                        <Ionicons name="chevron-forward" size={12} color={colors.primaryDark} />
                       </View>
                     ) : (
                       <View style={styles.statusPillLocked}>
-                        <Ionicons name="diamond" size={11} color="#9E6B24" />
+                        <Ionicons name="diamond" size={11} color={colors.warningText} />
                         <Text style={styles.statusPillLockedText}>
                           {t('customQuestions.badges.locked')}
                         </Text>
@@ -512,9 +515,9 @@ export default function CustomQuestionsScreen() {
             style={styles.modalBackdrop}
             onPress={() => !acceptingTerms && setUgcModalVisible(false)}
           />
-          <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+          <View style={[styles.modalCard, shadows.cardFloating]}>
             <View style={styles.modalHeader}>
-              <Ionicons name="shield-checkmark-outline" size={22} color={COLORS.primaryDark} />
+              <Ionicons name="shield-checkmark-outline" size={22} color={colors.primaryDark} />
               <Text style={styles.modalTitle}>{t('customQuestions.ugcTerms.title')}</Text>
             </View>
             <Text style={styles.modalIntro}>{t('customQuestions.ugcTerms.intro')}</Text>
@@ -530,7 +533,7 @@ export default function CustomQuestionsScreen() {
                 void openExternalLink(legalUrls.termsOfService, t('links.termsOfService'))
               }
             >
-              <Ionicons name="open-outline" size={14} color={COLORS.primaryDark} />
+              <Ionicons name="open-outline" size={14} color={colors.primaryDark} />
               <Text style={styles.termsLinkText}>{t('customQuestions.ugcTerms.viewTermsLink')}</Text>
             </TouchableOpacity>
             <View style={styles.modalActions}>
@@ -568,7 +571,7 @@ export default function CustomQuestionsScreen() {
       >
         <View style={styles.modalOverlay}>
           <Pressable style={styles.modalBackdrop} onPress={() => setMenuTarget(null)} />
-          <View style={[styles.sheetCard, SHADOWS.cardFloating]}>
+          <View style={[styles.sheetCard, shadows.cardFloating]}>
             {menuTarget ? (
               <Text style={styles.sheetTitle} numberOfLines={2}>
                 {t('common.quoted', { text: menuTarget.title })}
@@ -580,7 +583,7 @@ export default function CustomQuestionsScreen() {
                 style={styles.sheetItem}
                 onPress={() => handleDeleteQuestion(menuTarget)}
               >
-                <Ionicons name="trash-outline" size={18} color="#B84A39" />
+                <Ionicons name="trash-outline" size={18} color={colors.dangerText} />
                 <Text style={[styles.sheetItemText, styles.sheetItemDanger]}>
                   {t('customQuestions.menu.delete')}
                 </Text>
@@ -592,7 +595,7 @@ export default function CustomQuestionsScreen() {
                 style={styles.sheetItem}
                 onPress={() => handleHideQuestion(menuTarget)}
               >
-                <Ionicons name="eye-off-outline" size={18} color={COLORS.text} />
+                <Ionicons name="eye-off-outline" size={18} color={colors.text} />
                 <Text style={styles.sheetItemText}>{t('customQuestions.menu.hide')}</Text>
               </TouchableOpacity>
             ) : null}
@@ -602,7 +605,7 @@ export default function CustomQuestionsScreen() {
                 style={styles.sheetItem}
                 onPress={() => handleStartReport(menuTarget)}
               >
-                <Ionicons name="flag-outline" size={18} color="#B84A39" />
+                <Ionicons name="flag-outline" size={18} color={colors.dangerText} />
                 <Text style={[styles.sheetItemText, styles.sheetItemDanger]}>
                   {t('customQuestions.menu.report')}
                 </Text>
@@ -640,9 +643,13 @@ export default function CustomQuestionsScreen() {
             style={styles.modalBackdrop}
             onPress={() => setPostReportModalVisible(false)}
           />
-          <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+          <View style={[styles.modalCard, shadows.cardFloating]}>
             <View style={styles.modalHeader}>
-              <Ionicons name="checkmark-circle-outline" size={22} color="#4A7C59" />
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={22}
+                color={colors.directions.UP.color}
+              />
               <Text style={styles.modalTitle}>{t('customQuestions.report.doneTitle')}</Text>
             </View>
             <Text style={styles.modalIntro}>{t('customQuestions.report.doneBody')}</Text>
@@ -657,7 +664,7 @@ export default function CustomQuestionsScreen() {
               </TouchableOpacity>
               {isPairConnected ? (
                 <TouchableOpacity
-                  style={[styles.modalPrimaryBtn, { backgroundColor: '#B84A39' }]}
+                  style={[styles.modalPrimaryBtn, { backgroundColor: colors.dangerButton }]}
                   onPress={handleBlockAndLeave}
                 >
                   <Text style={styles.modalPrimaryBtnText}>
@@ -673,10 +680,11 @@ export default function CustomQuestionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   container: {
     flex: 1,
@@ -686,11 +694,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   heroCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   heroHeaderRow: {
@@ -702,7 +710,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -713,18 +721,18 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   heroSubtitle: {
     fontSize: 12.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   quotaBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 10,
     paddingVertical: 7,
     paddingHorizontal: 10,
@@ -732,7 +740,7 @@ const styles = StyleSheet.create({
   quotaText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     flexShrink: 1,
   },
   createBtn: {
@@ -740,7 +748,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 14,
     paddingVertical: 13,
   },
@@ -750,11 +758,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   premiumBanner: {
-    backgroundColor: '#FDF7EC',
+    backgroundColor: colors.warningBg,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#EAD7B7',
+    borderColor: colors.warningBorder,
     gap: 8,
   },
   premiumBannerTop: {
@@ -765,11 +773,11 @@ const styles = StyleSheet.create({
   premiumBannerTitle: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#8C5A1B',
+    color: colors.warningText,
   },
   premiumBannerDesc: {
     fontSize: 12.5,
-    color: '#6E522B',
+    color: colors.warningSubtext,
     lineHeight: 18,
   },
   upgradeBtn: {
@@ -777,7 +785,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#B87A24',
+    backgroundColor: colors.warningAccent,
     borderRadius: 12,
     paddingVertical: 10,
   },
@@ -799,18 +807,18 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 6,
     borderRadius: 12,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   tabBtnActive: {
-    backgroundColor: COLORS.darkCard,
-    borderColor: COLORS.darkCardBorder,
+    backgroundColor: isDark ? colors.primary : colors.darkCard,
+    borderColor: isDark ? colors.primary : colors.darkCardBorder,
   },
   tabLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     flexShrink: 1,
   },
   tabLabelActive: {
@@ -821,33 +829,33 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabBadgeActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.24)' : colors.primary,
   },
   tabBadgeText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   tabBadgeTextActive: {
     color: '#FFFFFF',
   },
   emptyBox: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: 28,
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   emptyText: {
     fontSize: 13.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -855,11 +863,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   qCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: 15,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 10,
   },
   qCardTopRow: {
@@ -876,7 +884,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   categoryChip: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -884,10 +892,10 @@ const styles = StyleSheet.create({
   categoryChipText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   authorChip: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -895,7 +903,7 @@ const styles = StyleSheet.create({
   authorChipText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   moreBtn: {
     padding: 2,
@@ -903,7 +911,7 @@ const styles = StyleSheet.create({
   qTitle: {
     fontSize: 15.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 22,
   },
   qCardBottomRow: {
@@ -920,11 +928,11 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
   },
   dateTextScheduled: {
-    color: '#9E6B24',
+    color: colors.warningText,
   },
   statusPill: {
     borderRadius: 10,
@@ -932,26 +940,26 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusPillMatch: {
-    backgroundColor: '#E3F2E8',
+    backgroundColor: colors.successBg,
   },
   statusPillDiff: {
-    backgroundColor: '#FDF1EC',
+    backgroundColor: colors.primaryLight,
   },
   statusPillText: {
     fontSize: 11.5,
     fontWeight: '800',
   },
   statusPillTextMatch: {
-    color: '#2F593C',
+    color: colors.successText,
   },
   statusPillTextDiff: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   statusPillWaiting: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -959,13 +967,13 @@ const styles = StyleSheet.create({
   statusPillWaitingText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   statusPillAction: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderRadius: 10,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -973,13 +981,13 @@ const styles = StyleSheet.create({
   statusPillActionText: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   statusPillLocked: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FDF7EC',
+    backgroundColor: colors.warningBg,
     borderRadius: 10,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -987,7 +995,7 @@ const styles = StyleSheet.create({
   statusPillLockedText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#8C5A1B',
+    color: colors.warningText,
   },
   modalOverlay: {
     flex: 1,
@@ -1001,16 +1009,16 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(30, 23, 20, 0.5)',
+    backgroundColor: colors.overlayBg,
   },
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   modalHeader: {
@@ -1021,25 +1029,25 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
   },
   modalIntro: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
   },
   rulesList: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 12,
     gap: 6,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   ruleItem: {
     fontSize: 12.5,
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 18,
   },
   termsLinkBtn: {
@@ -1051,7 +1059,7 @@ const styles = StyleSheet.create({
   termsLinkText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     textDecorationLine: 'underline',
   },
   modalActions: {
@@ -1064,21 +1072,21 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalSecondaryBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   modalPrimaryBtn: {
     flex: 1.4,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1090,21 +1098,21 @@ const styles = StyleSheet.create({
   sheetCard: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 4,
   },
   sheetTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     paddingHorizontal: 8,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
     marginBottom: 4,
   },
   sheetItem: {
@@ -1118,22 +1126,22 @@ const styles = StyleSheet.create({
   sheetItemText: {
     fontSize: 14.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   sheetItemDanger: {
-    color: '#B84A39',
+    color: colors.dangerText,
   },
   sheetCancelItem: {
     justifyContent: 'center',
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     marginTop: 4,
     paddingTop: 14,
   },
   sheetCancelText: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

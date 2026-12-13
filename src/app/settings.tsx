@@ -16,14 +16,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { useAppLock } from '../context/AppLockContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors, ThemePreference } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
 import { suppressNextAppLockReturn } from '../lib/appLock';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 
-type SettingsSectionKey = 'reminder' | 'push' | 'customQuestions' | 'appLock' | 'account' | 'legal';
+type SettingsSectionKey =
+  | 'appearance'
+  | 'reminder'
+  | 'push'
+  | 'appLock'
+  | 'account'
+  | 'legal';
 
 const TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: '02:00', hour: 2, minute: 0 },
@@ -45,14 +52,15 @@ function SettingsSwitch({
   onValueChange: (nextValue: boolean) => void;
   disabled?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-      trackColor={{ false: COLORS.border, true: COLORS.primary }}
+      trackColor={{ false: colors.border, true: colors.primary }}
       thumbColor="#FFFFFF"
-      ios_backgroundColor={COLORS.border}
+      ios_backgroundColor={colors.border}
       {...SWITCH_WEB_THUMB_PROPS}
     />
   );
@@ -64,6 +72,8 @@ export default function SettingsScreen() {
   const locale = getCurrentLocale();
   const legalUrls = getLegalUrls(locale);
   const storeName = getStoreName();
+  const { colors, shadows, isDark, themePreference, setThemePreference } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const {
     isSupabaseReady,
@@ -71,8 +81,6 @@ export default function SettingsScreen() {
     accountAuth,
     dailyReminder,
     partnerNotificationEnabled,
-    skipCustomQuestionConfirm,
-    setSkipCustomQuestionConfirm,
     enableDailyReminder,
     disableDailyReminder,
     enablePartnerNotification,
@@ -89,9 +97,9 @@ export default function SettingsScreen() {
   } = useAppLock();
 
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
+    appearance: false,
     reminder: false,
     push: false,
-    customQuestions: false,
     appLock: false,
     account: false,
     legal: false,
@@ -280,6 +288,21 @@ export default function SettingsScreen() {
   const subscriptionsLabel =
     Platform.OS === 'ios' ? t('links.subscriptionsIos') : t('links.subscriptionsAndroid');
 
+  const appearanceBadgeText =
+    themePreference === 'light'
+      ? t('settings.appearance.statusLight')
+      : themePreference === 'dark'
+        ? t('settings.appearance.statusDark')
+        : isDark
+          ? t('settings.appearance.statusSystemDark')
+          : t('settings.appearance.statusSystemLight');
+
+  const themeOptions: { key: ThemePreference; label: string; icon: 'phone-portrait-outline' | 'sunny-outline' | 'moon-outline' }[] = [
+    { key: 'system', label: t('settings.appearance.system'), icon: 'phone-portrait-outline' },
+    { key: 'light', label: t('settings.appearance.light'), icon: 'sunny-outline' },
+    { key: 'dark', label: t('settings.appearance.dark'), icon: 'moon-outline' },
+  ];
+
   return (
     <ScrollView
       style={styles.container}
@@ -292,8 +315,88 @@ export default function SettingsScreen() {
         },
       ]}
     >
+      {/* 0. 外観・テーマ（ライト / ダーク / OS連動） */}
+      <View style={[styles.card, shadows.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expandedSections.appearance }}
+          onPress={() => toggleSection('appearance')}
+        >
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons
+                name={isDark ? 'moon-outline' : 'sunny-outline'}
+                size={20}
+                color={colors.primary}
+              />
+            </View>
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.appearance.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.appearance.sub')}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <View style={[styles.statusBadge, styles.statusBadgeNeutral]}>
+              <Text
+                style={[styles.statusBadgeText, styles.statusBadgeTextNeutral]}
+                numberOfLines={1}
+              >
+                {appearanceBadgeText}
+              </Text>
+            </View>
+            <Ionicons
+              name={expandedSections.appearance ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={colors.textMuted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {expandedSections.appearance && (
+          <View style={styles.accordionBody}>
+            <Text style={styles.descText}>{t('settings.appearance.desc')}</Text>
+            <View style={styles.themeSegmentRow}>
+              {themeOptions.map((opt) => {
+                const active = themePreference === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    style={[styles.themeSegmentBtn, active && styles.themeSegmentBtnActive]}
+                    activeOpacity={0.8}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => void setThemePreference(opt.key)}
+                  >
+                    <Ionicons
+                      name={opt.icon}
+                      size={16}
+                      color={active ? '#FFFFFF' : colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.themeSegmentBtnText,
+                        active && styles.themeSegmentBtnTextActive,
+                      ]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.8}
+                    >
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+      </View>
+
       {/* 1. 毎日のローカル通知 */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
+      <View style={[styles.card, shadows.cardSmall]}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.75}
@@ -302,8 +405,8 @@ export default function SettingsScreen() {
           onPress={() => toggleSection('reminder')}
         >
           <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#FDF1EC' }]}>
-              <Ionicons name="notifications-outline" size={20} color={COLORS.primary} />
+            <View style={[styles.iconBox, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="notifications-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.reminder.title')}</Text>
@@ -334,7 +437,7 @@ export default function SettingsScreen() {
             <Ionicons
               name={expandedSections.reminder ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={COLORS.textMuted}
+              color={colors.textMuted}
             />
           </View>
         </TouchableOpacity>
@@ -358,7 +461,7 @@ export default function SettingsScreen() {
                   disabled={reminderBusy || Platform.OS === 'web'}
                   onPress={() => handleStepTime(-30)}
                 >
-                  <Ionicons name="remove" size={18} color={COLORS.primaryDark} />
+                  <Ionicons name="remove" size={18} color={colors.primaryDark} />
                 </TouchableOpacity>
                 <Text style={styles.timeValue}>{reminderTimeText}</Text>
                 <TouchableOpacity
@@ -366,7 +469,7 @@ export default function SettingsScreen() {
                   disabled={reminderBusy || Platform.OS === 'web'}
                   onPress={() => handleStepTime(30)}
                 >
-                  <Ionicons name="add" size={18} color={COLORS.primaryDark} />
+                  <Ionicons name="add" size={18} color={colors.primaryDark} />
                 </TouchableOpacity>
               </View>
 
@@ -394,7 +497,7 @@ export default function SettingsScreen() {
       </View>
 
       {/* 2. パートナー回答プッシュ通知 */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
+      <View style={[styles.card, shadows.cardSmall]}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.75}
@@ -403,8 +506,8 @@ export default function SettingsScreen() {
           onPress={() => toggleSection('push')}
         >
           <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#F0F5F9' }]}>
-              <Ionicons name="chatbubble-ellipses-outline" size={20} color="#4D779E" />
+            <View style={[styles.iconBox, { backgroundColor: colors.partnerTagBg }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.partnerTagText} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.push.title')}</Text>
@@ -437,7 +540,7 @@ export default function SettingsScreen() {
             <Ionicons
               name={expandedSections.push ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={COLORS.textMuted}
+              color={colors.textMuted}
             />
           </View>
         </TouchableOpacity>
@@ -456,74 +559,8 @@ export default function SettingsScreen() {
         )}
       </View>
 
-      {/* 2.5. ふたり専用質問の作成確認設定 */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
-        <TouchableOpacity
-          style={styles.accordionHeader}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: expandedSections.customQuestions }}
-          onPress={() => toggleSection('customQuestions')}
-        >
-          <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#FDF1EC' }]}>
-              <Ionicons name="create-outline" size={20} color={COLORS.primaryDark} />
-            </View>
-            <View style={styles.cardHeaderTexts}>
-              <Text style={styles.cardTitle}>{t('settings.customQuestions.title')}</Text>
-              <Text style={styles.cardSubtitle} numberOfLines={1}>
-                {t('settings.customQuestions.subtitle')}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.headerRightGroup}>
-            <View
-              style={[
-                styles.statusBadge,
-                !skipCustomQuestionConfirm ? styles.statusBadgePositive : styles.statusBadgeNeutral,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.statusBadgeText,
-                  !skipCustomQuestionConfirm
-                    ? styles.statusBadgeTextPositive
-                    : styles.statusBadgeTextNeutral,
-                ]}
-                numberOfLines={1}
-              >
-                {!skipCustomQuestionConfirm
-                  ? t('settings.push.badgeOn')
-                  : t('settings.push.badgeOff')}
-              </Text>
-            </View>
-            <Ionicons
-              name={expandedSections.customQuestions ? 'chevron-up' : 'chevron-down'}
-              size={18}
-              color={COLORS.textMuted}
-            />
-          </View>
-        </TouchableOpacity>
-
-        {expandedSections.customQuestions && (
-          <View style={styles.accordionBody}>
-            <View style={[styles.toggleRow, styles.toggleRowLast]}>
-              <Text style={styles.toggleRowLabel}>
-                {t('settings.customQuestions.confirmToggleTitle')}
-              </Text>
-              <SettingsSwitch
-                value={!skipCustomQuestionConfirm}
-                onValueChange={(showConfirmPopup) => {
-                  void setSkipCustomQuestionConfirm(!showConfirmPopup);
-                }}
-              />
-            </View>
-          </View>
-        )}
-      </View>
-
       {/* 2.8. アプリロック（プライバシー保護） */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
+      <View style={[styles.card, shadows.cardSmall]}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.75}
@@ -532,8 +569,8 @@ export default function SettingsScreen() {
           onPress={() => toggleSection('appLock')}
         >
           <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#EFE9E1' }]}>
-              <Ionicons name="lock-closed-outline" size={20} color={COLORS.darkCard} />
+            <View style={[styles.iconBox, { backgroundColor: colors.surface }]}>
+              <Ionicons name="lock-closed-outline" size={20} color={colors.text} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.appLock.title')}</Text>
@@ -564,7 +601,7 @@ export default function SettingsScreen() {
             <Ionicons
               name={expandedSections.appLock ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={COLORS.textMuted}
+              color={colors.textMuted}
             />
           </View>
         </TouchableOpacity>
@@ -584,7 +621,7 @@ export default function SettingsScreen() {
       </View>
 
       {/* 3. アカウント保護・機種変更引き継ぎ */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
+      <View style={[styles.card, shadows.cardSmall]}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.75}
@@ -593,8 +630,8 @@ export default function SettingsScreen() {
           onPress={() => toggleSection('account')}
         >
           <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#F2F7F4' }]}>
-              <Ionicons name="shield-checkmark-outline" size={20} color="#4A7C59" />
+            <View style={[styles.iconBox, { backgroundColor: colors.successBg }]}>
+              <Ionicons name="shield-checkmark-outline" size={20} color={colors.successText} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.account.title')}</Text>
@@ -627,7 +664,7 @@ export default function SettingsScreen() {
             <Ionicons
               name={expandedSections.account ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={COLORS.textMuted}
+              color={colors.textMuted}
             />
           </View>
         </TouchableOpacity>
@@ -636,7 +673,7 @@ export default function SettingsScreen() {
           <View style={styles.accordionBody}>
             {!accountAuth.isAnonymous ? (
               <View style={styles.linkedInfoBox}>
-                <Ionicons name="logo-google" size={18} color="#4A7C59" />
+                <Ionicons name="logo-google" size={18} color={colors.successText} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.linkedTitle}>{t('settings.account.linkedTitle')}</Text>
                   {accountAuth.email ? (
@@ -672,7 +709,7 @@ export default function SettingsScreen() {
                   disabled={authBusy || !isSupabaseReady}
                   onPress={handleSignInWithGoogle}
                 >
-                  <Ionicons name="log-in-outline" size={17} color={COLORS.primaryDark} />
+                  <Ionicons name="log-in-outline" size={17} color={colors.primaryDark} />
                   <Text style={styles.googleSecondaryBtnText}>
                     {t('settings.account.restoreBtn')}
                   </Text>
@@ -684,7 +721,7 @@ export default function SettingsScreen() {
       </View>
 
       {/* 4. 規約・プライバシーポリシー・解約案内 */}
-      <View style={[styles.card, SHADOWS.cardSmall]}>
+      <View style={[styles.card, shadows.cardSmall]}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.75}
@@ -693,8 +730,8 @@ export default function SettingsScreen() {
           onPress={() => toggleSection('legal')}
         >
           <View style={styles.cardHeaderLeft}>
-            <View style={[styles.iconBox, { backgroundColor: '#F5EFE8' }]}>
-              <Ionicons name="document-text-outline" size={20} color={COLORS.primaryDark} />
+            <View style={[styles.iconBox, { backgroundColor: colors.surface }]}>
+              <Ionicons name="document-text-outline" size={20} color={colors.primaryDark} />
             </View>
             <View style={styles.cardHeaderTexts}>
               <Text style={styles.cardTitle}>{t('settings.legal.title')}</Text>
@@ -707,7 +744,7 @@ export default function SettingsScreen() {
             <Ionicons
               name={expandedSections.legal ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={COLORS.textMuted}
+              color={colors.textMuted}
             />
           </View>
         </TouchableOpacity>
@@ -723,10 +760,10 @@ export default function SettingsScreen() {
                 }
               >
                 <View style={styles.legalRowLeft}>
-                  <Ionicons name="shield-outline" size={17} color={COLORS.primaryDark} />
+                  <Ionicons name="shield-outline" size={17} color={colors.primaryDark} />
                   <Text style={styles.legalRowText}>{t('settings.legal.privacy')}</Text>
                 </View>
-                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+                <Ionicons name="open-outline" size={15} color={colors.textMuted} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -737,10 +774,10 @@ export default function SettingsScreen() {
                 }
               >
                 <View style={styles.legalRowLeft}>
-                  <Ionicons name="reader-outline" size={17} color={COLORS.primaryDark} />
+                  <Ionicons name="reader-outline" size={17} color={colors.primaryDark} />
                   <Text style={styles.legalRowText}>{t('settings.legal.terms')}</Text>
                 </View>
-                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+                <Ionicons name="open-outline" size={15} color={colors.textMuted} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -749,12 +786,12 @@ export default function SettingsScreen() {
                 onPress={() => void openExternalLink(legalUrls.subscriptions, subscriptionsLabel)}
               >
                 <View style={styles.legalRowLeft}>
-                  <Ionicons name="card-outline" size={17} color={COLORS.primaryDark} />
+                  <Ionicons name="card-outline" size={17} color={colors.primaryDark} />
                   <Text style={styles.legalRowText}>
                     {t('settings.legal.subscriptions', { storeName })}
                   </Text>
                 </View>
-                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+                <Ionicons name="open-outline" size={15} color={colors.textMuted} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -765,10 +802,10 @@ export default function SettingsScreen() {
                 }
               >
                 <View style={styles.legalRowLeft}>
-                  <Ionicons name="person-remove-outline" size={17} color={COLORS.primaryDark} />
+                  <Ionicons name="person-remove-outline" size={17} color={colors.primaryDark} />
                   <Text style={styles.legalRowText}>{t('settings.legal.accountDeletion')}</Text>
                 </View>
-                <Ionicons name="open-outline" size={15} color={COLORS.textMuted} />
+                <Ionicons name="open-outline" size={15} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -780,318 +817,349 @@ export default function SettingsScreen() {
         activeOpacity={0.8}
         onPress={() => router.back()}
       >
-        <Ionicons name="arrow-back" size={16} color={COLORS.text} />
+        <Ionicons name="arrow-back" size={16} color={colors.text} />
         <Text style={styles.backButtonText}>{t('common.backHome')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  contentContainer: {
-    padding: 18,
-    paddingBottom: 40,
-  },
-  card: {
-    backgroundColor: COLORS.card,
-    borderRadius: 18,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: 'hidden',
-  },
-  accordionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 15,
-  },
-  cardHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    flex: 1,
-    minWidth: 0,
-  },
-  headerRightGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  accordionBody: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 16,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  toggleRowLast: {
-    marginBottom: 0,
-  },
-  toggleRowLabel: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.text,
-    lineHeight: 19,
-  },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  cardHeaderTexts: {
-    flex: 1,
-    minWidth: 0,
-  },
-  cardTitle: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: COLORS.text,
-    lineHeight: 20,
-  },
-  cardSubtitle: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    marginTop: 1,
-    lineHeight: 16,
-  },
-  statusBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 9,
-    flexShrink: 0,
-  },
-  statusBadgePositive: {
-    backgroundColor: '#F0F6F2',
-  },
-  statusBadgeWarn: {
-    backgroundColor: '#FDF3E7',
-  },
-  statusBadgeNeutral: {
-    backgroundColor: COLORS.surface,
-  },
-  statusBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    lineHeight: 15,
-  },
-  statusBadgeTextPositive: {
-    color: '#4A7C59',
-  },
-  statusBadgeTextWarn: {
-    color: '#C97A2B',
-  },
-  statusBadgeTextNeutral: {
-    color: COLORS.textMuted,
-  },
-  descText: {
-    fontSize: 12.5,
-    color: COLORS.textMuted,
-    lineHeight: 20,
-    marginBottom: 14,
-  },
-  timeBox: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  timeBoxLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-    textAlign: 'center',
-    lineHeight: 16,
-    marginBottom: 8,
-  },
-  timeStepperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 18,
-    marginBottom: 12,
-  },
-  stepBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  timeValue: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: COLORS.text,
-    letterSpacing: 1,
-    minWidth: 92,
-    textAlign: 'center',
-  },
-  presetRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  presetChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  presetChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  presetChipText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  presetChipTextActive: {
-    color: '#FFFFFF',
-  },
-  linkedInfoBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#F2F7F4',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#C8E2D1',
-  },
-  linkedTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#3B6347',
-    lineHeight: 19,
-    marginBottom: 2,
-  },
-  linkedEmail: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.text,
-  },
-  googlePrimaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: COLORS.primary,
-    borderRadius: 14,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    marginBottom: 10,
-  },
-  googlePrimaryBtnText: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    flexShrink: 1,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  googleSecondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-  },
-  googleSecondaryBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.primaryDark,
-    flexShrink: 1,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  legalLinksList: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: 'hidden',
-  },
-  legalRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  legalRowLast: {
-    borderBottomWidth: 0,
-  },
-  legalRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    flex: 1,
-    minWidth: 0,
-  },
-  legalRowText: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.text,
-    lineHeight: 19,
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
-    gap: 6,
-    marginTop: 6,
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.text,
-    lineHeight: 20,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    contentContainer: {
+      padding: 18,
+      paddingBottom: 40,
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 18,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
+    },
+    accordionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 15,
+    },
+    cardHeaderLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 11,
+      flex: 1,
+      minWidth: 0,
+    },
+    headerRightGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flexShrink: 0,
+    },
+    accordionBody: {
+      paddingHorizontal: 16,
+      paddingTop: 14,
+      paddingBottom: 16,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    themeSegmentRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    themeSegmentBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 5,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    themeSegmentBtnActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    themeSegmentBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textMuted,
+      flexShrink: 1,
+    },
+    themeSegmentBtnTextActive: {
+      color: '#FFFFFF',
+    },
+    toggleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 13,
+      paddingVertical: 10,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    toggleRowLast: {
+      marginBottom: 0,
+    },
+    toggleRowLabel: {
+      flex: 1,
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.text,
+      lineHeight: 19,
+    },
+    iconBox: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    cardHeaderTexts: {
+      flex: 1,
+      minWidth: 0,
+    },
+    cardTitle: {
+      fontSize: 14.5,
+      fontWeight: '800',
+      color: colors.text,
+      lineHeight: 20,
+    },
+    cardSubtitle: {
+      fontSize: 11,
+      color: colors.textMuted,
+      marginTop: 1,
+      lineHeight: 16,
+    },
+    statusBadge: {
+      paddingHorizontal: 9,
+      paddingVertical: 3.5,
+      borderRadius: 9,
+      flexShrink: 0,
+    },
+    statusBadgePositive: {
+      backgroundColor: colors.successBg,
+    },
+    statusBadgeWarn: {
+      backgroundColor: colors.warningBg,
+    },
+    statusBadgeNeutral: {
+      backgroundColor: colors.surface,
+    },
+    statusBadgeText: {
+      fontSize: 11,
+      fontWeight: '800',
+      lineHeight: 15,
+    },
+    statusBadgeTextPositive: {
+      color: colors.successText,
+    },
+    statusBadgeTextWarn: {
+      color: colors.warningText,
+    },
+    statusBadgeTextNeutral: {
+      color: colors.textMuted,
+    },
+    descText: {
+      fontSize: 12.5,
+      color: colors.textMuted,
+      lineHeight: 20,
+      marginBottom: 14,
+    },
+    timeBox: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    timeBoxLabel: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.textMuted,
+      textAlign: 'center',
+      lineHeight: 16,
+      marginBottom: 8,
+    },
+    timeStepperRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 18,
+      marginBottom: 12,
+    },
+    stepBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    timeValue: {
+      fontSize: 28,
+      fontWeight: '900',
+      color: colors.text,
+      letterSpacing: 1,
+      minWidth: 92,
+      textAlign: 'center',
+    },
+    presetRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    presetChip: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 10,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    presetChipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    presetChipText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textMuted,
+    },
+    presetChipTextActive: {
+      color: '#FFFFFF',
+    },
+    linkedInfoBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.successBg,
+      borderRadius: 14,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.successBorder,
+    },
+    linkedTitle: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.successText,
+      lineHeight: 19,
+      marginBottom: 2,
+    },
+    linkedEmail: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    googlePrimaryBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: colors.primary,
+      borderRadius: 14,
+      paddingVertical: 13,
+      paddingHorizontal: 14,
+      marginBottom: 10,
+    },
+    googlePrimaryBtnText: {
+      fontSize: 13.5,
+      fontWeight: '800',
+      color: '#FFFFFF',
+      flexShrink: 1,
+      textAlign: 'center',
+      lineHeight: 19,
+    },
+    googleSecondaryBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      borderRadius: 14,
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+    },
+    googleSecondaryBtnText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.primaryDark,
+      flexShrink: 1,
+      textAlign: 'center',
+      lineHeight: 19,
+    },
+    legalLinksList: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
+    },
+    legalRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 13,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    legalRowLast: {
+      borderBottomWidth: 0,
+    },
+    legalRowLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 9,
+      flex: 1,
+      minWidth: 0,
+    },
+    legalRowText: {
+      flex: 1,
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.text,
+      lineHeight: 19,
+    },
+    backButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.card,
+      paddingVertical: 14,
+      paddingHorizontal: 16,
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      gap: 6,
+      marginTop: 6,
+    },
+    backButtonText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.text,
+      lineHeight: 20,
+    },
+  });

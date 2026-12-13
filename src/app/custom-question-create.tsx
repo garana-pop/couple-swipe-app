@@ -17,7 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import {
   formatIsoFullDate,
@@ -76,6 +77,8 @@ function formatDateIso(year: number, month: number, day: number): string {
 
 export default function CustomQuestionCreateScreen() {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const locale = getCurrentLocale();
   const weekStartsOn = getDeviceFirstWeekday(locale);
@@ -110,6 +113,7 @@ export default function CustomQuestionCreateScreen() {
   const [matchRule, setMatchRule] = useState<MatchRule>('exact');
 
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
+  const [mirrorExampleVisible, setMirrorExampleVisible] = useState(false);
   const [dontShowAgainChecked, setDontShowAgainChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [createdTodayId, setCreatedTodayId] = useState<string | null>(null);
@@ -275,7 +279,7 @@ export default function CustomQuestionCreateScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* 1. 公開予定日 */}
-        <View style={[styles.card, SHADOWS.cardSmall]}>
+        <View style={[styles.card, shadows.cardSmall]}>
           <Text style={styles.sectionLabel}>{t('customQuestions.create.scheduleLabel')}</Text>
           <Text style={styles.helperText}>
             {t('customQuestions.create.scheduleHint', { maxDate: formattedMaxDate })}
@@ -340,7 +344,7 @@ export default function CustomQuestionCreateScreen() {
                 color={
                   showCalendar || (scheduledDate !== todayDate && scheduledDate !== tomorrowDate)
                     ? '#FFFFFF'
-                    : COLORS.text
+                    : colors.text
                 }
               />
               <Text
@@ -360,7 +364,7 @@ export default function CustomQuestionCreateScreen() {
             <Ionicons
               name={isSelectedToday ? 'flash-outline' : 'time-outline'}
               size={15}
-              color={isSelectedToday ? COLORS.primaryDark : '#8C5A1B'}
+              color={isSelectedToday ? colors.primaryDark : colors.warningText}
             />
             <Text style={styles.selectedDateText}>
               {isSelectedToday
@@ -380,7 +384,7 @@ export default function CustomQuestionCreateScreen() {
                   <Ionicons
                     name="chevron-back"
                     size={18}
-                    color={calendarMonthOffset === 0 ? COLORS.textLight : COLORS.text}
+                    color={calendarMonthOffset === 0 ? colors.textLight : colors.text}
                   />
                 </TouchableOpacity>
                 <Text style={styles.calMonthTitle}>
@@ -394,7 +398,7 @@ export default function CustomQuestionCreateScreen() {
                   <Ionicons
                     name="chevron-forward"
                     size={18}
-                    color={calendarMonthOffset === 1 ? COLORS.textLight : COLORS.text}
+                    color={calendarMonthOffset === 1 ? colors.textLight : colors.text}
                   />
                 </TouchableOpacity>
               </View>
@@ -444,7 +448,7 @@ export default function CustomQuestionCreateScreen() {
         </View>
 
         {/* 2. カテゴリ */}
-        <View style={[styles.card, SHADOWS.cardSmall]}>
+        <View style={[styles.card, shadows.cardSmall]}>
           <Text style={styles.sectionLabel}>{t('customQuestions.create.categoryLabel')}</Text>
           <View style={styles.categoryWrap}>
             {CATEGORY_KEYS.map((key) => {
@@ -466,7 +470,7 @@ export default function CustomQuestionCreateScreen() {
         </View>
 
         {/* 3. 質問文 */}
-        <View style={[styles.card, SHADOWS.cardSmall]}>
+        <View style={[styles.card, shadows.cardSmall]}>
           <View style={styles.labelRow}>
             <Text style={styles.sectionLabel}>
               {t('customQuestions.create.titleLabel', { max: CUSTOM_QUESTION_TITLE_MAX })}
@@ -485,21 +489,21 @@ export default function CustomQuestionCreateScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder={t('customQuestions.create.titlePlaceholder')}
-            placeholderTextColor={COLORS.textLight}
+            placeholderTextColor={colors.textLight}
             maxLength={CUSTOM_QUESTION_TITLE_MAX}
             multiline
           />
         </View>
 
         {/* 4. 4方向の選択肢 */}
-        <View style={[styles.card, SHADOWS.cardSmall]}>
+        <View style={[styles.card, shadows.cardSmall]}>
           <Text style={styles.sectionLabel}>
             {t('customQuestions.create.choicesLabel', { max: CUSTOM_QUESTION_CHOICE_MAX })}
           </Text>
 
           <View style={styles.choicesList}>
             {DIRECTIONS.map((dir) => {
-              const dirMeta = COLORS.directions[dir];
+              const dirMeta = colors.directions[dir];
               const iconName =
                 dir === 'UP'
                   ? 'arrow-up'
@@ -523,7 +527,7 @@ export default function CustomQuestionCreateScreen() {
                     value={val}
                     onChangeText={(next) => setChoices((prev) => ({ ...prev, [dir]: next }))}
                     placeholder={t('customQuestions.create.choicePlaceholder', { dir: dirLabel })}
-                    placeholderTextColor={COLORS.textLight}
+                    placeholderTextColor={colors.textLight}
                     maxLength={CUSTOM_QUESTION_CHOICE_MAX}
                   />
                   <Text
@@ -541,14 +545,14 @@ export default function CustomQuestionCreateScreen() {
 
           {hasDisallowedLink ? (
             <View style={styles.urlWarnBox}>
-              <Ionicons name="warning-outline" size={15} color="#B84A39" />
+              <Ionicons name="warning-outline" size={15} color={colors.dangerText} />
               <Text style={styles.urlWarnText}>{t('customQuestions.create.urlWarning')}</Text>
             </View>
           ) : null}
         </View>
 
         {/* 5. 一致判定ルール */}
-        <View style={[styles.card, SHADOWS.cardSmall]}>
+        <View style={[styles.card, shadows.cardSmall]}>
           <Text style={styles.sectionLabel}>{t('customQuestions.create.matchRuleLabel')}</Text>
           <View style={styles.ruleList}>
             {(
@@ -576,13 +580,33 @@ export default function CustomQuestionCreateScreen() {
                   <Ionicons
                     name={active ? 'radio-button-on' : 'radio-button-off'}
                     size={18}
-                    color={active ? COLORS.primary : COLORS.textLight}
+                    color={active ? colors.primary : colors.textLight}
                   />
                   <View style={styles.ruleOptionTexts}>
                     <Text style={[styles.ruleOptionTitle, active && styles.ruleOptionTitleActive]}>
                       {opt.title}
                     </Text>
                     <Text style={styles.ruleOptionDesc}>{opt.desc}</Text>
+                    {opt.key === 'mirror_up_down' ? (
+                      <TouchableOpacity
+                        style={styles.exampleLinkBtn}
+                        activeOpacity={0.65}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 10 }}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          setMirrorExampleVisible(true);
+                        }}
+                      >
+                        <Ionicons
+                          name="help-circle-outline"
+                          size={13}
+                          color={colors.textMuted}
+                        />
+                        <Text style={styles.exampleLinkText}>
+                          {t('customQuestions.create.mirrorExampleLink')}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
                 </TouchableOpacity>
               );
@@ -609,6 +633,92 @@ export default function CustomQuestionCreateScreen() {
         </TouchableOpacity>
       </ScrollView>
 
+      {/* 上下ペア一致の作成例モーダル */}
+      <Modal
+        visible={mirrorExampleVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMirrorExampleVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={() => setMirrorExampleVisible(false)}
+          />
+          <View style={[styles.modalCard, shadows.cardFloating]}>
+            <View style={styles.modalHeader}>
+              <Ionicons name="sparkles-outline" size={20} color={colors.primary} />
+              <Text style={styles.modalTitle}>
+                {t('customQuestions.create.mirrorExample.title')}
+              </Text>
+            </View>
+
+            <View style={styles.exampleQuestionBox}>
+              <Text style={styles.exampleQuestionLabel}>
+                {t('customQuestions.create.mirrorExample.questionLabel')}
+              </Text>
+              <Text style={styles.exampleQuestionText}>
+                {t('customQuestions.create.mirrorExample.question')}
+              </Text>
+            </View>
+
+            <View style={styles.exampleChoicesList}>
+              {DIRECTIONS.map((dir) => {
+                const dirMeta = colors.directions[dir];
+                const iconName =
+                  dir === 'UP'
+                    ? 'arrow-up'
+                    : dir === 'DOWN'
+                      ? 'arrow-down'
+                      : dir === 'LEFT'
+                        ? 'arrow-back'
+                        : 'arrow-forward';
+                const dirLabel = t(`directions.short.${dir}`);
+                const isPairedDir = dir === 'UP' || dir === 'DOWN';
+                return (
+                  <View
+                    key={dir}
+                    style={[
+                      styles.exampleChoiceRow,
+                      isPairedDir && styles.exampleChoiceRowPaired,
+                    ]}
+                  >
+                    <View style={[styles.exampleDirBadge, { backgroundColor: dirMeta.bg }]}>
+                      <Ionicons name={iconName} size={12} color={dirMeta.activeText} />
+                      <Text style={[styles.exampleDirBadgeText, { color: dirMeta.activeText }]}>
+                        {dirLabel}
+                      </Text>
+                    </View>
+                    <Text style={styles.exampleChoiceText}>
+                      {t(`customQuestions.create.mirrorExample.choices.${dir}`)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+
+            <View style={styles.exampleExplainBox}>
+              <Text style={styles.exampleExplainText}>
+                {t('customQuestions.create.mirrorExample.howItMatches')}
+              </Text>
+              <Text style={styles.exampleSideNote}>
+                {t('customQuestions.create.mirrorExample.sideNote')}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.exampleCloseBtn}
+              activeOpacity={0.8}
+              onPress={() => setMirrorExampleVisible(false)}
+            >
+              <Text style={styles.exampleCloseBtnText}>
+                {t('customQuestions.create.mirrorExample.closeBtn')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       {/* 作成前「編集不可」確認ポップアップ（次回以降非表示チェック付き） */}
       <Modal
         visible={confirmModalVisible}
@@ -621,9 +731,9 @@ export default function CustomQuestionCreateScreen() {
             style={styles.modalBackdrop}
             onPress={() => setConfirmModalVisible(false)}
           />
-          <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+          <View style={[styles.modalCard, shadows.cardFloating]}>
             <View style={styles.modalHeader}>
-              <Ionicons name="alert-circle-outline" size={22} color="#B87A24" />
+              <Ionicons name="alert-circle-outline" size={22} color={colors.warningAccent} />
               <Text style={styles.modalTitle}>{t('customQuestions.create.confirmTitle')}</Text>
             </View>
 
@@ -649,7 +759,7 @@ export default function CustomQuestionCreateScreen() {
               <Ionicons
                 name={dontShowAgainChecked ? 'checkbox' : 'square-outline'}
                 size={21}
-                color={dontShowAgainChecked ? COLORS.primary : COLORS.textMuted}
+                color={dontShowAgainChecked ? colors.primary : colors.textMuted}
               />
               <Text style={styles.checkboxLabel}>
                 {t('customQuestions.create.dontShowAgain')}
@@ -696,9 +806,9 @@ export default function CustomQuestionCreateScreen() {
               router.back();
             }}
           />
-          <View style={[styles.modalCard, SHADOWS.cardFloating]}>
+          <View style={[styles.modalCard, shadows.cardFloating]}>
             <View style={styles.modalHeader}>
-              <Ionicons name="checkmark-circle" size={22} color="#4A7C59" />
+              <Ionicons name="checkmark-circle" size={22} color={colors.directions.UP.color} />
               <Text style={styles.modalTitle}>
                 {t('customQuestions.create.createdTitleToday')}
               </Text>
@@ -743,10 +853,11 @@ export default function CustomQuestionCreateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   container: {
     flex: 1,
@@ -756,11 +867,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   card: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 10,
   },
   labelRow: {
@@ -771,11 +882,11 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   helperText: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   quickDateRow: {
@@ -790,18 +901,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   quickDateChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primaryDark,
+    backgroundColor: colors.primary,
+    borderColor: isDark ? colors.primary : colors.primaryDark,
   },
   quickDateChipText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   quickDateChipTextActive: {
     color: '#FFFFFF',
@@ -810,7 +921,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 10,
@@ -818,15 +929,15 @@ const styles = StyleSheet.create({
   selectedDateText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
   },
   calendarBox: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 8,
   },
   calendarHeader: {
@@ -837,9 +948,9 @@ const styles = StyleSheet.create({
   calNavBtn: {
     padding: 6,
     borderRadius: 8,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   calNavBtnDisabled: {
     opacity: 0.4,
@@ -847,7 +958,7 @@ const styles = StyleSheet.create({
   calMonthTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   calWeekRow: {
     flexDirection: 'row',
@@ -857,7 +968,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   calGrid: {
     flexDirection: 'row',
@@ -871,7 +982,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   calCellSelected: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   calCellDisabled: {
     opacity: 0.3,
@@ -879,14 +990,14 @@ const styles = StyleSheet.create({
   calCellText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   calCellTextSelected: {
     color: '#FFFFFF',
     fontWeight: '800',
   },
   calCellTextDisabled: {
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   categoryWrap: {
     flexDirection: 'row',
@@ -897,18 +1008,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 10,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   catChipActive: {
-    backgroundColor: COLORS.darkCard,
-    borderColor: COLORS.darkCardBorder,
+    backgroundColor: isDark ? colors.primary : colors.darkCard,
+    borderColor: isDark ? colors.primary : colors.darkCardBorder,
   },
   catChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   catChipTextActive: {
     color: '#FFFFFF',
@@ -916,20 +1027,20 @@ const styles = StyleSheet.create({
   counterText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   counterOver: {
-    color: '#B84A39',
+    color: colors.dangerText,
   },
   titleInput: {
     minHeight: 74,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.inputBg,
     padding: 12,
     fontSize: 14.5,
-    color: COLORS.text,
+    color: colors.text,
     textAlignVertical: 'top',
   },
   choicesList: {
@@ -957,34 +1068,34 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.inputBg,
     paddingHorizontal: 10,
     paddingVertical: 9,
     fontSize: 13.5,
-    color: COLORS.text,
+    color: colors.text,
   },
   choiceCounter: {
     width: 34,
     textAlign: 'right',
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   urlWarnBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FCEEEB',
+    backgroundColor: colors.dangerBg,
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E3A497',
+    borderColor: colors.dangerBorder,
   },
   urlWarnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#9C3B2B',
+    color: colors.dangerText,
     flex: 1,
   },
   ruleList: {
@@ -996,13 +1107,13 @@ const styles = StyleSheet.create({
     gap: 9,
     padding: 11,
     borderRadius: 12,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   ruleOptionActive: {
-    backgroundColor: COLORS.primaryLight,
-    borderColor: '#E8B6A8',
+    backgroundColor: colors.primaryLight,
+    borderColor: isDark ? colors.primary : '#E8B6A8',
   },
   ruleOptionTexts: {
     flex: 1,
@@ -1011,19 +1122,116 @@ const styles = StyleSheet.create({
   ruleOptionTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   ruleOptionTitleActive: {
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   ruleOptionDesc: {
     fontSize: 11.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
+  },
+  exampleLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 5,
+    paddingVertical: 2,
+  },
+  exampleLinkText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: colors.textMuted,
+    textDecorationLine: 'underline',
+  },
+  exampleQuestionBox: {
+    backgroundColor: colors.background,
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 3,
+  },
+  exampleQuestionLabel: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: colors.textLight,
+  },
+  exampleQuestionText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  exampleChoicesList: {
+    gap: 6,
+  },
+  exampleChoiceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+  },
+  exampleChoiceRowPaired: {
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: isDark ? 'rgba(240, 131, 106, 0.35)' : '#F0CFC5',
+  },
+  exampleDirBadge: {
+    width: 46,
+    paddingVertical: 5,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  exampleDirBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  exampleChoiceText: {
+    flex: 1,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  exampleExplainBox: {
+    gap: 4,
+    paddingHorizontal: 2,
+  },
+  exampleExplainText: {
+    fontSize: 12.5,
+    lineHeight: 19,
+    color: colors.text,
+  },
+  exampleSideNote: {
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: colors.textMuted,
+  },
+  exampleCloseBtn: {
+    paddingVertical: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  exampleCloseBtnText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: colors.text,
   },
   sameTimingHint: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
     paddingHorizontal: 4,
   },
@@ -1032,7 +1240,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 15,
     paddingVertical: 15,
   },
@@ -1056,16 +1264,16 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(30, 23, 20, 0.52)',
+    backgroundColor: colors.overlayBg,
   },
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: 12,
   },
   modalHeader: {
@@ -1076,25 +1284,25 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
   },
   modalBody: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 20,
   },
   confirmPreview: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 11,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   confirmPreviewTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   checkboxRow: {
     flexDirection: 'row',
@@ -1105,7 +1313,7 @@ const styles = StyleSheet.create({
   checkboxLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
     flex: 1,
   },
   modalActions: {
@@ -1118,21 +1326,21 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalCancelBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
   modalSubmitBtn: {
     flex: 1.3,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

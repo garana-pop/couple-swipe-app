@@ -16,7 +16,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { QrCodeSvg } from './QrCodeSvg';
 
 const POLL_FAST_MS = 5_000; // 最初の 30 秒: 5 秒間隔
@@ -61,6 +62,8 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
   onConnectedDetected,
 }) => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
 
@@ -220,14 +223,14 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
         <View
           style={[
             styles.dialog,
-            SHADOWS.cardFloating,
+            shadows.cardFloating,
             { width: Math.min(screenWidth - 36, 376) },
           ]}
         >
           <View style={styles.headerRow}>
             <View style={styles.headerTitleGroup}>
               <View style={styles.headerIconCircle}>
-                <Ionicons name="qr-code-outline" size={18} color={COLORS.primaryDark} />
+                <Ionicons name="qr-code-outline" size={18} color={colors.primaryDark} />
               </View>
               <Text style={styles.title} numberOfLines={1}>
                 {t('home.qr.inviteModal.title')}
@@ -240,19 +243,19 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={t('common.close')}
             >
-              <Ionicons name="close" size={22} color={COLORS.textMuted} />
+              <Ionicons name="close" size={22} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
 
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <Text style={styles.desc}>{t('home.qr.inviteModal.desc')}</Text>
 
-            <View style={[styles.qrFrame, SHADOWS.cardSmall]}>
+            <View style={[styles.qrFrame, shadows.cardSmall]}>
               {qrValue ? (
                 <QrCodeSvg
                   value={qrValue}
                   size={qrSize}
-                  color={COLORS.text}
+                  color="#2D2522"
                   backgroundColor="#FFFFFF"
                   ecc="M"
                   border={4}
@@ -293,7 +296,7 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
                 <Ionicons
                   name={copied ? 'checkmark-circle' : 'copy-outline'}
                   size={15}
-                  color={COLORS.primaryDark}
+                  color={colors.primaryDark}
                 />
                 <Text style={styles.secondaryActionText} numberOfLines={1}>
                   {copied ? t('home.pairCard.copied') : t('home.pairCard.copy')}
@@ -321,10 +324,10 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
                   onPress={() => void handleManualCheck()}
                 >
                   {checkingNow ? (
-                    <ActivityIndicator size="small" color={COLORS.primaryDark} />
+                    <ActivityIndicator size="small" color={colors.primaryDark} />
                   ) : (
                     <>
-                      <Ionicons name="refresh-outline" size={14} color={COLORS.primaryDark} />
+                      <Ionicons name="refresh-outline" size={14} color={colors.primaryDark} />
                       <Text style={styles.checkBtnText}>
                         {t('home.qr.inviteModal.checkNow')}
                       </Text>
@@ -347,10 +350,11 @@ export const PairingQrModal: React.FC<PairingQrModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(30, 24, 20, 0.52)',
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(30, 24, 20, 0.52)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -363,11 +367,11 @@ const styles = StyleSheet.create({
   },
   dialog: {
     maxHeight: '90%',
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   headerRow: {
     flexDirection: 'row',
@@ -387,14 +391,14 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: 16.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     flexShrink: 1,
     lineHeight: 22,
   },
@@ -403,7 +407,7 @@ const styles = StyleSheet.create({
   },
   desc: {
     fontSize: 12.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 19,
     marginBottom: 14,
   },
@@ -413,30 +417,30 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginBottom: 14,
   },
   codeSummaryBox: {
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginBottom: 10,
   },
   codeValue: {
     fontSize: 20,
     fontWeight: '900',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     letterSpacing: 3,
     lineHeight: 26,
   },
   validityText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
     lineHeight: 16,
   },
@@ -452,16 +456,16 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#4A7C59',
+    backgroundColor: colors.directions.UP.color,
     flexShrink: 0,
   },
   autoDetectDotPaused: {
-    backgroundColor: COLORS.textLight,
+    backgroundColor: colors.textLight,
   },
   autoDetectText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 16,
     flexShrink: 1,
     textAlign: 'center',
@@ -477,9 +481,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 10,
@@ -487,7 +491,7 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     flexShrink: 1,
   },
   primaryActionBtn: {
@@ -496,7 +500,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 10,
@@ -518,9 +522,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -529,15 +533,15 @@ const styles = StyleSheet.create({
   checkBtnText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
   },
   closeBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -546,6 +550,6 @@ const styles = StyleSheet.create({
   closeBtnText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
   },
-});
+  });

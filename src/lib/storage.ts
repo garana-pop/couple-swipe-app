@@ -18,6 +18,7 @@ const KEYS = {
   PARTNER_NOTIFICATION_ENABLED: 'couple_swipe:partner_notification_enabled_v1',
   REVIEW_PROMPTED_MILESTONES: 'couple_swipe:review_prompted_milestones_v1',
   APP_LOCK_ENABLED: 'couple_swipe:app_lock_enabled_v1',
+  THEME_PREFERENCE: 'couple_swipe:theme_preference_v1',
 } as const;
 
 export const DEFAULT_PARTNER_NOTIFICATION_ENABLED = true;
@@ -287,6 +288,28 @@ export async function getAppLockEnabled(): Promise<boolean> {
 export async function setAppLockEnabledStorage(enabled: boolean): Promise<void> {
   try {
     await secureStorageAdapter.setItem(KEYS.APP_LOCK_ENABLED, enabled ? 'true' : 'false');
+  } catch {
+    // ignore
+  }
+}
+
+export type StoredThemePreference = 'system' | 'light' | 'dark';
+
+export async function getThemePreference(): Promise<StoredThemePreference> {
+  try {
+    const val = await AsyncStorage.getItem(KEYS.THEME_PREFERENCE);
+    if (val === 'light' || val === 'dark' || val === 'system') {
+      return val;
+    }
+    return 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export async function setThemePreferenceStorage(pref: StoredThemePreference): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEYS.THEME_PREFERENCE, pref);
   } catch {
     // ignore
   }

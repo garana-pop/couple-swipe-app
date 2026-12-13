@@ -11,7 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { ThemeColors } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 
 interface TutorialModalProps {
   visible: boolean;
@@ -20,6 +21,8 @@ interface TutorialModalProps {
 
 export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }) => {
   const { t } = useTranslation();
+  const { colors, shadows } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const [currentStep, setCurrentStep] = useState(0);
@@ -31,7 +34,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
       renderGraphic: () => (
         <View style={styles.diagramContainer}>
           <View style={[styles.diagramSlot, styles.slotUp]}>
-            <Ionicons name="arrow-up" size={14} color={COLORS.directions.UP.color} />
+            <Ionicons name="arrow-up" size={14} color={colors.directions.UP.color} />
             <Text style={styles.diagramSlotText} numberOfLines={1} adjustsFontSizeToFit>
               {t('tutorial.step1.up')}
             </Text>
@@ -39,7 +42,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
 
           <View style={styles.diagramMiddleRow}>
             <View style={[styles.diagramSlot, styles.diagramSideSlot]}>
-              <Ionicons name="arrow-back" size={13} color={COLORS.directions.LEFT.color} />
+              <Ionicons name="arrow-back" size={13} color={colors.directions.LEFT.color} />
               <Text
                 style={styles.diagramSlotText}
                 numberOfLines={2}
@@ -50,7 +53,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
               </Text>
             </View>
 
-            <View style={[styles.diagramCenterCard, SHADOWS.cardSmall]}>
+            <View style={[styles.diagramCenterCard, shadows.cardSmall]}>
               <View style={styles.diagramCardInner}>
                 <View style={styles.diagramCardAccent} />
                 <View style={styles.diagramCardBody}>
@@ -71,7 +74,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
                     {t('tutorial.step1.cardTitle')}
                   </Text>
                   <View style={styles.diagramSwipeHint}>
-                    <Ionicons name="move" size={11} color={COLORS.secondary} />
+                    <Ionicons name="move" size={11} color={colors.secondary} />
                     <Text
                       style={styles.diagramSwipeText}
                       numberOfLines={1}
@@ -93,7 +96,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
               >
                 {t('tutorial.step1.right')}
               </Text>
-              <Ionicons name="arrow-forward" size={13} color={COLORS.directions.RIGHT.color} />
+              <Ionicons name="arrow-forward" size={13} color={colors.directions.RIGHT.color} />
             </View>
           </View>
 
@@ -101,7 +104,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
             <Text style={styles.diagramSlotText} numberOfLines={1} adjustsFontSizeToFit>
               {t('tutorial.step1.down')}
             </Text>
-            <Ionicons name="arrow-down" size={14} color={COLORS.directions.DOWN.color} />
+            <Ionicons name="arrow-down" size={14} color={colors.directions.DOWN.color} />
           </View>
         </View>
       ),
@@ -112,12 +115,12 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
       subtitle: t('tutorial.step2.subtitle'),
       renderGraphic: () => (
         <View style={styles.secretGraphicContainer}>
-          <View style={[styles.secretCircle, SHADOWS.cardSmall]}>
-            <Ionicons name="lock-closed" size={38} color={COLORS.primary} />
+          <View style={[styles.secretCircle, shadows.cardSmall]}>
+            <Ionicons name="lock-closed" size={38} color={colors.primary} />
           </View>
           <View style={styles.secretUsersRow}>
             <View style={styles.secretUserBox}>
-              <View style={[styles.secretAvatar, { backgroundColor: '#FDF0EC' }]}>
+              <View style={[styles.secretAvatar, { backgroundColor: colors.primaryLight }]}>
                 <Text style={styles.secretAvatarText} numberOfLines={1}>
                   {t('tutorial.step2.me')}
                 </Text>
@@ -126,9 +129,9 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
                 {t('tutorial.step2.done')}
               </Text>
             </View>
-            <Ionicons name="ellipsis-horizontal" size={22} color={COLORS.border} />
+            <Ionicons name="ellipsis-horizontal" size={22} color={colors.border} />
             <View style={styles.secretUserBox}>
-              <View style={[styles.secretAvatar, { backgroundColor: '#F0F5F9' }]}>
+              <View style={[styles.secretAvatar, { backgroundColor: colors.partnerTagBg }]}>
                 <Text style={styles.secretAvatarText} numberOfLines={1}>
                   {t('tutorial.step2.partner')}
                 </Text>
@@ -159,7 +162,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
             </Text>
           </View>
           <View style={styles.repeatNoticeBox}>
-            <Ionicons name="time-outline" size={16} color={COLORS.primaryDark} />
+            <Ionicons name="time-outline" size={16} color={colors.primaryDark} />
             <Text style={styles.repeatNoticeText}>{t('tutorial.step3.repeatNotice')}</Text>
           </View>
         </View>
@@ -172,7 +175,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
       renderGraphic: () => (
         <View style={styles.premiumGraphicContainer}>
           <View style={styles.premiumBadge}>
-            <Ionicons name="diamond" size={12} color="#9E6B24" />
+            <Ionicons name="diamond" size={12} color={colors.warningText} />
             <Text style={styles.premiumBadgeText} numberOfLines={1}>
               {t('tutorial.step4.badge')}
             </Text>
@@ -180,8 +183,8 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
 
           <View style={styles.premiumList}>
             <View style={styles.premiumFeatureRow}>
-              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#FDF1EC' }]}>
-                <Ionicons name="sparkles" size={15} color={COLORS.primary} />
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="sparkles" size={15} color={colors.primary} />
               </View>
               <View style={styles.premiumFeatureTextBox}>
                 <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
@@ -194,8 +197,8 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.premiumFeatureRow}>
-              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#FDF7EC' }]}>
-                <Ionicons name="create-outline" size={15} color="#9E6B24" />
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: colors.warningBg }]}>
+                <Ionicons name="create-outline" size={15} color={colors.warningText} />
               </View>
               <View style={styles.premiumFeatureTextBox}>
                 <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
@@ -208,8 +211,8 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.premiumFeatureRow}>
-              <View style={[styles.premiumFeatureIcon, { backgroundColor: '#EFF6F1' }]}>
-                <Ionicons name="calendar-outline" size={15} color="#4A7C59" />
+              <View style={[styles.premiumFeatureIcon, { backgroundColor: colors.successBg }]}>
+                <Ionicons name="calendar-outline" size={15} color={colors.directions.UP.color} />
               </View>
               <View style={styles.premiumFeatureTextBox}>
                 <Text style={styles.premiumFeatureTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
@@ -263,7 +266,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
         <View
           style={[
             styles.container,
-            SHADOWS.cardFloating,
+            shadows.cardFloating,
             { width: Math.min(screenWidth - 36, 388) },
           ]}
         >
@@ -330,21 +333,22 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ visible, onClose }
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(30, 24, 20, 0.55)',
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(30, 24, 20, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 18,
   },
   container: {
     maxHeight: '90%',
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -362,11 +366,11 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 22,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   dotInactive: {
     width: 6,
-    backgroundColor: '#E2D7CC',
+    backgroundColor: isDark ? colors.border : '#E2D7CC',
   },
   skipButton: {
     paddingVertical: 4,
@@ -375,7 +379,7 @@ const styles = StyleSheet.create({
   skipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   content: {
@@ -384,14 +388,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17.5,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 25,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 16,
@@ -399,10 +403,10 @@ const styles = StyleSheet.create({
   graphicArea: {
     width: '100%',
     minHeight: 184,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 14,
@@ -411,7 +415,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 13,
-    color: COLORS.text,
+    color: colors.text,
     textAlign: 'center',
     lineHeight: 21,
     paddingHorizontal: 4,
@@ -434,12 +438,12 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 13,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
     lineHeight: 19,
   },
   nextButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -481,7 +485,7 @@ const styles = StyleSheet.create({
   diagramSlotText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 15,
     flexShrink: 1,
     textAlign: 'center',
@@ -496,10 +500,10 @@ const styles = StyleSheet.create({
   diagramCenterCard: {
     width: 114,
     minHeight: 84,
-    backgroundColor: COLORS.darkCard,
+    backgroundColor: colors.darkCard,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: COLORS.darkCardBorder,
+    borderColor: colors.darkCardBorder,
     flexShrink: 0,
   },
   diagramCardInner: {
@@ -510,7 +514,7 @@ const styles = StyleSheet.create({
   diagramCardAccent: {
     height: 3,
     width: '100%',
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   diagramCardBody: {
     flex: 1,
@@ -530,13 +534,13 @@ const styles = StyleSheet.create({
   diagramCategoryText: {
     fontSize: 8.5,
     fontWeight: '700',
-    color: COLORS.secondary,
+    color: colors.secondary,
     lineHeight: 12,
   },
   diagramCardTitle: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.darkCardText,
+    color: colors.darkCardText,
     lineHeight: 16,
   },
   diagramSwipeHint: {
@@ -551,7 +555,7 @@ const styles = StyleSheet.create({
   },
   diagramSwipeText: {
     fontSize: 8.5,
-    color: COLORS.darkCardMuted,
+    color: colors.darkCardMuted,
     fontWeight: '600',
     lineHeight: 12,
   },
@@ -564,7 +568,7 @@ const styles = StyleSheet.create({
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -585,19 +589,19 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginBottom: 4,
     maxWidth: '100%',
   },
   secretAvatarText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 16,
   },
   secretStatusText: {
     fontSize: 10.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
     textAlign: 'center',
     lineHeight: 15,
@@ -611,9 +615,9 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: '#F2F7F4',
+    backgroundColor: colors.successBg,
     borderWidth: 3,
-    borderColor: COLORS.directions.UP.color,
+    borderColor: colors.directions.UP.color,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -622,11 +626,11 @@ const styles = StyleSheet.create({
   matchCirclePercent: {
     fontSize: 18,
     fontWeight: '900',
-    color: COLORS.directions.UP.color,
+    color: colors.directions.UP.color,
   },
   matchCircleSub: {
     fontSize: 9.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '700',
     lineHeight: 14,
   },
@@ -634,18 +638,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     maxWidth: '100%',
   },
   repeatNoticeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: colors.primaryDark,
     flexShrink: 1,
     lineHeight: 17,
   },
@@ -658,9 +662,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FDF7EC',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#EAD7B7',
+    borderColor: colors.warningBorder,
     paddingVertical: 4,
     paddingHorizontal: 10,
     borderRadius: 999,
@@ -668,7 +672,7 @@ const styles = StyleSheet.create({
   premiumBadgeText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#9E6B24',
+    color: colors.warningText,
     lineHeight: 15,
   },
   premiumList: {
@@ -679,10 +683,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingVertical: 7,
     paddingHorizontal: 10,
   },
@@ -701,12 +705,12 @@ const styles = StyleSheet.create({
   premiumFeatureTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     lineHeight: 17,
   },
   premiumFeatureSub: {
     fontSize: 10.5,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     lineHeight: 14.5,
   },
-});
+  });
