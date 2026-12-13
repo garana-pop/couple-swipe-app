@@ -13,7 +13,11 @@ import { useAuthPair, useDailyQuiz, useHistory } from '../context/DomainContexts
 import { AppLockProvider, useAppLock } from '../context/AppLockContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AppLockOverlay } from '../components/AppLockOverlay';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { syncKotaeaiAndroidWidget } from '../lib/widgetSync';
+import { initSentryIfConfigured } from '../lib/sentry';
+
+initSentryIfConfigured();
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -339,17 +343,19 @@ export default function RootLayout() {
   });
 
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <SafeAreaProvider>
-        <ThemeProvider>
-          <AppLockProvider>
-            <AppContextProvider>
-              <RootNavigatorShell />
-            </AppContextProvider>
-          </AppLockProvider>
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <AppErrorBoundary>
+      <GestureHandlerRootView style={styles.root}>
+        <SafeAreaProvider>
+          <ThemeProvider>
+            <AppLockProvider>
+              <AppContextProvider>
+                <RootNavigatorShell />
+              </AppContextProvider>
+            </AppLockProvider>
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </AppErrorBoundary>
   );
 }
 

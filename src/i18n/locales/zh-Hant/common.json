@@ -648,6 +648,17 @@
       "enableFailed": "未能完成身分驗證，無法開啟應用程式鎖。",
       "disableFailed": "未能完成身分驗證，無法關閉應用程式鎖。",
       "lockoutError": "驗證失敗次數過多，請稍後再試或使用裝置密碼解鎖。"
+    },
+    "feedback": {
+      "title": "意見回饋與問題回報",
+      "subtitle": "透過電子郵件傳送建議或異常回報",
+      "mailSubject": "[Kotaeai] 意見回饋 / 問題回報 (v{{version}})",
+      "mailBody": "【回饋或問題說明】\n（請在此填寫內容）\n\n---\nApp 版本: {{version}}\n系統: {{platform}} {{osVersion}}\n語言: {{locale}}",
+      "fallbackTitle": "無法開啟郵件應用程式",
+      "fallbackBody": "請透過以下支援電子郵件聯絡我們：\n\n{{email}}",
+      "copyEmailBtn": "複製電子郵件",
+      "copiedTitle": "已複製",
+      "copiedBody": "已複製支援電子郵件（{{email}}）。"
     }
   },
   "aiReport": {
@@ -1079,5 +1090,11 @@
       "bothCompletedTitle": "今日結果已揭曉",
       "bothCompletedSub": "點擊查看默契結果"
     }
+  },
+  "errorBoundary": {
+    "title": "畫面顯示時發生問題",
+    "body": "很抱歉造成不便，這可能是暫時性的錯誤。請再試一次或返回首頁。",
+    "retryBtn": "再試一次",
+    "homeBtn": "返回首頁"
   }
 }

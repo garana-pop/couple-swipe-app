@@ -648,6 +648,17 @@
       "enableFailed": "未完成身份验证，无法开启应用锁。",
       "disableFailed": "未完成身份验证，无法关闭应用锁。",
       "lockoutError": "验证失败次数过多，请稍后再试，或使用设备锁屏密码解锁。"
+    },
+    "feedback": {
+      "title": "意见反馈与问题报告",
+      "subtitle": "通过邮件发送建议或异常反馈",
+      "mailSubject": "[Kotaeai] 意见反馈 / 问题报告 (v{{version}})",
+      "mailBody": "【反馈或问题描述】\n（请在此填写内容）\n\n---\n应用版本: {{version}}\n系统: {{platform}} {{osVersion}}\n语言: {{locale}}",
+      "fallbackTitle": "无法打开邮件应用",
+      "fallbackBody": "请通过以下支持邮箱联系我们：\n\n{{email}}",
+      "copyEmailBtn": "复制邮箱地址",
+      "copiedTitle": "已复制",
+      "copiedBody": "已复制支持邮箱（{{email}}）。"
     }
   },
   "aiReport": {
@@ -1079,5 +1090,11 @@
       "bothCompletedTitle": "今日结果已揭晓",
       "bothCompletedSub": "点击查看默契结果"
     }
+  },
+  "errorBoundary": {
+    "title": "页面显示时遇到问题",
+    "body": "非常抱歉，可能是临时性错误。请重试或返回首页。",
+    "retryBtn": "重试",
+    "homeBtn": "返回首页"
   }
 }

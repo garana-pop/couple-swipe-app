@@ -681,6 +681,17 @@
       "enableFailed": "Impossible d’activer le verrouillage car la vérification n’a pas abouti.",
       "disableFailed": "Impossible de désactiver le verrouillage car la vérification n’a pas abouti.",
       "lockoutError": "Trop de tentatives échouées. Patiente un instant ou déverrouille avec le code de ton appareil avant de réessayer."
+    },
+    "feedback": {
+      "title": "Avis et signalement de bug",
+      "subtitle": "Envoyer une suggestion ou un problème par e-mail",
+      "mailSubject": "[Kotaeai] Avis / Signalement de bug (v{{version}})",
+      "mailBody": "[Votre message ou problème]\n(Décrivez-le ici)\n\n---\nVersion : {{version}}\nOS : {{platform}} {{osVersion}}\nLangue : {{locale}}",
+      "fallbackTitle": "Impossible d'ouvrir l'application e-mail",
+      "fallbackBody": "Veuillez nous contacter à l'adresse ci-dessous :\n\n{{email}}",
+      "copyEmailBtn": "Copier l'adresse",
+      "copiedTitle": "Copié",
+      "copiedBody": "Adresse de support copiée ({{email}})."
     }
   },
   "aiReport": {
@@ -1116,5 +1127,11 @@
       "bothCompletedTitle": "Résultats du jour prêts",
       "bothCompletedSub": "Appuyez pour comparer vos choix"
     }
+  },
+  "errorBoundary": {
+    "title": "Une erreur est survenue",
+    "body": "Un problème inattendu s'est produit lors de l'affichage. Veuillez réessayer ou revenir à l'accueil.",
+    "retryBtn": "Réessayer",
+    "homeBtn": "Retour à l'accueil"
   }
 }

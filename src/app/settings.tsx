@@ -22,6 +22,7 @@ import { getCurrentLocale } from '../i18n';
 import { formatTimeHHMM } from '../i18n/format';
 import { showAlert, showConfirm } from '../lib/alert';
 import { suppressNextAppLockReturn } from '../lib/appLock';
+import { openFeedbackEmail } from '../lib/feedback';
 import { getLegalUrls, getStoreName, openExternalLink } from '../lib/links';
 
 type SettingsSectionKey =
@@ -718,6 +719,31 @@ export default function SettingsScreen() {
             )}
           </View>
         )}
+      </View>
+
+      {/* 3.5. ご意見・不具合の報告 */}
+      <View style={[styles.card, shadows.cardSmall]}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          onPress={() => void openFeedbackEmail()}
+        >
+          <View style={styles.cardHeaderLeft}>
+            <View style={[styles.iconBox, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="mail-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.cardHeaderTexts}>
+              <Text style={styles.cardTitle}>{t('settings.feedback.title')}</Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {t('settings.feedback.subtitle')}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerRightGroup}>
+            <Ionicons name="open-outline" size={16} color={colors.textMuted} />
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* 4. 規約・プライバシーポリシー・解約案内 */}

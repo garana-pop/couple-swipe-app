@@ -681,6 +681,17 @@
       "enableFailed": "Could not enable App Lock because verification did not complete.",
       "disableFailed": "Could not turn off App Lock because verification did not complete.",
       "lockoutError": "Too many failed attempts. Please wait a moment or unlock with your device passcode and try again."
+    },
+    "feedback": {
+      "title": "Feedback & Bug Report",
+      "subtitle": "Send suggestions or issues by email",
+      "mailSubject": "[Kotaeai] Feedback / Bug Report (v{{version}})",
+      "mailBody": "[Your feedback or issue]\n(Please describe here)\n\n---\nApp version: {{version}}\nOS: {{platform}} {{osVersion}}\nLanguage: {{locale}}",
+      "fallbackTitle": "Could not open email app",
+      "fallbackBody": "Please contact us at the support email address below:\n\n{{email}}",
+      "copyEmailBtn": "Copy email address",
+      "copiedTitle": "Copied",
+      "copiedBody": "Copied support email ({{email}}) to clipboard."
     }
   },
   "aiReport": {
@@ -1116,5 +1127,11 @@
       "bothCompletedTitle": "Today's results are ready",
       "bothCompletedSub": "Tap to see how you matched"
     }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "body": "We hit an unexpected issue while displaying this screen. Please try again or return to Home.",
+    "retryBtn": "Try Again",
+    "homeBtn": "Back to Home"
   }
 }

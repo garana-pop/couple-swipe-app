@@ -1,17 +1,17 @@
 # 運用・コスト管理ガイド（Kotaeai）
 
-最終更新: 2026-11-22  
+最終更新: 2026-12-13  
 対象 Supabase プロジェクト: `couple-swipe-app` (`zfnbyxntyxgmoebvvifu` / 東京リージョン `ap-northeast-1`)
 
 ---
 
 ## 1. 追加質問の配信手順（アプリ更新不要・低 egress）
 
-アプリには **120問（`q1`〜`q120`）** が同梱されています。アプリをストア更新せずに質問を追加したい場合のみ、Supabase の `public.extra_questions` テーブルへ登録します。
+アプリには **180問（`q1`〜`q180`・全8言語対応）** が同梱されています（`supabase/migrations/20261208000000_expand_bundled_questions_180.sql` および `supabase/functions/generate-ai-report/bundledQuestions.ts` と同期）。アプリをストア更新せずに公式質問を追加したい場合のみ、Supabase の `public.extra_questions` テーブルへ登録します。
 
 - アプリは通常 **24時間に1回だけ** `get_extra_questions_since` で差分同期します（追加が無ければ空配列のみ返却されるため egress をほぼ消費しません）。
 - パートナー側で新しい追加質問が出題された場合、未同期端末でも未知の質問IDを検知して自動補完します。
-- ID は同梱質問（`q1`〜`q120`）と衝突しないよう **`x1`, `x2`, ...** などの接頭辞を推奨します。
+- ID は同梱質問（`q1`〜`q180`）と衝突しないよう **`x1`, `x2`, ...** などの接頭辞を推奨します。
 
 ### 新しい質問を追加する SQL 例
 Supabase ダッシュボードの [SQL Editor](https://supabase.com/dashboard/project/zfnbyxntyxgmoebvvifu/sql/new) で実行します：
@@ -56,7 +56,7 @@ DB 容量（無料枠 500MB）を守るため、Supabase の `pg_cron` で以下
 
 - **ジョブ名**: `cleanup-inactive-pairs-weekly`
 - **実行スケジュール**: `0 18 * * 0`（毎週月曜 03:00 JST / 日曜 18:00 UTC）
-- **実行内容**: `select public.cleanup_inactive_pairs(180);`（180日以上アクティブでないペアと紐づく `pair_members` / `daily_sets` / `answers` をカスケード削除）
+- **実行内容**: `select public.cleanup_inactive_pairs(180);`（180日以上アクティブでないペアと紐づく `pair_members` / `daily_sets` / `answers` / `pair_custom_questions` 等をカスケード削除）
 
 ### 稼働確認クエリ
 ```sql
@@ -77,21 +77,19 @@ limit 10;
 ## 3. 無料プランの「7日間非アクティブによる一時停止」対策
 
 Supabase 無料プランでは **7日間 API アクセスがないとプロジェクトが自動一時停止** されます。  
-リリース初期や開発休止期間中の停止を防ぐため、GitHub Actions ワークフロー [.github/workflows/supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) を用意しています（5日ごとに軽量なヘルスチェックを実行）。
+リリース初期や開発休止期間中の停止を防ぐため、GitHub Actions ワークフロー [.github/workflows/supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) を用意しています（5日ごとに軽量なヘルスチェックを実行・稼働確認済み）。
 
-### 有効化手順（GitHub リポジトリ設定）
-GitHub リポジトリの **Settings > Secrets and variables > Actions > New repository secret** で以下 2 つを登録します：
-
-| Secret 名 | 値 |
+### 登録済み GitHub Actions Secrets
+| Secret 名 | 用途 |
 |---|---|
 | `SUPABASE_URL` | `https://zfnbyxntyxgmoebvvifu.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable key（`sb_publishable_...`） |
 
-※登録後、GitHub の **Actions > Supabase Keepalive > Run workflow** で手動テストできます。
+※GitHub の **Actions > Supabase Keepalive > Run workflow** からいつでも手動テストできます。
 
 ---
 
-## 4. 無料プラン使用量の定期確認手順（月1回推奨）
+## 4. 無料プラン使用量の定期確認手順（月1回推奨・`T-017`）
 
 ### 無料枠の上限目安
 | 指標 | 無料枠上限 | 注意ライン（要検討） | 確認先 |
@@ -101,7 +99,15 @@ GitHub リポジトリの **Settings > Secrets and variables > Actions > New rep
 | MAU（月間アクティブユーザー） | 50,000 | 35,000 (70%) | 同上 |
 | Realtime 同時接続 | 200 | 140 | 同上（現在はポーリングのため未使用） |
 
-### DB サイズ・行数・アクティブペア確認 SQL
+### 初回ベースライン点検記録（2026-12-13・本番一般公開前）
+- **DB 容量**: **14 MB** / 500 MB（2.8%・十分余裕あり）
+- **主要テーブル概算行数**: `answers` 105行 (136 kB) / `daily_sets` 58行 (64 kB) / `profiles` 66行 (64 kB) / `pairs` 23行 (96 kB) / `pair_custom_questions` 4行 / `pair_custom_answers` 7行 / `ugc_reports` 0行
+- **ペア＆ユーザー数**: 総ペア数 23（直近7日アクティブ 7 / 直近30日 23 / 180日超非アクティブ 0）、Auth ユーザー数 68
+- **`pg_cron`**: `cleanup-inactive-pairs-weekly` 有効（直近 11/22・11/29・12/06 すべて `succeeded`）
+- **GitHub Actions**: `CI` / `Supabase Keepalive` / `Supabase Weekly Encrypted Backup` / `Deploy Legal Pages` すべて `success`
+- **Security Advisor**: ERROR 0件（意図された設計の WARN/INFO のみ）
+
+### DB サイズ・行数・アクティブペア・UGC通報確認 SQL
 ```sql
 -- データベース全体サイズ（上限 500MB）
 select pg_size_pretty(pg_database_size(current_database())) as total_db_size;
@@ -122,36 +128,37 @@ select
   count(*) filter (where last_active_at >= now() - interval '30 days') as active_30d,
   count(*) filter (where last_active_at < now() - interval '180 days') as inactive_over_180d
 from public.pairs;
+
+-- カスタム質問の UGC 通報件数（直近30日・要確認）
+select count(*) as reports_30d
+from public.ugc_reports
+where created_at >= now() - interval '30 days';
 ```
 
 ### Pro プラン移行の判断基準
 - 上記の **注意ライン（70%）** を継続的に超え始めたとき
-- 有料ユーザー（AI 相性レポート課金）の月間売上が Pro プラン費用（$25/月）を上回り、自動日次バックアップや無停止運用を優先したいとき
+- 有料ユーザー（ふたりプレミアム課金）の月間売上が Pro プラン費用（$25/月）を上回り、自動日次バックアップや無停止運用を優先したいとき
 - **Pro プラン移行後の注意**: Supabase Pro には自動日次バックアップが含まれるため、Egress 節約のため GitHub Actions の週次 `pg_dump`（`.github/workflows/supabase-backup.yml`）は必要に応じて停止または月次へ頻度を下げてください。
 
-### 外部サービスの安全ガード（赤字・不正利用防止）
-1. **Google AI Studio / GCP 予算上限**: `GEMINI_API_KEY` に紐づく請求アカウントに月間予算アラート・上限を設定してください。
-2. **Expo Push Enhanced Security**: Expo ダッシュボードで有効化し、Supabase Edge Functions Secrets に `EXPO_ACCESS_TOKEN` を設定してください。
-3. **Firebase API キー制限**: Google Cloud Console で `google-services.json` の API キーに対し Android パッケージ名（`com.garanapop.coupleswipeapp`）＋リリース署名 SHA-1 の制限を設定してください。
-4. **本番公開時の RevenueCat Sandbox 遮断**: クローズドテスト終了後、本番公開時に Supabase Edge Functions Secrets へ `REJECT_SANDBOX_WEBHOOKS=true` を設定してください（テスト中は未設定または `false` で可）。
-5. **Supabase Auth 匿名サインイン保護**: Supabase ダッシュボード（Authentication > Rate Limits / Attack Protection）で匿名サインインの IP レート制限および必要に応じて CAPTCHA 保護を有効化してください。
-6. **マイグレーション / Edge Functions 反映手順**:
-   - SQL マイグレーション適用: `supabase/migrations/20261202000000_security_hardening.sql` → `20261202000001_scale_query_optimization.sql` → `20261205000000_security_hardening_v2.sql` の順に適用（※`join_pair` の試行回数制限修正に伴い、クライアント `v1.0.2` と同時に適用推奨）
-   - Edge Functions デプロイ: `generate-ai-report`（同梱 `bundledQuestions.ts` 含む）, `revenuecat-webhook`, `sync-subscription`, `notify-partner-answered` を `supabase/config.toml` に従って再デプロイ
+### 外部サービスの安全ガード（設定済み・維持確認）
+1. **Google AI Studio / GCP 予算上限**: `GEMINI_API_KEY` に紐づく請求アカウントの月間予算アラート・上限を維持。
+2. **Expo Push Enhanced Security**: 有効化済み（Supabase Secrets に `EXPO_ACCESS_TOKEN` 登録済み）。
+3. **Firebase API キー制限**: Google Cloud Console で Android パッケージ名（`com.garanapop.coupleswipeapp`）＋署名 SHA-1 制限を設定済み。
+4. **RevenueCat Sandbox Webhook 遮断**: 本番 Supabase Secrets に `REJECT_SANDBOX_WEBHOOKS=true` を設定済み。
+5. **Edge Functions CORS 厳格化**: `generate-ai-report` / `notify-partner-answered` / `sync-subscription` に `ALLOWED_CORS_ORIGINS`（デフォルト `https://garana-pop.github.io`）を適用済み。
+6. **Supabase Auth 匿名サインイン保護**: Redirect URLs 登録および匿名サインイン IP レート制限を設定済み。
 
 ---
 
 ## 5. 定期バックアップとリストア手順
 
-Supabase 無料プランには自動日次バックアップが無いため、暗号化バックアップ用の GitHub Actions ワークフロー [.github/workflows/supabase-backup.yml](../.github/workflows/supabase-backup.yml)（毎週月曜 04:00 JST 実行・30日保持）を用意しています。
+Supabase 無料プランには自動日次バックアップが無いため、暗号化バックアップ用の GitHub Actions ワークフロー [.github/workflows/supabase-backup.yml](../.github/workflows/supabase-backup.yml)（毎週月曜 04:00 JST 実行・30日保持）を運用しています。
 
-### 自動バックアップの有効化手順
-GitHub の **Settings > Secrets and variables > Actions** で以下 2 つを登録します：
-
+### 登録済み Secrets
 | Secret 名 | 値 |
 |---|---|
-| `SUPABASE_DB_URL` | Supabase ダッシュボードの **Connect > Session pooler**（IPv4 対応 URI、`postgresql://postgres.zfnbyxntyxgmoebvvifu:[PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres`） |
-| `BACKUP_PASSPHRASE` | 任意の強力な暗号化パスフレーズ（公開リポジトリでも中身が読めないよう AES256 暗号化します。パスワードマネージャー等に控えてください） |
+| `SUPABASE_DB_URL` | Supabase ダッシュボードの **Connect > Session pooler**（IPv4 対応 URI） |
+| `BACKUP_PASSPHRASE` | AES256 暗号化パスフレーズ（公開リポジトリでも中身が読めないよう暗号化） |
 
 ### 手動リストア手順
 GitHub Actions の Artifact から `.sql.gz.gpg` をダウンロードしたあと、ローカルで復号して復元します：
@@ -163,3 +170,25 @@ gpg --decrypt couple-swipe-public-YYYYMMDD-HHMMSS.sql.gz.gpg | gunzip > backup.s
 # 2. 復元先 DB に流し込み（本番へ直接流す前に必ずテスト用 DB で確認すること）
 psql "$SUPABASE_DB_URL" -f backup.sql
 ```
+
+---
+
+## 6. クラッシュ監視（Sentry 無料枠）の有効化手順
+
+アプリには `AppErrorBoundary` とプライバシー配慮済み Sentry 連携（[src/lib/sentry.ts](../src/lib/sentry.ts)・[plugins/withSafeSentry.js](../plugins/withSafeSentry.js)）を組み込んでいます。`EXPO_PUBLIC_SENTRY_DSN` が未設定のときは外部送信を行いません。
+
+1. Sentry（Developer 無料プラン: 月 5,000 エラーまで無料）で React Native プロジェクトを作成し、**DSN** を取得
+2. EAS 環境変数へ登録（本番ビルドで自動有効化・`sendDefaultPii: false`・回答やメールは一切非送信）：
+   ```bash
+   npx eas-cli@latest env:create --name EXPO_PUBLIC_SENTRY_DSN --value "https://<key>@<org>.ingest.sentry.io/<project_id>" --visibility plaintext --environment production
+   ```
+3. （任意）スタックトレースを自動ソースマップ復元したい場合は、`SENTRY_ORG`・`SENTRY_PROJECT`・`SENTRY_AUTH_TOKEN` も EAS の `production` 環境変数へ登録すると、ビルド時に自動でソースマップがアップロードされます（未登録でもビルドは失敗しません）。
+
+---
+
+## 7. Android App Links（`.well-known/assetlinks.json`）の保守
+
+招待 URL（`https://garana-pop.github.io/couple-swipe-app/?code=...`）を OS 標準カメラやメッセージアプリからタップした際に、ブラウザを経由せず直接 Kotaeai アプリを起動するため、ルートドメイン専用リポジトリ [`garana-pop/garana-pop.github.io`](https://github.com/garana-pop/garana-pop.github.io) で `https://garana-pop.github.io/.well-known/assetlinks.json` を配信しています。
+
+- EAS アップロード鍵の SHA-256 は登録済みです。
+- **Google Play ストア経由の本番アプリでも自動検証を通すため**、Google Play Console の **テストとリリース ＞ 設定 ＞ アプリの署名 ＞ アプリ署名鍵証明書（SHA-256）** をコピーし、`garana-pop/garana-pop.github.io` の `.well-known/assetlinks.json` 内 `sha256_cert_fingerprints` 配列へ追記してください。

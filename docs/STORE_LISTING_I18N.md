@@ -46,7 +46,7 @@ Kotaeai - 毎日3問の質問が会話のきっかけに
 カップル・夫婦など　1日3問（4択）で価値観をわかちあい、会話のタネに。「知っているつもり」を毎日少しずつ更新。積み重なった回答のAI分析も。【完全広告なし】
 ```
 
-### 詳しい説明（1168 / 4,000文字）
+### 詳しい説明（1329 / 4,000文字）
 ```text
 「知っているつもり」の相手を、毎日少しずつ、また新しく知っていく。そして会話のタネが生まれる。
 
@@ -57,17 +57,19 @@ Kotaeai（コタエアイ）は、カップル・同棲中・夫婦・パート�
 ・毎日0時に3問だけ届く無理のないペース
 ・上下左右の4方向スワイプ（4択）で、気負わず直感で答えられる
 ・ふたりとも答え終わるまで相手の回答は秘密。だからこそ、相手の色に染まらない素直な本音に出会える
-・答え合った日々が増えるほど、ホーム画面の「ふたりの木」が静かに育ち、100日ごとに新しい木が芽吹きます
+・答え合った日々が増えるほど、ホーム画面の「ふたりの木」が静かに育ち、触れると揺れたり葉や花びらが舞ったりします（100日ごとに新しい木が芽吹きます）
+・Android ホーム画面ウィジェットに対応。連続日数や今日のステータス、木の成長をひと目で確認（アプリロック時はプライバシー保護表示）
 
 ■ ふたりの時間を邪魔しない、静かで安心なつくり
 ・完全広告なし。ポップアップやバナーに邪魔されず、ふたりだけの空間に集中
+・ライト／ダーク／OS連動のダークモード対応で、夜のリラックスタイムにも目に優しい
 ・メールアドレス登録不要で匿名スタート。QRコードや招待コードですぐにペア連携
 ・生体認証・パスコードによるアプリロック機能＆機種変更時のGoogleアカウント引き継ぎ対応
 
 ■ 時間が経つほど楽しくなる、ふたりの記録
 ・しばらくして同じ質問が再び届いたとき、「前の自分たち」との変化を比べられる
-・「回答カレンダー」で、ふたりが向き合ってきた日々をひと目で確認
-・プライバシーに配慮したカードで、その日の答え合わせをそっとシェア
+・「回答カレンダー」や「月間・年間リキャップ（まとめカード）」で、ふたりが向き合ってきた歩みを振り返れる
+・プライバシーに配慮したカードで、その日の答え合わせやリキャップをそっとシェア
 
 ■ ふたりプレミアムプラン（任意・定期購入）
 どちらか1人の加入で、パートナーも追加料金なしで一緒に使えます。
@@ -84,11 +86,12 @@ Kotaeai（コタエアイ）は、カップル・同棲中・夫婦・パート�
 ※AI分析レポートはコミュニケーション支援・エンターテインメントを目的とした参考情報です。
 ```
 
-### リリースノート / What's new（132 / 500文字）
+### リリースノート / What's new（207 / 500文字）
 ```text
-・日本語に加え、英語・フランス語・韓国語・ロシア語・タイ語・中国語（簡体字／繁体字）の計8言語に対応しています。
-・ホーム画面で育つ「ふたりの木」、QRコードでのペア連携、生体認証対応のアプリロックを追加しました。
-・完全広告なしで、毎日の3問を静かに楽しめます。
+・Android ホーム画面ウィジェットに対応しました（今日のステータス・連続日数・ふたりの木の成長をひと目で確認）。
+・月間／年間リキャップ（まとめカード）機能と、ライト／ダーク／OS連動のダークモードを追加しました。
+・ホーム画面の「ふたりの木」の成長進捗表示と、タッチで揺れる・葉が舞う演出を追加しました。
+・QRコードペア連携、生体認証アプリロック、完全広告なし、全8言語対応を引き続きご利用いただけます。
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -119,7 +122,7 @@ Kotaeai - 3 Daily Questions
 3 daily 4-choice questions for couples. Spark talks, get closer & AI. Ad-free.
 ```
 
-### 詳しい説明（2535 / 4,000文字）
+### 詳しい説明（2774 / 4,000文字）
 ```text
 Get to know the person you thought you knew—a little more each day, sparking fresh conversations along the way.
 
@@ -130,17 +133,19 @@ Laugh when you pick the same answer, or discover a surprising new side of each o
 • 3 fresh questions delivered every day at midnight—an effortless daily pace
 • Intuitive 4-way swipe (up, down, left, right) makes sharing your honest take easy
 • Answers stay secret until both partners finish, so you always hear each other's true thoughts
-• Watch your Couple Tree quietly grow on the home screen as you answer together, sprouting a new tree every 100 days
+• Watch your Couple Tree quietly grow on Home—tap to see it sway and drop seasonal leaves, sprouting a new tree every 100 days
+• Android Home Screen Widget shows today's status, streak, and tree growth at a glance (with automatic privacy masking when App Lock is on)
 
 ■ Quiet, Private, and Completely Ad-Free
 • 100% ad-free—no pop-ups or banners interrupting your time together
+• Light, Dark, and System theme support for comfortable evening reading
 • Start anonymously with no email required; pair instantly via QR code or invite code
 • Biometric/passcode App Lock and optional Google sign-in backup for device transfers
 
 ■ A Shared Story That Gets Richer Over Time
 • When a question returns later, compare how your views have evolved since last time
-• See every day you showed up for each other on the Answer Calendar
-• Share your daily match with privacy-friendly share cards
+• Look back with the Answer Calendar and Monthly/Yearly Recap summary cards
+• Share your daily match or recap with privacy-friendly share cards
 
 ■ Duo Premium (Optional Auto-Renewing Subscription)
 Only one partner needs to subscribe—your partner enjoys every Premium feature at no extra cost.
@@ -157,11 +162,12 @@ Only one partner needs to subscribe—your partner enjoys every Premium feature 
 *AI Insights Reports are intended for conversation support and entertainment.
 ```
 
-### リリースノート / What's new（283 / 500文字）
+### リリースノート / What's new（333 / 500文字）
 ```text
-• Full 8-language support: English, Japanese, French, Korean, Russian, Thai, Simplified Chinese, and Traditional Chinese.
-• Added the growing Couple Tree on Home, instant QR code pairing, and biometric App Lock.
-• Always 100% ad-free so you can enjoy your 3 daily questions in peace.
+• Added Android Home Screen Widget for today's status, streak, and Couple Tree progress.
+• Added Monthly & Yearly Recap summary cards and full Dark Mode (Light / Dark / System).
+• Added Couple Tree growth progress & gentle touch sway/falling-leaf animations.
+• Still 100% ad-free with QR pairing, biometric App Lock, and 8 languages.
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -192,7 +198,7 @@ Kotaeai - 3 questions par jour
 3 questions/jour en couple pour mieux se connaître, discuter et analyser par IA.
 ```
 
-### 詳しい説明（2687 / 4,000文字）
+### 詳しい説明（2974 / 4,000文字）
 ```text
 Redécouvrir chaque jour celui ou celle qu'on croyait déjà connaître — et faire naître de vraies discussions.
 
@@ -203,17 +209,19 @@ Rire ensemble quand vos réponses se rejoignent ou découvrir une facette inatte
 • 3 nouvelles questions variées livrées chaque jour à minuit à un rythme doux
 • Un swipe intuitif dans 4 directions (haut, bas, gauche, droite) pour répondre spontanément
 • Les réponses restent secrètes jusqu'à ce que vous ayez fini tous les deux, pour des avis 100 % sincères
-• Plus vous répondez ensemble, plus « l'arbre du duo » grandit sur l'accueil, avec un nouvel arbre tous les 100 jours
+• « L'arbre du duo » grandit sur l'accueil, frémit au toucher en laissant tomber feuilles ou pétales, et fait naître un nouvel arbre tous les 100 jours
+• Widget d'écran d'accueil Android : suivez votre statut du jour, votre série et votre arbre d'un coup d'œil (masqué si le verrouillage est actif)
 
 ■ Un espace calme, privé et sans aucune publicité
 • 100 % sans publicité : aucun pop-up ni bannière pour interrompre votre bulle à deux
+• Mode sombre complet (Clair / Sombre / Système) pour un confort visuel le soir
 • Démarrage anonyme sans e-mail, association instantanée par QR code ou code d'invitation
 • Verrouillage par biométrie/code et sauvegarde Google en option lors d'un changement de téléphone
 
 ■ Des souvenirs qui s'enrichissent avec le temps
 • Lorsqu'une question revient plus tard, comparez l'évolution de vos réponses par rapport au passé
-• Retrouvez en un coup d'œil tous les jours partagés sur le calendrier de réponses
-• Partagez votre moment du jour avec une carte respectueuse de votre vie privée
+• Revivez votre parcours grâce au calendrier de réponses et aux cartes Récap mensuel / annuel
+• Partagez votre moment du jour ou votre récap avec une carte respectueuse de votre vie privée
 
 ■ Duo Premium (abonnement optionnel)
 Un seul abonnement suffit : votre partenaire profite de toutes les fonctions Premium sans frais supplémentaires.
@@ -230,11 +238,12 @@ Un seul abonnement suffit : votre partenaire profite de toutes les fonctions Pre
 *Les rapports d'analyse IA sont destinés à enrichir le dialogue et au divertissement.
 ```
 
-### リリースノート / What's new（293 / 500文字）
+### リリースノート / What's new（345 / 500文字）
 ```text
-• Prise en charge complète de 8 langues : français, anglais, japonais, coréen, russe, thaï, chinois simplifié et traditionnel.
-• « Arbre du duo » évolutif sur l'accueil, association par QR code et verrouillage biométrique.
-• Toujours 100 % sans publicité pour savourer vos 3 questions du jour.
+• Nouveau widget d'écran d'accueil Android (statut du jour, série et arbre du duo).
+• Ajout des cartes Récap mensuel/annuel et du mode sombre complet (Clair / Sombre / Système).
+• Progression de l'arbre du duo et animations douces au toucher (feuilles qui tombent).
+• Toujours 100 % sans pub, avec QR code, verrouillage biométrique et 8 langues.
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -265,7 +274,7 @@ Kotaeai - 매일 3문항이 대화의 시작
 커플·부부 하루 3문항(4지선다)으로 가치관을 나누고 대화의 씨앗을. 매일 조금씩 서로를 새롭게 알아가며 AI 분석까지. [완전 광고 없음]
 ```
 
-### 詳しい説明（1232 / 4,000文字）
+### 詳しい説明（1382 / 4,000文字）
 ```text
 ‘잘 안다고 생각했던’ 상대를 매일 조금씩, 다시 새롭게 알아가는 시간. 그리고 자연스럽게 피어나는 대화의 씨앗.
 
@@ -276,17 +285,19 @@ Kotaeai는 커플·동거 중·부부·파트너가 하루 3문항(4지선다)�
 • 매일 0시에 딱 3문항만 도착하는 부담 없는 페이스
 • 상하좌우 4방향 스와이프(4지선다)로 고민 없이 직관적으로 답변
 • 둘 다 답을 마칠 때까지 상대의 답은 비밀. 눈치 보지 않고 솔직한 본심을 만날 수 있어요
-• 함께 답한 날이 늘어날수록 홈 화면의 ‘두 사람의 나무’가 조용히 자라며, 100일마다 새 나무가 싹틉니다
+• 함께 답한 날이 늘어날수록 홈 화면의 ‘두 사람의 나무’가 자라며, 터치하면 살랑 흔들리고 잎이 흩날려요 (100일마다 새 나무가 싹틉니다)
+• Android 홈 화면 위젯 지원: 오늘의 상태·연속 일수·나무 성장을 한눈에 확인 (앱 잠금 시 프라이버시 자동 보호)
 
 ■ 둘만의 시간을 방해하지 않는 조용하고 안전한 설계
 • 완전 광고 없음. 팝업이나 배너 방해 없이 오직 두 사람의 공간에 집중
+• 라이트·다크·시스템 연동 다크 모드 지원으로 밤에도 눈이 편안해요
 • 이메일 없이 익명으로 바로 시작, QR코드나 초대 코드로 간편하게 페어 연결
 • 생체 인증·비밀번호 앱 잠금 및 기기 변경 시 Google 계정 백업·복원 지원
 
 ■ 시간이 쌓일수록 더 즐거워지는 기록
 • 시간이 지나 같은 질문이 다시 도착했을 때, ‘예전의 우리’와 달라진 점을 비교
-• ‘답변 캘린더’로 서로 마주해 온 날들을 한눈에 확인
-• 프라이버시를 배려한 카드로 오늘의 답 맞추기를 가볍게 공유
+• ‘답변 캘린더’와 ‘월간·연간 리캡(요약 카드)’으로 함께 걸어온 날들을 한눈에 회고
+• 프라이버시를 배려한 카드로 오늘의 답 맞추기와 리캡을 가볍게 공유
 
 ■ 둘이서 프리미엄 (선택 구독)
 둘 중 한 명만 구독하면 파트너도 추가 비용 없이 함께 이용할 수 있습니다.
@@ -303,11 +314,12 @@ Kotaeai는 커플·동거 중·부부·파트너가 하루 3문항(4지선다)�
 ※ AI 분석 리포트는 커플 소통 지원 및 엔터테인먼트 목적의 참고 정보입니다.
 ```
 
-### リリースノート / What's new（150 / 500文字）
+### リリースノート / What's new（194 / 500文字）
 ```text
-• 한국어를 포함해 일본어·영어·프랑스어·러시아어·태국어·중국어(간체/번체) 총 8개 언어를 지원합니다.
-• 홈 화면에서 자라는 ‘두 사람의 나무’, QR코드 페어 연결, 생체 인증 앱 잠금을 추가했습니다.
-• 완전 광고 없이 매일 3문항을 편안하게 즐길 수 있습니다.
+• Android 홈 화면 위젯을 추가했습니다 (오늘 상태·연속 일수·두 사람의 나무 성장 한눈에 확인).
+• 월간/연간 리캡 요약 카드와 다크 모드(라이트/다크/시스템 연동)를 추가했습니다.
+• 두 사람의 나무 성장 진행도 표시와 터치 흔들림·낙엽 연출을 더했습니다.
+• 완전 광고 없음, QR 페어 연결, 생체 인증 앱 잠금, 8개 언어 지원.
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -338,7 +350,7 @@ Kotaeai - 3 вопроса для бесед
 3 вопроса в день для пар: темы для бесед, ближе каждый день и ИИ. Без рекламы.
 ```
 
-### 詳しい説明（2326 / 4,000文字）
+### 詳しい説明（2564 / 4,000文字）
 ```text
 Каждый день узнавать человека, которого, казалось бы, уже хорошо знаешь, чуть-чуть заново — и находить тёплые поводы для разговора.
 
@@ -349,17 +361,19 @@ Kotaeai — спокойное приложение для общения пар
 • По 3 новых вопроса каждый день в полночь — лёгкий и комфортный ритм
 • Интуитивный свайп в 4 стороны (вверх, вниз, влево, вправо) без лишних усилий
 • Ответы скрыты, пока не ответят оба — вы всегда видите искреннее мнение друг друга
-• С каждым днём совместных ответов на главном экране тихо растёт «дерево пары», а каждые 100 дней появляется новое дерево
+• «Дерево пары» тихо растёт на главном экране, мягко колышется и роняет листья при касании, а каждые 100 дней появляется новое дерево
+• Виджет для главного экрана Android: статус дня, серия и рост дерева с одного взгляда (скрывается при включённой блокировке)
 
 ■ Спокойное пространство без рекламы и с заботой о приватности
 • Полностью без рекламы: никаких всплывающих окон и баннеров, только вы двое
+• Поддержка тёмной темы (Светлая / Тёмная / Как в системе) для комфорта вечером
 • Анонимный старт без почты, мгновенное подключение пары по QR-коду или коду приглашения
 • Защита приложения биометрией/паролем и резервная привязка Google для переноса на новое устройство
 
 ■ История, которая со временем становится ещё интереснее
 • Когда вопрос возвращается спустя время, сравните, как изменились ваши взгляды
-• Наглядный «календарь ответов» покажет все дни, когда вы были на одной волне
-• Делитесь результатом дня с помощью приватной карточки
+• «Календарь ответов» и карточки итогов месяца и года (Recap) сохранят ваш общий путь
+• Делитесь результатом дня или итогами с помощью приватной карточки
 
 ■ Duo Premium (подписка по желанию)
 Достаточно одной подписки на пару — второй партнёр получает полный доступ без доплат.
@@ -376,11 +390,12 @@ Kotaeai — спокойное приложение для общения пар
 *ИИ-отчёты носят рекомендательный и развлекательный характер.
 ```
 
-### リリースノート / What's new（309 / 500文字）
+### リリースノート / What's new（317 / 500文字）
 ```text
-• Полная поддержка 8 языков: русский, английский, японский, французский, корейский, тайский, упрощённый и традиционный китайский.
-• Новое растущее «дерево пары» на главном экране, подключение по QR-коду и блокировка приложения по биометрии.
-• Полностью без рекламы — наслаждайтесь 3 вопросами в день спокойно.
+• Добавлен виджет для главного экрана Android (статус дня, серия и прогресс дерева пары).
+• Новые карточки итогов месяца/года (Recap) и полная поддержка тёмной темы.
+• Прогресс роста дерева пары и анимация колыхания/листопада при касании.
+• Полностью без рекламы, QR-подключение, биометрическая блокировка и 8 языков.
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -411,7 +426,7 @@ Kotaeai - คำถามวันละ 3 ข้อ
 คำถามวันละ 3 ข้อให้คู่รักรู้จักกันมากขึ้นทุกวัน ชวนคุยง่าย มีสรุป AI ไร้โฆษณา
 ```
 
-### 詳しい説明（2153 / 4,000文字）
+### 詳しい説明（2393 / 4,000文字）
 ```text
 ทำความรู้จักคนที่คุณ "คิดว่ารู้จักดีแล้ว" ให้มากขึ้นอีกนิดในทุกๆ วัน พร้อมจุดประกายบทสนทนาดีๆ ระหว่างกัน
 
@@ -422,17 +437,19 @@ Kotaeai คือแอปสื่อสารสำหรับคู่รั
 • ส่งคำถามใหม่วันละ 3 ข้อเวลาเที่ยงคืน ในจังหวะที่สบายๆ ไม่กดดัน
 • ปัด 4 ทิศทาง (ขึ้น ลง ซ้าย ขวา) ตอบตามความรู้สึกได้ทันที
 • เก็บคำตอบเป็นความลับจนกว่าจะตอบครบทั้งคู่ จึงได้เห็นความคิดที่แท้จริงของอีกฝ่ายโดยไม่เกรงใจ
-• ยิ่งตอบด้วยกันมากวัน "ต้นไม้ของสองเรา" บนหน้าแรกจะค่อยๆ เติบโต และแตกต้นใหม่ทุกๆ 100 วัน
+• "ต้นไม้ของสองเรา" บนหน้าแรกค่อยๆ เติบโต แตะแล้วไหวเบาๆ พร้อมใบไม้โปรยปราย และแตกต้นใหม่ทุกๆ 100 วัน
+• รองรับวิดเจ็ตหน้าจอโฮม Android ดูสถานะวันนี้ สถิติต่อเนื่อง และความคืบหน้าของต้นไม้ได้ทันที (ซ่อนข้อมูลอัตโนมัติเมื่อเปิดล็อกแอป)
 
 ■ พื้นที่ส่วนตัวที่สงบ ปลอดภัย และไม่มีโฆษณาเลย
 • ไม่มีโฆษณา 100% ไม่มีป๊อปอัปหรือแบนเนอร์มาคั่นเวลาของสองเรา
+• รองรับโหมดมืดเต็มรูปแบบ (สว่าง / มืด / ตามระบบ) สบายตาทุกช่วงเวลา
 • เริ่มต้นแบบไม่ระบุตัวตนได้ทันที ไม่ต้องใช้อีเมล จับคู่ทันใจด้วย QR โค้ดหรือรหัสเชิญ
 • รองรับการล็อกแอปด้วยสแกนนิ้ว/ใบหน้าหรือรหัสผ่าน และผูกบัญชี Google เพื่อย้ายเครื่อง
 
 ■ บันทึกความทรงจำที่ยิ่งผ่านไปยิ่งน่ากลับมาดู
 • เมื่อคำถามเดิมวนกลับมาอีกครั้ง เปรียบเทียบดูได้ว่าทั้งคู่เปลี่ยนแปลงไปอย่างไรจากครั้งก่อน
-• ดูวันที่ทั้งคู่ร่วมตอบคำถามด้วยกันได้ครบใน "ปฏิทินคำตอบ"
-• แชร์การ์ดสรุปประจำวันแบบใส่ใจความเป็นส่วนตัว
+• ย้อนดูเส้นทางของทั้งคู่ผ่าน "ปฏิทินคำตอบ" และการ์ดสรุปรายเดือน/รายปี (Recap)
+• แชร์การ์ดสรุปประจำวันหรือรีแคปแบบใส่ใจความเป็นส่วนตัว
 
 ■ แพ็กเกจพรีเมียมคู่รัก (สมัครสมาชิกเพิ่มเติม)
 สมัครเพียงคนเดียว อีกฝ่ายก็ใช้ฟีเจอร์พรีเมียมทั้งหมดได้ฟรีไม่มีค่าใช้จ่ายเพิ่ม
@@ -449,11 +466,12 @@ Kotaeai คือแอปสื่อสารสำหรับคู่รั
 *รายงานวิเคราะห์ AI จัดทำขึ้นเพื่อช่วยเสริมการสื่อสารและความบันเทิงเท่านั้น
 ```
 
-### リリースノート / What's new（234 / 500文字）
+### リリースノート / What's new（288 / 500文字）
 ```text
-• รองรับครบ 8 ภาษา: ไทย อังกฤษ ญี่ปุ่น ฝรั่งเศส เกาหลี รัสเซีย จีนตัวย่อ และจีนตัวเต็ม
-• เพิ่ม "ต้นไม้ของสองเรา" ที่เติบโตบนหน้าแรก จับคู่ด้วย QR โค้ด และล็อกแอปด้วยไบโอเมตริกซ์
-• ไร้โฆษณา 100% ให้สนุกกับคำถามวันละ 3 ข้อได้อย่างสบายใจ
+• เพิ่มวิดเจ็ตหน้าจอโฮม Android ดูสถานะวันนี้ สถิติต่อเนื่อง และความคืบหน้าของต้นไม้ได้ทันที
+• เพิ่มการ์ดสรุปรายเดือน/รายปี (Recap) และโหมดมืด (สว่าง / มืด / ตามระบบ)
+• เพิ่มแถบความคืบหน้าและเอฟเฟกต์แตะต้นไม้ไหวพร้อมใบไม้ร่วง
+• ไร้โฆษณา 100% จับคู่ด้วย QR โค้ด ล็อกแอป และรองรับครบ 8 ภาษา
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -484,7 +502,7 @@ Kotaeai - 每天3题开启彼此对话
 情侣伴侣每天3题四选一，轻松聊出共同话题。每天多了解彼此一点，更有累计答题AI分析。【全程无广告】
 ```
 
-### 詳しい説明（863 / 4,000文字）
+### 詳しい説明（976 / 4,000文字）
 ```text
 每天一点点，重新认识那个你“以为很了解”的人，让自然的话题悄然生发。
 
@@ -495,17 +513,19 @@ Kotaeai 是一款面向情侣、同居伴侣与夫妻的双人沟通应用，用
 • 每天 0 点准时送达 3 道新题，轻松无负担
 • 上下左右四方向滑动（四选一），无需纠结，凭直觉轻松作答
 • 双方都答完前严格保密，不迎合、不剧透，看见彼此最真实的想法
-• 一起答题的天数越多，首页的「双人之树」便静静长大，每满 100 天还会萌发一棵新树
+• 首页的「双人之树」随答题天数静静长大，轻触会微微摇曳并飘落树叶花瓣，每满 100 天还会萌发新树
+• 支持 Android 桌面小组件：一眼查看今日状态、连续天数与双人之树进度（开启应用锁时自动隐私遮罩）
 
 ■ 不被打扰的静谧双人空间
 • 全程完全无广告：没有弹窗与横幅打扰，专注于属于两人的时光
+• 支持深色模式（浅色 / 深色 / 跟随系统），夜晚使用同样舒适护眼
 • 无需邮箱即可匿名开始，扫码（QR 码）或输入邀请码即刻完成配对
 • 支持生物识别与密码应用锁，并可选绑定 Google 账号用于换机同步
 
 ■ 越往后越有意思的双人记录
 • 隔一段时间再次遇到同一道题时，可对比“以前的我们”与现在的变化
-• 通过「答题日历」，一眼回顾两人认真相伴的每一天
-• 使用保护隐私的分享卡片，轻轻记录今天的答案对照
+• 通过「答题日历」与「月度 / 年度回顾卡片」，珍藏一路同行的点滴变化
+• 使用保护隐私的分享卡片，轻轻记录今天的答案对照或阶段回顾
 
 ■ 双人高级版（可选订阅）
 只需一人开通，伴侣无需额外付费即可一起使用全部功能。
@@ -522,11 +542,12 @@ Kotaeai 是一款面向情侣、同居伴侣与夫妻的双人沟通应用，用
 ※ AI 分析报告仅供沟通参考与日常娱乐。
 ```
 
-### リリースノート / What's new（99 / 500文字）
+### リリースノート / What's new（148 / 500文字）
 ```text
-• 支持 8 种语言：简体中文、繁体中文、英语、日语、法语、韩语、俄语、泰语。
-• 新增首页成长「双人之树」、QR 码快捷配对与生物识别应用锁。
-• 全程完全无广告，静心享受每天 3 题的双人时光。
+• 新增 Android 桌面小组件，一眼查看今日状态、连续天数与双人之树进度。
+• 新增月度/年度回顾总结卡片与深色模式（浅色 / 深色 / 跟随系统）。
+• 新增双人之树成长进度显示，以及轻触摇曳与飘落树叶的细腻动画。
+• 持续提供全程无广告、QR 码配对、生物识别应用锁与 8 种语言支持。
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）
@@ -557,7 +578,7 @@ Kotaeai - 每天3題開啟彼此對話
 情侶伴侶每天3題四選一，輕鬆分享價值觀並開啟話題。每天多認識彼此一點，還有累計答題AI分析。【完全無廣告】
 ```
 
-### 詳しい説明（868 / 4,000文字）
+### 詳しい説明（980 / 4,000文字）
 ```text
 每天一點點，重新認識那個你「以為很了解」的人，讓自然的對話悄悄發生。
 
@@ -568,17 +589,19 @@ Kotaeai 是一款為情侶、同居伴侶與夫妻打造的雙人溝通 App，�
 • 每天 0 點準時送達 3 道新題，輕鬆無負擔的節奏
 • 上下左右四方向滑動（四選一），憑直覺輕鬆回答真心話
 • 雙方都完成前全程保密，不迎合、不劇透，看見彼此最真實的想法
-• 一起作答的天數越多，首頁的「雙人之樹」便靜靜長大，每滿 100 天還會萌發一棵新樹
+• 首頁的「雙人之樹」隨作答天數靜靜長大，輕觸會微微搖曳並飄落樹葉花瓣，每滿 100 天還會萌發新樹
+• 支援 Android 主畫面小工具：一眼查看今日狀態、連續天數與雙人之樹進度（開啟 App 鎖定時自動隱私遮罩）
 
 ■ 不被打擾的靜謐雙人空間
 • 完全無廣告：沒有彈窗與橫幅干擾，專注於兩人的專屬時光
+• 支援深色模式（淺色／深色／跟隨系統），夜晚使用同樣柔和護眼
 • 免註冊信箱即可匿名開始，掃描 QR 碼或輸入邀請碼立刻完成配對
 • 支援生物辨識／密碼 App 鎖定，並可選綁定 Google 帳號方便換機移轉
 
 ■ 越往後越有意思的雙人紀錄
 • 隔段時間再次遇到相同題目時，可對照「以前的我們」與現在的變化
-• 透過「答題日曆」，一眼回顧兩人認真相伴的每一天
-• 使用重視隱私的分享卡片，輕鬆留下今天的對答紀錄
+• 透過「答題日曆」與「月度／年度回顧卡片」，珍藏一路同行的點滴變化
+• 使用重視隱私的分享卡片，輕鬆留下今天的對答紀錄或階段回顧
 
 ■ 雙人進階方案（可選訂閱）
 只要其中一人訂閱，伴侶免額外付費即可一起使用全部功能。
@@ -595,11 +618,12 @@ Kotaeai 是一款為情侶、同居伴侶與夫妻打造的雙人溝通 App，�
 ※ AI 分析報告僅供溝通參考與日常娛樂之用。
 ```
 
-### リリースノート / What's new（101 / 500文字）
+### リリースノート / What's new（149 / 500文字）
 ```text
-• 支援 8 種語言：繁體中文、簡體中文、英文、日文、法文、韓文、俄文、泰文。
-• 新增首頁成長「雙人之樹」、QR 碼快速配對與生物辨識 App 鎖定。
-• 完全無廣告，靜心享受每天 3 題的雙人時光。
+• 新增 Android 主畫面小工具，一眼查看今日狀態、連續天數與雙人之樹進度。
+• 新增月度／年度回顧總結卡片與深色模式（淺色／深色／跟隨系統）。
+• 新增雙人之樹成長進度顯示，以及輕觸搖曳與落葉飄散的柔和動畫。
+• 持續提供完全無廣告、QR 碼配對、生物辨識 App 鎖定與 8 種語言支援。
 ```
 
 ### Google Play 定期購入の翻訳（収益化 ＞ 商品 ＞ 定期購入）

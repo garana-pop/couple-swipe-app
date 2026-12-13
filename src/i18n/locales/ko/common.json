@@ -648,6 +648,17 @@
       "enableFailed": "본인 확인이 완료되지 않아 앱 잠금을 켤 수 없었어요.",
       "disableFailed": "본인 확인이 완료되지 않아 앱 잠금을 끌 수 없었어요.",
       "lockoutError": "인증 시도 횟수를 초과했어요. 잠시 후 또는 기기 화면 잠금 해제 후 다시 시도해 주세요."
+    },
+    "feedback": {
+      "title": "의견 및 버그 제보",
+      "subtitle": "개선 요청이나 오류를 이메일로 보내기",
+      "mailSubject": "[Kotaeai] 의견 및 버그 제보 (v{{version}})",
+      "mailBody": "[의견 또는 오류 내용]\n(여기에 내용을 입력해 주세요)\n\n---\n앱 버전: {{version}}\nOS: {{platform}} {{osVersion}}\n언어: {{locale}}",
+      "fallbackTitle": "이메일 앱을 열 수 없습니다",
+      "fallbackBody": "아래 지원 이메일 주소로 문의해 주세요.\n\n{{email}}",
+      "copyEmailBtn": "이메일 주소 복사",
+      "copiedTitle": "복사됨",
+      "copiedBody": "지원 이메일 주소({{email}})를 복사했습니다."
     }
   },
   "aiReport": {
@@ -1079,5 +1090,11 @@
       "bothCompletedTitle": "오늘의 결과를 볼 수 있어요",
       "bothCompletedSub": "탭해서 서로의 답 확인하기"
     }
+  },
+  "errorBoundary": {
+    "title": "화면 표시 중 문제가 발생했습니다",
+    "body": "불편을 드려 죄송합니다. 일시적인 오류일 수 있습니다. 다시 시도하거나 홈으로 돌아가 주세요.",
+    "retryBtn": "다시 시도",
+    "homeBtn": "홈으로 돌아가기"
   }
 }

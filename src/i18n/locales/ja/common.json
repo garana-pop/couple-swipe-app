@@ -648,6 +648,17 @@
       "enableFailed": "本人確認を完了できなかったため、アプリロックを有効にできませんでした。",
       "disableFailed": "本人確認を完了できなかったため、アプリロックを解除できませんでした。",
       "lockoutError": "認証の試行回数が上限に達しました。しばらく待ってから、または端末の画面ロック解除後にお試しください。"
+    },
+    "feedback": {
+      "title": "ご意見・不具合の報告",
+      "subtitle": "改善要望やエラーをメールで送る",
+      "mailSubject": "[Kotaeai] ご意見・不具合の報告 (v{{version}})",
+      "mailBody": "【ご意見・不具合の内容】\n（ここに内容をご記入ください）\n\n---\nアプリバージョン: {{version}}\nOS: {{platform}} {{osVersion}}\n言語: {{locale}}",
+      "fallbackTitle": "メールアプリを開けませんでした",
+      "fallbackBody": "お手数ですが、下記のサポートメールアドレスまでご連絡ください。\n\n{{email}}",
+      "copyEmailBtn": "アドレスをコピー",
+      "copiedTitle": "コピーしました",
+      "copiedBody": "サポートメールアドレス（{{email}}）をコピーしました。"
     }
   },
   "aiReport": {
@@ -1079,5 +1090,11 @@
       "bothCompletedTitle": "ふたりの結果が見られます",
       "bothCompletedSub": "タップして答え合わせ"
     }
+  },
+  "errorBoundary": {
+    "title": "画面の表示中に問題が起きました",
+    "body": "ご不便をおかけします。一時的なエラーの可能性があります。もう一度お試しいただくか、ホームへ戻ってください。",
+    "retryBtn": "もう一度試す",
+    "homeBtn": "ホームへ戻る"
   }
 }
