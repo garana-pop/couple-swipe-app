@@ -52,9 +52,17 @@
     "headlineLine2": "두 사람의 대화 씨앗이 자라요.",
     "subcopyLine1": "‘잘 안다고 생각했던’ 상대를 매일 조금씩 새롭게.",
     "subcopyLine2": "둘 다 답할 때까지 비밀. 완전 광고 없는 둘만의 공간.",
-    "pills": ["완전 광고 없음", "둘 다 답할 때까지 비밀", "1인 구독 2인 공유"],
+    "pills": [
+      "완전 광고 없음",
+      "둘 다 답할 때까지 비밀",
+      "1인 구독 2인 공유"
+    ],
     "cardTag": "Q1 / 3 · 주말 보내기",
-    "cardQuestionLines": ["이상적인 주말,", "두 사람은", "어떤 스타일?"],
+    "cardQuestionLines": [
+      "이상적인 주말,",
+      "두 사람은",
+      "어떤 스타일?"
+    ],
     "cardFooterLabel": "둘 다 답변 완료",
     "cardMatchPill": "일치율 84%",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "매일 3문항, 대화의 씨앗으로.",
-      "subtitle": "매일 조금씩 서로를 새롭게 알아가요 · 완전 광고 없음",
+      "subtitle": "둘의 나무를 키우며 매일 조금씩 서로를 알아가요",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "완전 광고 없음"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "4방향 스와이프로 직관 답변.",
       "subtitle": "상하좌우로 밀기만 하면 30초 만에 진심 공유",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "둘 다 답할 때까지 비밀.",
       "subtitle": "함께 완료하는 순간 결과가 열려요",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "다른 생각도 즐거운 대화로.",
       "subtitle": "서로의 선택을 나란히 보며 새로운 일면 발견",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "우리의 변화를 조용히 기록.",
       "subtitle": "답변 캘린더와 과거 비교로 걸어온 날들 회고",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "쌓인 답변을 AI가 분석해요.",
       "subtitle": "두 사람의 경향과 엇갈림 예방 팁을 다정히 정리",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "프리미엄 한정",
+      "title": "둘만의 질문을 직접 만들어요.",
+      "subtitle": "직접 만든 4지선다와 공개일 예약으로 대화가 더 풍성하게",
+      "headerTitle": "둘만의 질문",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "함께한 시간을 아름답게 돌아봐요.",
+      "subtitle": "월간·연간 리캡 카드와 눈이 편안한 다크 모드 지원",
+      "headerTitle": "둘의 리캡",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

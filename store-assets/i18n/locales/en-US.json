@@ -52,9 +52,17 @@
     "headlineLine2": "Spark new conversations daily.",
     "subcopyLine1": "Update what you know about each other every day.",
     "subcopyLine2": "Secret until both finish. 100% ad-free space just for two.",
-    "pills": ["100% Ad-Free", "Secret Until Both", "1 Plan for Both"],
+    "pills": [
+      "100% Ad-Free",
+      "Secret Until Both",
+      "1 Plan for Both"
+    ],
     "cardTag": "Q1 / 3 · Weekends",
-    "cardQuestionLines": ["What's your", "ideal weekend", "vibe together?"],
+    "cardQuestionLines": [
+      "What's your",
+      "ideal weekend",
+      "vibe together?"
+    ],
     "cardFooterLabel": "Both answered",
     "cardMatchPill": "84% Match",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "3 daily questions to spark talks.",
-      "subtitle": "Get to know each other every day · 100% ad-free",
+      "subtitle": "Grow your Couple Tree & get to know each other daily",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "100% Ad-Free"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "Intuitive 4-way swipe.",
       "subtitle": "Swipe up, down, left, or right in 30 seconds",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "Secret until both finish.",
       "subtitle": "No peeking — answers unlock together",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "Turn differences into talks.",
       "subtitle": "Compare answers side-by-side & discover new sides",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "See how you both grow.",
       "subtitle": "Answer calendar & compare past vs. present",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "AI insights from your answers.",
       "subtitle": "Gentle tips to understand each other even better",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "Premium",
+      "title": "Create your own questions.",
+      "subtitle": "Custom 4-choice prompts & scheduled reveals just for two",
+      "headerTitle": "Our Questions",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "Look back in style.",
+      "subtitle": "Monthly & yearly recap cards with warm Dark Mode",
+      "headerTitle": "Our Recap",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

@@ -11,9 +11,12 @@ import { useSyncDeviceLocale } from '../i18n';
 import { AppContextProvider, useApp } from '../context/AppContext';
 import { useAuthPair, useDailyQuiz, useHistory } from '../context/DomainContexts';
 import { AppLockProvider, useAppLock } from '../context/AppLockContext';
+import { IS_PROMO_STUDIO_ENABLED, PromoModeProvider } from '../context/PromoModeContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AppLockOverlay } from '../components/AppLockOverlay';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
+import { PromoNotificationBanner } from '../components/PromoNotificationBanner';
+import { PromoStudioModal } from '../components/PromoStudioModal';
 import { syncKotaeaiAndroidWidget } from '../lib/widgetSync';
 import { initSentryIfConfigured } from '../lib/sentry';
 
@@ -330,6 +333,12 @@ function RootNavigatorShell() {
         stack
       )}
       <AppLockOverlay />
+      {IS_PROMO_STUDIO_ENABLED ? (
+        <>
+          <PromoNotificationBanner />
+          <PromoStudioModal />
+        </>
+      ) : null}
     </>
   );
 }
@@ -347,11 +356,13 @@ export default function RootLayout() {
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
           <ThemeProvider>
-            <AppLockProvider>
-              <AppContextProvider>
-                <RootNavigatorShell />
-              </AppContextProvider>
-            </AppLockProvider>
+            <PromoModeProvider>
+              <AppLockProvider>
+                <AppContextProvider>
+                  <RootNavigatorShell />
+                </AppContextProvider>
+              </AppLockProvider>
+            </PromoModeProvider>
           </ThemeProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

@@ -42,8 +42,22 @@
     align-items: center;
     justify-content: center;
     gap: 14px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
     min-height: 44px;
+  }
+
+  .highlight-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 20px;
+    border-radius: 999px;
+    background: #E06D53;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    box-shadow: 0 6px 16px rgba(224, 109, 83, 0.28);
   }
 
   .brand-badge {
@@ -249,6 +263,44 @@
     border-radius: 999px;
     background: rgba(45, 37, 34, 0.22);
   }
+  .phone-screen.dark-screen {
+    background: #1A1614;
+  }
+  .phone-screen.dark-screen .clean-top-overlay,
+  .phone-screen.dark-screen .bottom-fade {
+    background: #1A1614;
+  }
+  .phone-screen.dark-screen .status-bar {
+    color: #F5EFE7;
+  }
+  .phone-screen.dark-screen .status-icons svg[fill="#2B2420"] {
+    fill: #F5EFE7;
+  }
+  .phone-screen.dark-screen .status-icons svg [fill="#2B2420"] {
+    fill: #F5EFE7;
+  }
+  .phone-screen.dark-screen .status-icons svg[stroke="#2B2420"],
+  .phone-screen.dark-screen .status-icons svg [stroke="#2B2420"] {
+    stroke: #F5EFE7;
+  }
+  .phone-screen.dark-screen .gesture-pill {
+    background: rgba(245, 239, 231, 0.28);
+  }
+  .phone-screen.status-only .screen-img {
+    top: 0;
+    height: 1431px;
+  }
+  .phone-screen.status-only .clean-top-overlay {
+    height: 54px;
+  }
+  .phone-screen.status-only .status-bar {
+    height: 54px;
+    padding: 10px 36px 0;
+  }
+  .phone-screen.status-only .app-header,
+  .phone-screen.status-only .quiz-progress-wrap {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -261,13 +313,14 @@
         <span class="eyebrow-tick" id="tick-left"></span>
         <div class="eyebrow" id="eyebrow">Kotaeai  /  01</div>
         <span class="eyebrow-tick" id="tick-right"></span>
+        <span class="highlight-badge" id="highlight-badge"></span>
       </div>
       <div class="title" id="title">1日3問、答え合わせ。</div>
       <div class="subtitle" id="subtitle">ふだん聞けない価値観を、毎日少しずつ</div>
     </div>
 
     <div class="phone-wrap">
-      <div class="phone-screen">
+      <div class="phone-screen" id="phone-screen">
         <img class="screen-img" id="screen-img" src="" alt="Screenshot" />
 
         <div class="home-pair-connector" id="home-pair-connector">

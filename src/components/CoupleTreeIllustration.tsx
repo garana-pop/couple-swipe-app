@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, View } from 'react-native';
 import Svg, {
   Defs,
   Ellipse,
@@ -45,6 +45,8 @@ export interface CoupleTreeIllustrationProps {
   previewDay?: number;
   /** プレビュー用に単一樹種を強制指定（省略時は pairSeed に応じたランダム） */
   previewSpecies?: TreeSpeciesId;
+  /** プレビュー用に木番号（1, 2, ...）ごとの樹種を個別指定 */
+  previewSpeciesByTree?: Partial<Record<number, TreeSpeciesId>>;
   /** シルエット単色＋影パレットの上書き（省略時はソリッド黒） */
   palette?: SilhouetteTreePalette;
   /** 高さ（px）。横幅は親コンテナ幅 100% にフィット */
@@ -139,14 +141,21 @@ interface BranchSegment {
   angle: number;
 }
 
-interface SingleSilhouetteGeometry {
+export interface TreeCanopyAnchor {
+  x: number;
+  y: number;
+}
+
+export interface SingleSilhouetteGeometry {
   solidBodyPath: string;
   twigPaths: string;
   fineTwigPaths: string;
   groundShadowRx: number;
+  minTreeY: number;
+  canopyAnchors: TreeCanopyAnchor[];
 }
 
-interface FallingParticlesGeometry {
+export interface FallingParticlesGeometry {
   layerA: string;
   layerB: string;
 }
@@ -307,7 +316,7 @@ function appendSmallDot(x: number, y: number, r: number): string {
 /**
  * 1本分の黒一色シルエット木を生成（4樹種それぞれの樹形・葉・枝ぶりで明確に差別化）
  */
-function generateSilhouetteTree(
+export function generateSilhouetteTree(
   day: number,
   species: TreeSpeciesId,
   treeSeed: number
@@ -516,8 +525,10 @@ function generateSilhouetteTree(
   const solidParts: string[] = [];
   const twigParts: string[] = [];
   const fineTwigParts: string[] = [];
+  let minTreeY = -12;
 
   for (const seg of segments) {
+    minTreeY = Math.min(minTreeY, seg.y0, seg.cy, seg.y1);
     if (seg.w0 >= 1.35) {
       solidParts.push(buildTaperedBranchPath(seg));
     } else if (seg.w0 >= 0.62) {
@@ -533,14 +544,20 @@ function generateSilhouetteTree(
 
   const leafRng = createRng(treeSeed * 4391 + speciesOffset * 13);
   const tipBranches = segments.filter((s) => s.depth >= Math.max(2, maxDepth - 1));
+  const rawAnchors: TreeCanopyAnchor[] = [];
 
   if (isWinter) {
+    for (const seg of tipBranches) {
+      rawAnchors.push({ x: seg.x1, y: seg.y1 });
+    }
     // 冬木立：葉はつけず、Day 45〜100 で枝先に極小の冬芽・樹氷の粒だけを静かに添える
     if (day >= 45) {
       const budProb = lerp(0.18, 0.52, (day - 45) / 55);
       for (const seg of tipBranches) {
         if (seg.depth === maxDepth && leafRng() < budProb) {
-          solidParts.push(appendSmallDot(seg.x1, seg.y1, 0.9 + leafRng() * 0.55));
+          const budR = 0.9 + leafRng() * 0.55;
+          minTreeY = Math.min(minTreeY, seg.y1 - budR);
+          solidParts.push(appendSmallDot(seg.x1, seg.y1, budR));
         }
       }
     }
@@ -555,6 +572,7 @@ function generateSilhouetteTree(
         const r = (2.8 + leafRng() * 1.4) * lerp(0.85, 1.05, growth);
         const bx = seg.x1 + (leafRng() - 0.5) * 4;
         const by = Math.max(-126, seg.y1 + (leafRng() - 0.5) * 4);
+        minTreeY = Math.min(minTreeY, by - r);
         solidParts.push(appendSakuraBlossom(bx, by, r, leafRng() * Math.PI * 2));
       }
 
@@ -569,6 +587,8 @@ function generateSilhouetteTree(
         const ly = Math.min(-18, Math.max(-127, baseY + Math.sin(jitterA) * jitterR * 0.78));
 
         const len = (3.4 + leafRng() * 2.1) * lerp(0.85, 1.06, growth);
+        minTreeY = Math.min(minTreeY, ly - len * 0.7);
+        rawAnchors.push({ x: lx, y: ly });
         solidParts.push(appendNotchedSakuraPetal(lx, ly, len, len * 0.46, leafRng() * Math.PI * 2));
       }
     }
@@ -588,6 +608,8 @@ function generateSilhouetteTree(
         const ly = Math.min(-18, Math.max(-127, baseY + Math.sin(jitterA) * jitterR * 0.8));
 
         const len = (4.2 + leafRng() * 2.2) * lerp(0.84, 1.06, growth);
+        minTreeY = Math.min(minTreeY, ly - len * 0.7);
+        rawAnchors.push({ x: lx, y: ly });
         solidParts.push(appendMapleLeaf(lx, ly, len, leafRng() * Math.PI * 2));
       }
     }
@@ -607,9 +629,30 @@ function generateSilhouetteTree(
         const ly = Math.min(-18, Math.max(-127, baseY + Math.sin(jitterA) * jitterR * 0.82));
 
         const len = (4.3 + leafRng() * 2.5) * lerp(0.85, 1.08, growth);
+        minTreeY = Math.min(minTreeY, ly - len * 0.7);
+        rawAnchors.push({ x: lx, y: ly });
         solidParts.push(appendBroadLeaf(lx, ly, len, len * 0.45, leafRng() * Math.PI * 2));
       }
     }
+  }
+
+  // 葉が木より高く舞って見えないよう、樹冠最上端および各枝葉の実座標から内側・下側へ収めたアンカーを構築
+  const safeCrownFloorY = minTreeY + Math.max(7, Math.abs(minTreeY) * 0.16);
+  const maxAnchorSamples = 36;
+  const sampleStep = Math.max(1, Math.floor(rawAnchors.length / maxAnchorSamples));
+  const canopyAnchors: TreeCanopyAnchor[] = [];
+  for (let idx = 0; idx < rawAnchors.length && canopyAnchors.length < maxAnchorSamples; idx += sampleStep) {
+    const pt = rawAnchors[idx];
+    canopyAnchors.push({
+      x: pt.x * 0.86,
+      y: Math.min(-8, Math.max(safeCrownFloorY, pt.y + 5.5)),
+    });
+  }
+  if (canopyAnchors.length === 0) {
+    canopyAnchors.push({
+      x: 0,
+      y: Math.min(-8, Math.max(safeCrownFloorY, minTreeY * 0.62)),
+    });
   }
 
   return {
@@ -617,12 +660,20 @@ function generateSilhouetteTree(
     twigPaths: twigParts.join(''),
     fineTwigPaths: fineTwigParts.join(''),
     groundShadowRx: lerp(24, 58, growth),
+    minTreeY,
+    canopyAnchors,
   };
 }
 
 /** ステージ上に並ぶ各樹種ごとに、その木周辺から舞い散る黒シルエット（葉／桜／もみじ／雪結晶）を生成 */
-function generateFallingSilhouetteParticles(
-  trees: { treeNumber: number; treeDay: number; species: TreeSpeciesId; slot: TreeSlotLayout }[]
+export function generateFallingSilhouetteParticles(
+  trees: {
+    treeNumber: number;
+    treeDay: number;
+    species: TreeSpeciesId;
+    slot: TreeSlotLayout;
+    geom?: SingleSilhouetteGeometry | null;
+  }[]
 ): FallingParticlesGeometry {
   const a: string[] = [];
   const b: string[] = [];
@@ -637,10 +688,34 @@ function generateFallingSilhouetteParticles(
     const baseMax = trees.length === 1 ? 15 : Math.max(5, Math.round(14 / Math.sqrt(trees.length)));
     const count = Math.round(lerp(Math.min(5, baseMax), baseMax, t));
     const spanX = (trees.length === 1 ? 94 : 68) * tree.slot.scale;
+    const anchors = tree.geom?.canopyAnchors ?? [];
+    const crownTopSvgY =
+      GROUND_Y + tree.slot.yOffset + (tree.geom?.minTreeY ?? -58) * tree.slot.scale;
 
     for (let i = 0; i < count; i++) {
-      const px = Math.max(14, Math.min(VIEW_W - 14, tree.slot.x + (rng() - 0.5) * spanX * 2));
-      const py = 12 + rng() * 106;
+      let px: number;
+      let py: number;
+
+      if (tree.species === 'winter') {
+        px = Math.max(14, Math.min(VIEW_W - 14, tree.slot.x + (rng() - 0.5) * spanX * 2));
+        const snowTopY = Math.max(14, crownTopSvgY - 4 * tree.slot.scale);
+        const snowSpanY = Math.max(24, GROUND_Y + tree.slot.yOffset - 16 - snowTopY);
+        py = snowTopY + rng() * snowSpanY;
+      } else if (anchors.length > 0) {
+        // 実際の枝葉アンカーから地面方向へのみ舞い降りる軌跡に配置し、樹冠や肩より上へ浮かせない
+        const anchor = anchors[Math.floor(rng() * anchors.length)];
+        const fallProgress = rng();
+        const anchorSvgX = tree.slot.x + anchor.x * tree.slot.scale;
+        const anchorSvgY = GROUND_Y + tree.slot.yOffset + anchor.y * tree.slot.scale;
+        const windSpread = (12 + fallProgress * 36) * tree.slot.scale;
+        px = Math.max(14, Math.min(VIEW_W - 14, anchorSvgX + (rng() - 0.5) * windSpread * 2));
+        const maxPy = Math.max(anchorSvgY + 4, GROUND_Y + tree.slot.yOffset - 18);
+        py = anchorSvgY + fallProgress * (maxPy - anchorSvgY);
+      } else {
+        px = Math.max(14, Math.min(VIEW_W - 14, tree.slot.x + (rng() - 0.5) * spanX * 1.4));
+        const safeTopY = Math.min(GROUND_Y - 22, crownTopSvgY + 10 * tree.slot.scale);
+        py = safeTopY + rng() * Math.max(12, GROUND_Y - 18 - safeTopY);
+      }
 
       let shape: string;
       if (tree.species === 'winter') {
@@ -792,35 +867,51 @@ function renderEarlyStageSilhouette(day: number, species: TreeSpeciesId, color: 
   );
 }
 
+const TAP_LEAF_VIEWBOX_HALF = 10;
+
 interface TapLeafItem {
   id: string;
-  pathD: string;
+  centeredPathD: string;
+  svgX: number;
+  svgY: number;
   anim: Animated.Value;
-  fallY: number;
-  driftX1: number;
-  driftX2: number;
-  driftX3: number;
+  fallSvgY: number;
+  driftSvgX1: number;
+  driftSvgX2: number;
+  driftSvgX3: number;
   rotStart: string;
+  rotMid: string;
   rotEnd: string;
 }
 
-function buildTapFallingLeafPath(
+/**
+ * 葉自身の中心 (0, 0) を回転軸にするため、重心を中心に合わせたローカルパスを生成する。
+ * （全画面 Animated.View を回転させると画面端の葉が円運動で樹冠より上へ跳ね上がるのを防ぐ）
+ */
+export function buildCenteredTapFallingLeafPath(
   species: TreeSpeciesId,
-  x: number,
-  y: number,
   scale: number,
   angle: number
 ): string {
+  if (species === 'winter') {
+    return appendSnowCrystal(0, 0, 2.8 * scale, angle);
+  }
   if (species === 'sakura') {
-    return appendNotchedSakuraPetal(x, y, 5.4 * scale, 2.2 * scale, angle);
+    const len = 5.4 * scale;
+    const ox = -Math.cos(angle) * len * 0.5;
+    const oy = -Math.sin(angle) * len * 0.5;
+    return appendNotchedSakuraPetal(ox, oy, len, 2.2 * scale, angle);
   }
   if (species === 'maple') {
-    return appendMapleLeaf(x, y, 4.4 * scale, angle);
+    const len = 4.4 * scale;
+    const ox = -Math.cos(angle) * len * 0.45;
+    const oy = -Math.sin(angle) * len * 0.45;
+    return appendMapleLeaf(ox, oy, len, angle);
   }
-  if (species === 'winter') {
-    return appendSnowCrystal(x, y, 2.8 * scale, angle);
-  }
-  return appendBroadLeaf(x, y, 5.8 * scale, 2.1 * scale, angle);
+  const len = 5.8 * scale;
+  const ox = -Math.cos(angle) * len * 0.5;
+  const oy = -Math.sin(angle) * len * 0.5;
+  return appendBroadLeaf(ox, oy, len, 2.1 * scale, angle);
 }
 
 export const CoupleTreeIllustration = forwardRef<
@@ -833,6 +924,7 @@ export const CoupleTreeIllustration = forwardRef<
     pairSeed,
     previewDay,
     previewSpecies,
+    previewSpeciesByTree,
     palette = SILHOUETTE_TREE_PALETTE,
     height = 186,
     animated = true,
@@ -864,7 +956,9 @@ export const CoupleTreeIllustration = forwardRef<
       const isLatest = treeNumber === totalCount;
       const treeDay = isLatest ? effectiveProgress.daysInCurrentTree : DAYS_PER_TREE;
       const species =
-        previewSpecies ?? pickTreeSpecies(resolvedPairSeed, treeNumber);
+        previewSpeciesByTree?.[treeNumber] ??
+        previewSpecies ??
+        pickTreeSpecies(resolvedPairSeed, treeNumber);
       const geom =
         treeDay >= 10
           ? generateSilhouetteTree(treeDay, species, treeNumber + (resolvedPairSeed % 97))
@@ -881,6 +975,7 @@ export const CoupleTreeIllustration = forwardRef<
     effectiveProgress.currentTreeNumber,
     effectiveProgress.daysInCurrentTree,
     previewSpecies,
+    previewSpeciesByTree,
     resolvedPairSeed,
   ]);
 
@@ -899,8 +994,23 @@ export const CoupleTreeIllustration = forwardRef<
   const [driftAnimA] = useState(() => new Animated.Value(0));
   const [driftAnimB] = useState(() => new Animated.Value(0));
   const [tapLeaves, setTapLeaves] = useState<TapLeafItem[]>([]);
+  const [wrapSize, setWrapSize] = useState<{ width: number; height: number }>(() => ({
+    width: (VIEW_W / VIEW_H) * height,
+    height,
+  }));
   const tapCounterRef = useRef<number>(0);
   const mountedRef = useRef(true);
+
+  const handleWrapLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width: w, height: h } = event.nativeEvent.layout;
+    if (w > 0 && h > 0) {
+      setWrapSize((prev) =>
+        Math.abs(prev.width - w) < 0.5 && Math.abs(prev.height - h) < 0.5
+          ? prev
+          : { width: w, height: h }
+      );
+    }
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -973,37 +1083,46 @@ export const CoupleTreeIllustration = forwardRef<
 
       const leafCount = targetTree.treeDay >= 50 ? 5 : targetTree.treeDay >= 25 ? 4 : 3;
       const rng = createRng((tapId * 2654435761 + targetTree.treeNumber * 97) >>> 0);
-      const canopySpreadX =
-        lerp(24, 52, Math.min(1, (targetTree.treeDay - 10) / 80)) * targetTree.slot.scale;
-      const canopyTopY =
-        GROUND_Y +
-        targetTree.slot.yOffset -
-        lerp(56, 102, Math.min(1, (targetTree.treeDay - 10) / 80)) * targetTree.slot.scale;
+      const anchors = targetTree.geom?.canopyAnchors ?? [{ x: 0, y: -22 }];
+      const baseAnchorIdx = Math.floor(rng() * anchors.length);
+      const anchorStride = Math.max(1, Math.floor(anchors.length / leafCount));
+      const groundSvgY = GROUND_Y + targetTree.slot.yOffset + 2;
 
       const created: TapLeafItem[] = [];
       for (let i = 0; i < leafCount; i++) {
-        const startX = targetTree.slot.x + (rng() - 0.5) * canopySpreadX * 1.4;
-        const startY = canopyTopY + rng() * 32 * targetTree.slot.scale;
+        const anchor = anchors[(baseAnchorIdx + i * anchorStride) % anchors.length];
+        // 実在する枝葉アンカーから下方向（jitterY >= 0）にのみスポーンさせ、木より高い位置に出ないことを保証
+        const jitterLocalX = (rng() - 0.5) * 4;
+        const jitterLocalY = rng() * 4.5;
+        const startSvgX = targetTree.slot.x + (anchor.x + jitterLocalX) * targetTree.slot.scale;
+        const startSvgY =
+          GROUND_Y +
+          targetTree.slot.yOffset +
+          Math.min(-6, anchor.y + jitterLocalY) * targetTree.slot.scale;
         const leafScale = Math.max(0.75, targetTree.slot.scale * (0.85 + rng() * 0.3));
         const initialAngle = rng() * Math.PI * 2;
-        const pathD = buildTapFallingLeafPath(
+        const centeredPathD = buildCenteredTapFallingLeafPath(
           targetTree.species,
-          startX,
-          startY,
           leafScale,
           initialAngle
         );
         const swaySign = rng() > 0.5 ? 1 : -1;
+        const distToGround = Math.max(14, groundSvgY - startSvgY);
+        const startDeg = Math.round((rng() - 0.5) * 18);
+        const endDeg = Math.round(swaySign * (24 + rng() * 28));
         const item: TapLeafItem = {
           id: `tap-leaf-${tapId}-${i}`,
-          pathD,
+          centeredPathD,
+          svgX: startSvgX,
+          svgY: startSvgY,
           anim: new Animated.Value(0),
-          fallY: 46 + rng() * 34,
-          driftX1: dir * (4 + rng() * 7) + swaySign * 3,
-          driftX2: -swaySign * (6 + rng() * 8),
-          driftX3: swaySign * (5 + rng() * 8) + dir * 3,
-          rotStart: `${Math.round((rng() - 0.5) * 20)}deg`,
-          rotEnd: `${Math.round(swaySign * (20 + rng() * 24))}deg`,
+          fallSvgY: distToGround * (0.74 + rng() * 0.26),
+          driftSvgX1: dir * (3.5 + rng() * 6) + swaySign * 2.5,
+          driftSvgX2: -swaySign * (5 + rng() * 7),
+          driftSvgX3: swaySign * (4.5 + rng() * 7) + dir * 2.5,
+          rotStart: `${startDeg}deg`,
+          rotMid: `${Math.round((startDeg + endDeg) * 0.45 - swaySign * 8)}deg`,
+          rotEnd: `${endDeg}deg`,
         };
         created.push(item);
 
@@ -1014,7 +1133,7 @@ export const CoupleTreeIllustration = forwardRef<
           Animated.timing(item.anim, {
             toValue: 1,
             duration,
-            easing: Easing.out(Easing.quad),
+            easing: Easing.linear,
             useNativeDriver: useNative,
           }),
         ]).start(({ finished }) => {
@@ -1115,7 +1234,7 @@ export const CoupleTreeIllustration = forwardRef<
 
   const driftAY = driftAnimA.interpolate({
     inputRange: [0, 1],
-    outputRange: [-6, 22],
+    outputRange: [0, 24],
   });
   const driftAX = driftAnimA.interpolate({
     inputRange: [0, 0.5, 1],
@@ -1128,7 +1247,7 @@ export const CoupleTreeIllustration = forwardRef<
 
   const driftBY = driftAnimB.interpolate({
     inputRange: [0, 1],
-    outputRange: [-8, 24],
+    outputRange: [0, 26],
   });
   const driftBX = driftAnimB.interpolate({
     inputRange: [0, 0.5, 1],
@@ -1140,9 +1259,14 @@ export const CoupleTreeIllustration = forwardRef<
   });
 
   const hasParticles = Boolean(fallingParticles.layerA || fallingParticles.layerB);
+  const svgScale = Math.min(wrapSize.width / VIEW_W, wrapSize.height / VIEW_H);
+  const svgOffsetX = (wrapSize.width - VIEW_W * svgScale) * 0.5;
+  const svgOffsetY = (wrapSize.height - VIEW_H * svgScale) * 0.5;
+  const tapLeafHalfBoxPx = TAP_LEAF_VIEWBOX_HALF * svgScale;
+  const tapLeafBoxPx = tapLeafHalfBoxPx * 2;
 
   return (
-    <View style={[styles.wrap, { height }]}>
+    <View style={[styles.wrap, { height }]} onLayout={handleWrapLayout}>
       {/* レイヤー1: 地面の柔らかな影（落ち影＋接地影）のみ */}
       <Svg
         width="100%"
@@ -1301,41 +1425,48 @@ export const CoupleTreeIllustration = forwardRef<
       )}
       {/* レイヤー4: タッチ時に成長した木からひらひら落ちる葉／花びら／もみじ／雪 */}
       {tapLeaves.map((leaf) => {
+        const fallPx = leaf.fallSvgY * svgScale;
         const translateY = leaf.anim.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0, leaf.fallY],
+          inputRange: [0, 0.16, 1],
+          outputRange: [0, fallPx * 0.1, fallPx],
         });
         const translateX = leaf.anim.interpolate({
           inputRange: [0, 0.35, 0.7, 1],
-          outputRange: [0, leaf.driftX1, leaf.driftX2, leaf.driftX3],
+          outputRange: [
+            0,
+            leaf.driftSvgX1 * svgScale,
+            leaf.driftSvgX2 * svgScale,
+            leaf.driftSvgX3 * svgScale,
+          ],
         });
         const opacity = leaf.anim.interpolate({
-          inputRange: [0, 0.12, 0.72, 1],
+          inputRange: [0, 0.12, 0.75, 1],
           outputRange: [0, 0.92, 0.82, 0],
         });
         const rotate = leaf.anim.interpolate({
-          inputRange: [0, 1],
-          outputRange: [leaf.rotStart, leaf.rotEnd],
+          inputRange: [0, 0.5, 1],
+          outputRange: [leaf.rotStart, leaf.rotMid, leaf.rotEnd],
         });
         return (
           <Animated.View
             key={leaf.id}
             pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                opacity,
-                transform: [{ translateX }, { translateY }, { rotate }],
-              },
-            ]}
+            style={{
+              position: 'absolute',
+              left: svgOffsetX + leaf.svgX * svgScale - tapLeafHalfBoxPx,
+              top: svgOffsetY + leaf.svgY * svgScale - tapLeafHalfBoxPx,
+              width: tapLeafBoxPx,
+              height: tapLeafBoxPx,
+              opacity,
+              transform: [{ translateX }, { translateY }, { rotate }],
+            }}
           >
             <Svg
               width="100%"
               height="100%"
-              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              preserveAspectRatio="xMidYMid meet"
+              viewBox={`-${TAP_LEAF_VIEWBOX_HALF} -${TAP_LEAF_VIEWBOX_HALF} ${TAP_LEAF_VIEWBOX_HALF * 2} ${TAP_LEAF_VIEWBOX_HALF * 2}`}
             >
-              <Path d={leaf.pathD} fill={palette.silhouetteColor} />
+              <Path d={leaf.centeredPathD} fill={palette.silhouetteColor} />
             </Svg>
           </Animated.View>
         );

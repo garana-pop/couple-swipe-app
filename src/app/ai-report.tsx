@@ -13,7 +13,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { usePromoMode } from '../context/PromoModeContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { buildPromoDemoAiReport, buildPromoEntitlement } from '../lib/promoPresets';
 import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatDateOnlyFromIso, formatDateTimeFromIso } from '../i18n/format';
@@ -105,10 +107,14 @@ export default function AiReportScreen() {
     isPairConnected,
     partnerName,
     myName,
+    pairStartDate,
     getQuestionsById,
     fetchHistory,
     setPairPremium,
   } = useApp();
+  const promo = usePromoMode();
+  const isPromoBillingActive =
+    promo.isAvailable && promo.state.enabled && promo.state.billingMode !== 'real';
 
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const reportDetailYRef = useRef<number>(0);
@@ -257,6 +263,30 @@ export default function AiReportScreen() {
   );
 
   const refreshEntitlementAndBilling = useCallback(async () => {
+    if (isPromoBillingActive && promo.state.billingMode !== 'real') {
+      const demoReport = promo.state.injectDemoData
+        ? buildPromoDemoAiReport(myName, partnerName, promo.state.treeDaysOverride ?? 64)
+        : null;
+      const promoEnt = buildPromoEntitlement({
+        billingMode: promo.state.billingMode,
+        billingPlan: promo.state.billingPlan,
+        pairStartDate: pairStartDate ?? '2026-09-01',
+        revealedDaysCount: promo.state.treeDaysOverride ?? 64,
+        latestReport: demoReport,
+      });
+      setEntitlement(promoEnt);
+      setPairPremium(Boolean(promoEnt.isPremium));
+      setReflectionHistory([]);
+      if (promoEnt.isPremium && demoReport) {
+        setReportHistory([demoReport]);
+        setSelectedReportId(demoReport.id);
+      } else {
+        setReportHistory([]);
+        setSelectedReportId(null);
+      }
+      return;
+    }
+
     const [initialEnt, offer] = await Promise.all([
       isSupabaseReady ? fetchPairEntitlement() : Promise.resolve(null),
       userId ? initializeBilling(userId) : Promise.resolve(getDefaultBillingOfferingPrices()),
@@ -282,7 +312,21 @@ export default function AiReportScreen() {
     if (finalEnt?.isPremium && !initialEnt?.isPremium) {
       void fetchHistory();
     }
-  }, [isSupabaseReady, userId, applyEntitlement, fetchHistory]);
+  }, [
+    isPromoBillingActive,
+    promo.state.billingMode,
+    promo.state.billingPlan,
+    promo.state.injectDemoData,
+    promo.state.treeDaysOverride,
+    myName,
+    partnerName,
+    pairStartDate,
+    isSupabaseReady,
+    userId,
+    applyEntitlement,
+    fetchHistory,
+    setPairPremium,
+  ]);
 
   useEffect(() => {
     let active = true;

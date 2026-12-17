@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   GestureResponderEvent,
   LayoutChangeEvent,
@@ -10,9 +10,12 @@ import {
 import {
   computeCoupleTreeProgress,
   getTreeStageGrowthFraction,
+  TreeSpeciesId,
 } from '../constants/coupleTree';
 import { ThemeColors } from '../constants/theme';
+import { usePromoMode } from '../context/PromoModeContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { triggerImpactLightHaptic } from '../lib/haptics';
 import {
   CoupleTreeIllustration,
   CoupleTreeIllustrationHandle,
@@ -36,14 +39,44 @@ export const CoupleTreeView: React.FC<CoupleTreeViewProps> = ({
 }) => {
   const { treePalette } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { isAvailable: isPromoAvailable, state: promoState, treeLeafTriggerCount } = usePromoMode();
   const treeRef = useRef<CoupleTreeIllustrationHandle | null>(null);
   const containerWidthRef = useRef<number>(320);
   const tapCounterRef = useRef<number>(0);
 
+  const isPromoActive = isPromoAvailable && promoState.enabled;
+  const effectiveTotalDays =
+    isPromoActive && typeof promoState.treeDaysOverride === 'number'
+      ? promoState.treeDaysOverride
+      : totalRevealedDays;
+
+  const previewSpecies: TreeSpeciesId | undefined =
+    isPromoActive && promoState.treeSpeciesOverride !== 'auto'
+      ? promoState.treeSpeciesOverride
+      : undefined;
+
+  const previewSpeciesByTree = useMemo<Partial<Record<number, TreeSpeciesId>> | undefined>(() => {
+    if (!isPromoActive) return undefined;
+    const map: Partial<Record<number, TreeSpeciesId>> = {};
+    if (promoState.treeSpeciesOverride !== 'auto') {
+      map[1] = promoState.treeSpeciesOverride;
+    }
+    if (promoState.treeSecondSpeciesOverride !== 'auto') {
+      map[2] = promoState.treeSecondSpeciesOverride;
+    }
+    return Object.keys(map).length > 0 ? map : undefined;
+  }, [isPromoActive, promoState.treeSpeciesOverride, promoState.treeSecondSpeciesOverride]);
+
   const progress = useMemo(
-    () => computeCoupleTreeProgress(totalRevealedDays),
-    [totalRevealedDays]
+    () => computeCoupleTreeProgress(effectiveTotalDays),
+    [effectiveTotalDays]
   );
+
+  useEffect(() => {
+    if (!isPromoActive || treeLeafTriggerCount <= 0) return;
+    const dir: 1 | -1 = treeLeafTriggerCount % 2 === 0 ? 1 : -1;
+    treeRef.current?.triggerTap(dir, dir > 0 ? 0.35 : 0.65);
+  }, [isPromoActive, treeLeafTriggerCount]);
 
   const growthFraction = useMemo(() => getTreeStageGrowthFraction(progress), [progress]);
 
@@ -69,6 +102,7 @@ export const CoupleTreeView: React.FC<CoupleTreeViewProps> = ({
     const direction: 1 | -1 =
       Math.abs(tapRatioX - 0.5) < 0.08 ? (nextId % 2 === 0 ? 1 : -1) : tapRatioX < 0.5 ? 1 : -1;
 
+    triggerImpactLightHaptic();
     treeRef.current?.triggerTap(direction, tapRatioX);
   }, []);
 
@@ -80,6 +114,8 @@ export const CoupleTreeView: React.FC<CoupleTreeViewProps> = ({
             ref={treeRef}
             progress={progress}
             pairSeed={pairSeed}
+            previewSpecies={previewSpecies}
+            previewSpeciesByTree={previewSpeciesByTree}
             palette={treePalette}
             height={186}
           />

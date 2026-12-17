@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -18,6 +18,7 @@ import { useAuthPair, useDailyQuiz, useHistory } from '../context/AppContext';
 import { useAppLock } from '../context/AppLockContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { AnswerCalendarModal } from '../components/AnswerCalendarModal';
+import { PressableScale } from '../components/PressableScale';
 import { MatchRateCard } from '../components/result/MatchRateCard';
 import { QuestionBreakdownCard } from '../components/result/QuestionBreakdownCard';
 import { ResultShareModal } from '../components/result/ResultShareModal';
@@ -28,6 +29,7 @@ import { formatIsoShortDate } from '../i18n/format';
 import { APP_DISPLAY_NAME, APP_SHORT_NAME, getAppStoreShareUrl } from '../lib/links';
 import { showAlert } from '../lib/alert';
 import { runWithAppLockBypass } from '../lib/appLock';
+import { triggerSuccessHaptic } from '../lib/haptics';
 import { maybeRequestMilestoneStoreReview } from '../lib/storeReview';
 import { DayQuizData } from '../types';
 
@@ -173,6 +175,14 @@ export default function ResultScreen() {
 
   const isPerfectMatch =
     effectiveSummary.total > 0 && effectiveSummary.matchedCount === effectiveSummary.total;
+  const perfectHapticFiredRef = useRef(false);
+
+  // 当日結果で 100% 一致した瞬間のみ成功ハプティクスを 1 回鳴らす
+  useEffect(() => {
+    if (isPastResult || !isPerfectMatch || perfectHapticFiredRef.current) return;
+    perfectHapticFiredRef.current = true;
+    triggerSuccessHaptic();
+  }, [isPastResult, isPerfectMatch]);
 
   // 連続 5 日・30 日・100 日達成時に、当日結果を見た直後へ控えめにインアプリレビューを案内
   useEffect(() => {
@@ -310,6 +320,7 @@ export default function ResultScreen() {
             index={index}
             myName={myName}
             partnerName={partnerName}
+            animateEntrance={!isPastResult}
           />
         ))}
       </View>
@@ -337,14 +348,10 @@ export default function ResultScreen() {
                 : t('result.catchUp.descFree')}
           </Text>
           {isPairPremium ? (
-            <TouchableOpacity
-              style={styles.catchUpPrimaryBtn}
-              activeOpacity={0.85}
-              onPress={handleOpenCalendar}
-            >
+            <PressableScale style={styles.catchUpPrimaryBtn} onPress={handleOpenCalendar}>
               <Ionicons name="calendar-outline" size={15} color="#FFFFFF" />
               <Text style={styles.catchUpBtnText}>{t('result.catchUp.ctaPremium')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           ) : (
             <View style={styles.catchUpActionsRow}>
               <TouchableOpacity
@@ -374,14 +381,13 @@ export default function ResultScreen() {
       )}
 
       {isPastResult && (
-        <TouchableOpacity
+        <PressableScale
           style={styles.historyBackButton}
-          activeOpacity={0.8}
           onPress={() => router.replace('/history')}
         >
           <Ionicons name="calendar-outline" size={17} color="#FFFFFF" />
           <Text style={styles.historyBackButtonText}>{t('result.backToHistory')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       )}
 
       <View style={styles.subtleLinksRow}>
@@ -407,14 +413,10 @@ export default function ResultScreen() {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity
-        style={styles.homeButton}
-        activeOpacity={0.8}
-        onPress={() => router.replace('/')}
-      >
+      <PressableScale style={styles.homeButton} onPress={() => router.replace('/')}>
         <Ionicons name="home-outline" size={17} color={colors.text} />
         <Text style={styles.homeButtonText}>{t('result.backHome')}</Text>
-      </TouchableOpacity>
+      </PressableScale>
 
       {!isPastResult && (
         <View style={styles.nextQuestionsNoticeRow}>

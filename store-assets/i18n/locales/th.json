@@ -52,9 +52,17 @@
     "headlineLine2": "จุดประกายเรื่องคุยได้ทุกวัน",
     "subcopyLine1": "อัปเดตความรู้จักกันให้ใหม่ขึ้นอีกนิดในทุกๆ วัน",
     "subcopyLine2": "เก็บเป็นความลับจนตอบครบทั้งคู่ ไร้โฆษณา 100% เพื่อสองเรา",
-    "pills": ["ไร้โฆษณา 100%", "ความลับจนครบคู่", "1 แพ็กใช้ 2 คน"],
+    "pills": [
+      "ไร้โฆษณา 100%",
+      "ความลับจนครบคู่",
+      "1 แพ็กใช้ 2 คน"
+    ],
     "cardTag": "Q1 / 3 · วันหยุด",
-    "cardQuestionLines": ["วันหยุดในฝัน", "ของคู่คุณ", "เป็นแบบไหน?"],
+    "cardQuestionLines": [
+      "วันหยุดในฝัน",
+      "ของคู่คุณ",
+      "เป็นแบบไหน?"
+    ],
     "cardFooterLabel": "ตอบครบทั้งคู่",
     "cardMatchPill": "ตรงกัน 84%",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "วันละ 3 ข้อ จุดประกายเรื่องคุย",
-      "subtitle": "รู้จักกันมากขึ้นทุกวัน · ไม่มีโฆษณาเลย",
+      "subtitle": "ปลูกต้นไม้ของสองเราและรู้จักกันมากขึ้นทุกวัน",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "ไร้โฆษณา 100%"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "ปัด 4 ทิศทาง ตอบได้ทันที",
       "subtitle": "แค่ปัดขึ้น ลง ซ้าย หรือขวา แชร์ใจใน 30 วิ",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "เก็บเป็นความลับจนครบทั้งคู่",
       "subtitle": "ปลดล็อกผลพร้อมกันเมื่อทั้งสองฝ่ายตอบเสร็จ",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "ต่างกันก็เป็นเรื่องชวนคุยได้",
       "subtitle": "เทียบคำตอบเคียงข้างกัน ค้นพบมุมใหม่ของกันและกัน",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "บันทึกการเปลี่ยนแปลงของทั้งคู่",
       "subtitle": "ปฏิทินคำตอบและเทียบมุมมองอดีตกับปัจจุบัน",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "AI วิเคราะห์คำตอบที่สะสมไว้",
       "subtitle": "สรุปแนวโน้มและคำแนะนำเพื่อความเข้าใจกันยิ่งขึ้น",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "พรีเมียม",
+      "title": "สร้างคำถามเฉพาะเราสองคน",
+      "subtitle": "ตั้งคำถาม 4 ตัวเลือกเอง พร้อมกำหนดวันเปิดเผยให้แฟน",
+      "headerTitle": "คำถามของเราสองคน",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "ย้อนดูเรื่องราวของเราอย่างงดงาม",
+      "subtitle": "การ์ดสรุปรายเดือน/รายปี พร้อมโหมดมืดสบายตา",
+      "headerTitle": "สรุปของเราสองคน",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

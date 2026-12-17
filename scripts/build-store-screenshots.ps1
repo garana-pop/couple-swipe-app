@@ -106,6 +106,9 @@ foreach ($slide in $slides) {
 
   $replaceHeart = [bool]($slide.PSObject.Properties['replaceHomeHeart'] -and $slide.replaceHomeHeart)
   $showBrandIcon = [bool]($slide.PSObject.Properties['showBrandIcon'] -and $slide.showBrandIcon)
+  $statusBarOnly = [bool]($slide.PSObject.Properties['statusBarOnly'] -and $slide.statusBarOnly)
+  $darkScreen = [bool]($slide.PSObject.Properties['darkScreen'] -and $slide.darkScreen)
+  $highlightBadge = if ($slide.PSObject.Properties['highlightBadge'] -and $slide.highlightBadge) { [string]$slide.highlightBadge } else { "" }
 
   $imgForRender = $rawFile
   if ($slide.cleanGear -or $replaceHeart) {
@@ -120,8 +123,11 @@ foreach ($slide in $slides) {
   $progDisplay = if ($slide.showQuizProgress) { "block" } else { "none" }
   $overlayHeight = if ($slide.showQuizProgress) { "192px" } else { "176px" }
   $brandDisplay = if ($showBrandIcon) { "block" } else { "none" }
-  $tickDisplay = if ($showBrandIcon) { "none" } else { "inline-block" }
+  $tickDisplay = if ($showBrandIcon -or $highlightBadge) { "none" } else { "inline-block" }
   $connectorDisplay = if ($replaceHeart) { "flex" } else { "none" }
+  $badgeDisplay = if ($highlightBadge) { "inline-flex" } else { "none" }
+  $statusOnlyJs = if ($statusBarOnly) { "true" } else { "false" }
+  $darkScreenJs = if ($darkScreen) { "true" } else { "false" }
 
   $injectScript = @"
 <script>
@@ -134,11 +140,23 @@ foreach ($slide in $slides) {
   document.getElementById('brand-badge').style.display = '$brandDisplay';
   document.getElementById('tick-left').style.display = '$tickDisplay';
   document.getElementById('tick-right').style.display = '$tickDisplay';
+  document.getElementById('highlight-badge').textContent = $(ConvertTo-Json $highlightBadge);
+  document.getElementById('highlight-badge').style.display = '$badgeDisplay';
   document.getElementById('home-pair-connector').style.display = '$connectorDisplay';
   document.getElementById('back-arrow').style.display = '$backDisplay';
   document.getElementById('menu-icon').style.display = '$menuDisplay';
   document.getElementById('quiz-progress').style.display = '$progDisplay';
   document.getElementById('top-overlay').style.height = '$overlayHeight';
+  const phoneScreen = document.getElementById('phone-screen');
+  if (phoneScreen) {
+    if ($statusOnlyJs) {
+      phoneScreen.classList.add('status-only');
+      document.getElementById('top-overlay').style.height = '';
+    }
+    if ($darkScreenJs) {
+      phoneScreen.classList.add('dark-screen');
+    }
+  }
 </script>
 </body>
 "@

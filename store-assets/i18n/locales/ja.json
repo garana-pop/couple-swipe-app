@@ -52,9 +52,17 @@
     "headlineLine2": "ふたりの会話のタネが育つ。",
     "subcopyLine1": "「知っているつもり」を毎日少しずつ更新しよう。",
     "subcopyLine2": "お互いが答え終わるまで秘密。完全広告なしでふたりだけの時間に。",
-    "pills": ["完全広告なし", "揃うまで秘密", "1人課金で2人共有"],
+    "pills": [
+      "完全広告なし",
+      "揃うまで秘密",
+      "1人課金で2人共有"
+    ],
     "cardTag": "Q1 / 3・休日の過ごし方",
-    "cardQuestionLines": ["理想の休日の", "過ごし方は", "どっち派？"],
+    "cardQuestionLines": [
+      "理想の休日の",
+      "過ごし方は",
+      "どっち派？"
+    ],
     "cardFooterLabel": "2人同時に回答",
     "cardMatchPill": "一致率 84%",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "毎日3問、会話のタネに。",
-      "subtitle": "「知っているつもり」を毎日少しずつ更新・完全広告なし",
+      "subtitle": "ふたりの木を育てながら、お互いを少しずつ知る",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "完全広告なし"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "4方向スワイプで直感回答。",
       "subtitle": "上下左右に動かすだけ、30秒で本音を共有",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "揃うまで、答えは秘密。",
       "subtitle": "お互いが答え終わって初めて結果がひらく",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "違いも、会話のきっかけに。",
       "subtitle": "それぞれの答えを並べて、新しい一面を発見",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "ふたりの変化を、静かに記録。",
       "subtitle": "回答カレンダーと過去比較で歩みを振り返る",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "積み重なった回答をAIが分析。",
       "subtitle": "ふたりの傾向や、すれ違いを防ぐヒントを整理",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "プレミアム限定",
+      "title": "ふたりだけの質問を作成。",
+      "subtitle": "オリジナル4択と公開日予約で、会話がもっと広がる",
+      "headerTitle": "二人の質問",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "ふたりの歩みを、美しく振り返る。",
+      "subtitle": "月間・年間リキャップ＆目に優しいダークモード対応",
+      "headerTitle": "ふたりの振り返り",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

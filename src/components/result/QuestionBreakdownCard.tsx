@@ -1,17 +1,22 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../constants/theme';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import type { MatchSummaryDetail } from '../../lib/pairStats';
 import type { Question, SwipeDirection } from '../../types';
 
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
 interface QuestionBreakdownCardProps {
   item: MatchSummaryDetail;
   index: number;
   myName: string;
   partnerName: string;
+  /** 当日結果の初回表示時のみ軽いスタッガー入場を付与する */
+  animateEntrance?: boolean;
 }
 
 function getDirectionBadge(colors: ThemeColors, dir?: SwipeDirection) {
@@ -33,10 +38,19 @@ export const QuestionBreakdownCard = React.memo(function QuestionBreakdownCard({
   index,
   myName,
   partnerName,
+  animateEntrance = false,
 }: QuestionBreakdownCardProps) {
   const { t } = useTranslation();
   const { colors, shadows } = useTheme();
   const styles = useThemedStyles(createStyles);
+
+  const enteringAnimation = useMemo(() => {
+    if (!animateEntrance) return undefined;
+    return FadeInDown.duration(220)
+      .delay(60 + Math.min(index, 5) * 45)
+      .easing(EASE_OUT)
+      .reduceMotion(ReduceMotion.System);
+  }, [animateEntrance, index]);
 
   const getConversationStarter = (q: Question): string => {
     switch (q.categoryKey) {
@@ -69,7 +83,7 @@ export const QuestionBreakdownCard = React.memo(function QuestionBreakdownCard({
   const hasBoth = Boolean(item.myAnswer && item.partnerAnswer);
 
   return (
-    <View style={[styles.detailCard, shadows.cardSmall]}>
+    <Animated.View entering={enteringAnimation} style={[styles.detailCard, shadows.cardSmall]}>
       <View style={styles.detailCardHeader}>
         <View style={styles.qNumBox}>
           <Text style={styles.qNumText}>Q{index + 1}</Text>
@@ -194,7 +208,7 @@ export const QuestionBreakdownCard = React.memo(function QuestionBreakdownCard({
           </View>
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 });
 

@@ -126,14 +126,17 @@ for (const locale of LOCALES) {
   }
 
   // Screenshots
-  if (!Array.isArray(data.screenshots) || data.screenshots.length !== 6) {
-    err(`[${locale}] screenshots must have 6 items`);
+  if (!Array.isArray(data.screenshots) || data.screenshots.length !== 8) {
+    err(`[${locale}] screenshots must have 8 items`);
   } else {
     data.screenshots.forEach((s, i) => {
       checkText(locale, `screenshots[${i}].eyebrow`, s.eyebrow, 30);
       checkText(locale, `screenshots[${i}].title`, s.title, 44);
       checkText(locale, `screenshots[${i}].subtitle`, s.subtitle, 60);
       checkText(locale, `screenshots[${i}].headerTitle`, s.headerTitle, 24);
+      if (s.highlightBadge) {
+        checkText(locale, `screenshots[${i}].highlightBadge`, s.highlightBadge, 20);
+      }
     });
   }
 }

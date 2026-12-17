@@ -52,9 +52,17 @@
     "headlineLine2": "让两人的话题每天都在生长。",
     "subcopyLine1": "每天一点点，刷新对彼此的「以为很了解」。",
     "subcopyLine2": "双方答完前严格保密。全程无广告，专注双人时光。",
-    "pills": ["完全无广告", "答完前保密", "一人开通两人享"],
+    "pills": [
+      "完全无广告",
+      "答完前保密",
+      "一人开通两人享"
+    ],
     "cardTag": "Q1 / 3 · 周末时光",
-    "cardQuestionLines": ["理想的周末", "两个人更想", "怎么度过？"],
+    "cardQuestionLines": [
+      "理想的周末",
+      "两个人更想",
+      "怎么度过？"
+    ],
     "cardFooterLabel": "双方均已作答",
     "cardMatchPill": "一致率 84%",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "每天3题，成为聊天的契机。",
-      "subtitle": "每天多了解彼此一点 · 全程无广告",
+      "subtitle": "一起培育两人之树，每天更懂彼此一点",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "完全无广告"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "四向滑动，凭直觉作答。",
       "subtitle": "上下左右轻轻一滑，30秒分享真实想法",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "答完之前，答案保密。",
       "subtitle": "两人全部完成后同步解锁结果",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "不同想法，也是聊天的开始。",
       "subtitle": "并排对比彼此选择，发现新鲜的一面",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "静静记录两人的变化轨迹。",
       "subtitle": "答题日历与过往对比，回望一起走过的日子",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "AI 梳理你们积累的答案。",
       "subtitle": "从日常倾向出发，温柔提供减少误会的小建议",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "高级会员专属",
+      "title": "创建专属于两人的问题。",
+      "subtitle": "自定义 4 选题与预约公开日，让对话更有温度",
+      "headerTitle": "两人的问题",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "温柔回顾你们的每一步。",
+      "subtitle": "月度/年度总结卡片与护眼深色模式",
+      "headerTitle": "两人的回顾",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

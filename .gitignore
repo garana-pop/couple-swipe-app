@@ -52,3 +52,10 @@ firebase-service-account*.json
 
 # Supabase CLI local link cache
 supabase/.temp/
+
+# large local promo media (videos/audio/materials) - not for the public repo
+promo-assets/
+8610.jpg
+8611.jpg
+8612.jpg
+youtube-thumbnail-1280x720.png

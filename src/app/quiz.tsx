@@ -5,9 +5,11 @@ import {
   Text,
   ActivityIndicator,
   TouchableOpacity,
+  type ViewStyle,
 } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { type AnimatedStyle, cubicBezier } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
@@ -18,6 +20,13 @@ import { ThemeColors } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
 import { formatIsoFullDate, formatIsoShortDate } from '../i18n/format';
 import { showAlert } from '../lib/alert';
+
+const PROGRESS_TRANSITION_STYLE: AnimatedStyle<ViewStyle> = {
+  transformOrigin: 'left',
+  transitionProperty: 'transform',
+  transitionDuration: '220ms',
+  transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+};
 
 export default function QuizScreen() {
   const { t } = useTranslation();
@@ -250,10 +259,17 @@ export default function QuizScreen() {
           )}
 
           <View style={styles.progressBarBg}>
-            <View
+            <Animated.View
               style={[
                 styles.progressBarFill,
-                { width: `${total > 0 ? ((currentIndex + 1) / total) * 100 : 0}%` },
+                PROGRESS_TRANSITION_STYLE,
+                {
+                  transform: [
+                    {
+                      scaleX: total > 0 ? Math.min(1, Math.max(0, (currentIndex + 1) / total)) : 0,
+                    },
+                  ],
+                },
               ]}
             />
           </View>
@@ -350,6 +366,7 @@ const createStyles = (colors: ThemeColors, _isDark: boolean) =>
     marginBottom: 8,
   },
   progressBarFill: {
+    width: '100%',
     height: '100%',
     backgroundColor: colors.primary,
     borderRadius: 3,

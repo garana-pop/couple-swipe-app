@@ -5,11 +5,18 @@ import {
   Text,
   useWindowDimensions,
   LayoutRectangle,
+  type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  type AnimatedStyle,
+  cancelAnimation,
+  cubicBezier,
+  Easing,
+  Extrapolation,
   interpolate,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -21,6 +28,7 @@ import { Question, SwipeDirection } from '../types';
 import { ThemeColors } from '../constants/theme';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { isCompactCjkLocale, isLongTextLocale, isThaiLocale } from '../i18n/locale';
+import { triggerImpactLightHaptic, triggerSelectionHaptic } from '../lib/haptics';
 
 const VERTICAL_OVERLAP_MIN = 12;
 const HORIZONTAL_OVERLAP_MIN = 20;
@@ -28,10 +36,13 @@ const OFFSCREEN_MARGIN_X = 35;
 const VERTICAL_CONFIRM_RATIO = 0.5; // 上下スロットの中央を越えるまでスワイプしたら確定
 const FLICK_VELOCITY_PX_PER_SEC = 450; // RNGH velocityX/Y は px/s（旧 PanResponder 0.45 px/ms 相当）
 
-const SPRING_RESET_CONFIG = {
-  damping: 16,
-  stiffness: 180,
-  mass: 0.8,
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+const SLOT_TRANSITION_STYLE: AnimatedStyle<ViewStyle> = {
+  transform: [{ scale: 1 }],
+  transitionProperty: ['transform', 'backgroundColor'],
+  transitionDuration: '140ms',
+  transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
 };
 
 function getOverlappingDirectionWorklet(
@@ -197,6 +208,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   // ネイティブ UI スレッド完結アニメーション用の SharedValue 群
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
+  const contextX = useSharedValue(0);
+  const contextY = useSharedValue(0);
   const isAnimatingSV = useSharedValue(false);
   const activeDirSV = useSharedValue<SwipeDirection | null>(null);
   const screenWidthSV = useSharedValue(screenWidth);
@@ -211,19 +224,30 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   const panGesture = usePanGesture({
     minDistance: 5,
     shouldCancelWhenOutside: false,
+    onActivate: () => {
+      'worklet';
+      if (isAnimatingSV.get()) return;
+      // スナップバック途中に掴み直した際、現在位置から継ぎ目なく追従させる
+      cancelAnimation(translateX);
+      cancelAnimation(translateY);
+      contextX.set(translateX.get());
+      contextY.set(translateY.get());
+    },
     onUpdate: (e) => {
       'worklet';
       if (isAnimatingSV.get()) return;
 
-      translateX.set(e.translationX);
-      translateY.set(e.translationY);
+      const nextX = contextX.get() + e.translationX;
+      const nextY = contextY.get() + e.translationY;
+      translateX.set(nextX);
+      translateY.set(nextY);
 
       const rest = cardRestLayoutSV.get();
       if (!rest) return;
 
       const nextDir = getOverlappingDirectionWorklet(
-        rest.x + e.translationX,
-        rest.y + e.translationY,
+        rest.x + nextX,
+        rest.y + nextY,
         rest.width,
         rest.height,
         slotUpSV.get(),
@@ -235,15 +259,35 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       if (nextDir !== activeDirSV.get()) {
         activeDirSV.set(nextDir);
         scheduleOnRN(updateActiveDirection, nextDir);
+        if (nextDir !== null) {
+          scheduleOnRN(triggerSelectionHaptic);
+        }
       }
     },
     onDeactivate: (e) => {
       'worklet';
       if (isAnimatingSV.get()) return;
 
-      const resetCard = () => {
-        translateX.set(withSpring(0, SPRING_RESET_CONFIG));
-        translateY.set(withSpring(0, SPRING_RESET_CONFIG));
+      const curX = translateX.get();
+      const curY = translateY.get();
+
+      const resetCard = (vx: number, vy: number) => {
+        translateX.set(
+          withSpring(0, {
+            duration: 360,
+            dampingRatio: 0.82,
+            velocity: vx,
+            reduceMotion: ReduceMotion.System,
+          })
+        );
+        translateY.set(
+          withSpring(0, {
+            duration: 360,
+            dampingRatio: 0.82,
+            velocity: vy,
+            reduceMotion: ReduceMotion.System,
+          })
+        );
         if (activeDirSV.get() !== null) {
           activeDirSV.set(null);
           scheduleOnRN(updateActiveDirection, null);
@@ -251,7 +295,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       };
 
       if (e.canceled) {
-        resetCard();
+        resetCard(0, 0);
         return;
       }
 
@@ -260,8 +304,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       const dir =
         rest && stage
           ? getConfirmSwipeDirectionWorklet(
-              e.translationX,
-              e.translationY,
+              curX,
+              curY,
               e.velocityX,
               e.velocityY,
               rest,
@@ -274,7 +318,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           : null;
 
       if (!dir) {
-        resetCard();
+        resetCard(e.velocityX, e.velocityY);
         return;
       }
 
@@ -283,15 +327,24 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         activeDirSV.set(dir);
         scheduleOnRN(updateActiveDirection, dir);
       }
+      scheduleOnRN(triggerImpactLightHaptic);
 
       const outDistance = screenWidthSV.get() * 1.6;
       const targetX = dir === 'LEFT' ? -outDistance : dir === 'RIGHT' ? outDistance : 0;
       const targetY = dir === 'UP' ? -outDistance : dir === 'DOWN' ? outDistance : 0;
+      const primaryVel =
+        dir === 'LEFT' || dir === 'RIGHT' ? Math.abs(e.velocityX) : Math.abs(e.velocityY);
+      const exitDuration = Math.max(115, Math.min(210, Math.round(215 - primaryVel * 0.045)));
+      const exitConfig = {
+        duration: exitDuration,
+        easing: EASE_OUT,
+        reduceMotion: ReduceMotion.System,
+      };
 
       if (dir === 'LEFT' || dir === 'RIGHT') {
-        translateY.set(withTiming(targetY, { duration: 200 }));
+        translateY.set(withTiming(targetY, exitConfig));
         translateX.set(
-          withTiming(targetX, { duration: 200 }, (finished) => {
+          withTiming(targetX, exitConfig, (finished) => {
             'worklet';
             if (finished) {
               scheduleOnRN(handleSwipeComplete, dir);
@@ -299,9 +352,9 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           })
         );
       } else {
-        translateX.set(withTiming(targetX, { duration: 200 }));
+        translateX.set(withTiming(targetX, exitConfig));
         translateY.set(
-          withTiming(targetY, { duration: 200 }, (finished) => {
+          withTiming(targetY, exitConfig, (finished) => {
             'worklet';
             if (finished) {
               scheduleOnRN(handleSwipeComplete, dir);
@@ -320,9 +373,11 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   useEffect(() => {
     translateX.set(0);
     translateY.set(0);
+    contextX.set(0);
+    contextY.set(0);
     isAnimatingSV.set(false);
     activeDirSV.set(null);
-  }, [question.id, translateX, translateY, isAnimatingSV, activeDirSV]);
+  }, [question.id, translateX, translateY, contextX, contextY, isAnimatingSV, activeDirSV]);
 
   const cardAnimatedStyle = useAnimatedStyle(() => {
     const sw = screenWidthSV.get() > 0 ? screenWidthSV.get() : 360;
@@ -334,6 +389,20 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         { translateY: translateY.get() },
         { rotate: `${rotateDeg}deg` },
       ],
+    };
+  });
+
+  // 手前カードの移動距離に連動して、奥のカードが滑らかにせり上がる
+  const behindCardAnimatedStyle = useAnimatedStyle(() => {
+    const sw = screenWidthSV.get() > 0 ? screenWidthSV.get() : 360;
+    const dist = Math.hypot(translateX.get(), translateY.get());
+    const progress = interpolate(dist, [0, sw * 0.45], [0, 1], Extrapolation.CLAMP);
+    return {
+      transform: [
+        { translateY: interpolate(progress, [0, 1], [10, 0], Extrapolation.CLAMP) },
+        { scale: interpolate(progress, [0, 1], [0.94, 1], Extrapolation.CLAMP) },
+      ],
+      opacity: interpolate(progress, [0, 1], [0.78, 1], Extrapolation.CLAMP),
     };
   });
 
@@ -365,12 +434,13 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
       }}
     >
       {/* 上：UP スロット */}
-      <View
+      <Animated.View
         onLayout={(e) => {
           slotUpSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
+          SLOT_TRANSITION_STYLE,
           styles.slotTop,
           activeDirection === 'UP' && {
             backgroundColor: colors.directions.UP.bg,
@@ -397,15 +467,16 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         >
           {question.choices.UP}
         </Text>
-      </View>
+      </Animated.View>
 
       {/* 左：LEFT スロット */}
-      <View
+      <Animated.View
         onLayout={(e) => {
           slotLeftSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
+          SLOT_TRANSITION_STYLE,
           styles.slotLeft,
           { width: sideSlotWidth },
           activeDirection === 'LEFT' && {
@@ -434,15 +505,16 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         >
           {question.choices.LEFT}
         </Text>
-      </View>
+      </Animated.View>
 
       {/* 右：RIGHT スロット */}
-      <View
+      <Animated.View
         onLayout={(e) => {
           slotRightSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
+          SLOT_TRANSITION_STYLE,
           styles.slotRight,
           { width: sideSlotWidth },
           activeDirection === 'RIGHT' && {
@@ -471,15 +543,16 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         >
           {question.choices.RIGHT}
         </Text>
-      </View>
+      </Animated.View>
 
       {/* 下：DOWN スロット */}
-      <View
+      <Animated.View
         onLayout={(e) => {
           slotDownSV.set(e.nativeEvent.layout);
         }}
         style={[
           styles.slotPlate,
+          SLOT_TRANSITION_STYLE,
           styles.slotBottom,
           activeDirection === 'DOWN' && {
             backgroundColor: colors.directions.DOWN.bg,
@@ -506,10 +579,10 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           size={18}
           color={activeDirection === 'DOWN' ? colors.directions.DOWN.activeText : colors.directions.DOWN.color}
         />
-      </View>
+      </Animated.View>
 
-      {/* 奥にあるカード */}
-      <View
+      {/* 奥にあるカード（手前カードのドラッグ距離に連動してせり上がる） */}
+      <Animated.View
         onLayout={(e) => {
           cardRestLayoutSV.set(e.nativeEvent.layout);
         }}
@@ -518,6 +591,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
           styles.cardBehind,
           shadows.cardSmall,
           { width: cardWidth, height: cardHeight },
+          behindCardAnimatedStyle,
         ]}
       />
 
@@ -716,7 +790,6 @@ const createStyles = (colors: ThemeColors) =>
     backgroundColor: colors.darkCardBehind,
     borderWidth: 1,
     borderColor: colors.darkCardBehindBorder,
-    transform: [{ translateY: 10 }, { scale: 0.94 }],
     zIndex: 5,
   },
   cardFront: {

@@ -52,9 +52,17 @@
     "headlineLine2": "讓兩人的話題每天都在長大。",
     "subcopyLine1": "每天一點點，刷新對彼此的「以為很了解」。",
     "subcopyLine2": "雙方完成前全程保密。完全無廣告，專注雙人時光。",
-    "pills": ["完全無廣告", "完成前保密", "一人訂閱兩人享"],
+    "pills": [
+      "完全無廣告",
+      "完成前保密",
+      "一人訂閱兩人享"
+    ],
     "cardTag": "Q1 / 3 · 假日時光",
-    "cardQuestionLines": ["理想的假日", "兩個人最想", "怎麼度過？"],
+    "cardQuestionLines": [
+      "理想的假日",
+      "兩個人最想",
+      "怎麼度過？"
+    ],
     "cardFooterLabel": "雙方均已作答",
     "cardMatchPill": "一致率 84%",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "每天3題，成為聊天的契機。",
-      "subtitle": "每天多認識彼此一點 · 完全無廣告",
+      "subtitle": "一起培育兩人之樹，每天更懂彼此一點",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "完全無廣告"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "四向滑動，直覺作答。",
       "subtitle": "上下左右輕輕一滑，30秒分享真心話",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "答完之前，答案保密。",
       "subtitle": "兩人全部完成後同步解鎖結果",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "想法不同，也是聊天的開始。",
       "subtitle": "並排對照彼此選擇，發現新鮮的一面",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "靜靜記錄兩人的變化軌跡。",
       "subtitle": "答題日曆與過往對比，回顧一起走過的日子",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "AI 整理你們累積的答案。",
       "subtitle": "依日常傾向，溫柔提供減少誤會的小建議",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  CUSTOM QUESTIONS",
+      "highlightBadge": "進階會員專屬",
+      "title": "建立專屬於兩人的問題。",
+      "subtitle": "自訂 4 選題與預約公開日，讓對話更有溫度",
+      "headerTitle": "兩人的問題",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RECAP & DARK MODE",
+      "title": "溫柔回顧你們的每一步。",
+      "subtitle": "月度/年度總結卡片與護眼深色模式",
+      "headerTitle": "兩人的回顧",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

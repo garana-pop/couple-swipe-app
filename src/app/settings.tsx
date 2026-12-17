@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { useAppLock } from '../context/AppLockContext';
+import { IS_PROMO_STUDIO_ENABLED, usePromoMode } from '../context/PromoModeContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { ThemeColors, ThemePreference } from '../constants/theme';
 import { getCurrentLocale } from '../i18n';
@@ -96,6 +97,7 @@ export default function SettingsScreen() {
     enableAppLock,
     disableAppLock,
   } = useAppLock();
+  const { state: promoState, openStudio: openPromoStudio } = usePromoMode();
 
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
     appearance: false,
@@ -837,6 +839,46 @@ export default function SettingsScreen() {
           </View>
         )}
       </View>
+
+      {IS_PROMO_STUDIO_ENABLED ? (
+        <View style={[styles.card, shadows.cardSmall]}>
+          <TouchableOpacity
+            style={styles.accordionHeader}
+            activeOpacity={0.75}
+            onPress={openPromoStudio}
+          >
+            <View style={styles.cardHeaderLeft}>
+              <Ionicons name="videocam-outline" size={20} color={colors.primaryDark} />
+              <View style={styles.cardHeaderTexts}>
+                <Text style={styles.cardTitle}>撮影スタジオ（Promo Mode）</Text>
+                <Text style={styles.cardSubtitle}>
+                  木の種類・成長再生・質問カード・課金状態・演出の切替（開発限定）
+                </Text>
+              </View>
+            </View>
+            <View style={styles.headerRightGroup}>
+              <View
+                style={[
+                  styles.statusBadge,
+                  promoState.enabled ? styles.statusBadgePositive : styles.statusBadgeNeutral,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.statusBadgeText,
+                    promoState.enabled
+                      ? styles.statusBadgeTextPositive
+                      : styles.statusBadgeTextNeutral,
+                  ]}
+                >
+                  {promoState.enabled ? 'ON' : 'OFF'}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </View>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       <TouchableOpacity
         style={styles.backButton}

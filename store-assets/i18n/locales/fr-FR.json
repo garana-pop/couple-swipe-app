@@ -52,9 +52,17 @@
     "headlineLine2": "Lancez de vraies discussions.",
     "subcopyLine1": "Redécouvrez votre partenaire un peu plus chaque jour.",
     "subcopyLine2": "Secret jusqu'à deux réponses. 100 % sans pub, rien que pour vous.",
-    "pills": ["100 % sans pub", "Secret à deux", "1 forfait pour 2"],
+    "pills": [
+      "100 % sans pub",
+      "Secret à deux",
+      "1 forfait pour 2"
+    ],
     "cardTag": "Q1 / 3 · Week-end",
-    "cardQuestionLines": ["Votre week-end", "idéal à deux,", "c'est plutôt ?"],
+    "cardQuestionLines": [
+      "Votre week-end",
+      "idéal à deux,",
+      "c'est plutôt ?"
+    ],
     "cardFooterLabel": "Tous deux prêts",
     "cardMatchPill": "84 % Accord",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "3 questions pour lancer le dialogue.",
-      "subtitle": "Apprenez à vous connaître chaque jour · Sans pub",
+      "subtitle": "Faites grandir votre arbre et découvrez-vous chaque jour",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "Sans pub"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "Swipe intuitif en 4 directions.",
       "subtitle": "Partagez vos pensées en 30 secondes sans effort",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "Secret jusqu'au bout.",
       "subtitle": "Débloqué dès que vous avez répondu tous les deux",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "Même vos différences rapprochent.",
       "subtitle": "Comparez vos choix et découvrez une autre facette",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "Suivez votre évolution à deux.",
       "subtitle": "Calendrier de réponses et comparaison dans le temps",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "L'IA analyse vos réponses.",
       "subtitle": "Conseils doux pour mieux vous comprendre chaque jour",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  QUESTIONS PRIVÉES",
+      "highlightBadge": "Premium",
+      "title": "Créez vos propres questions.",
+      "subtitle": "4 choix sur mesure et date de révélation pour vous deux",
+      "headerTitle": "Nos questions",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  RÉCAP & MODE SOMBRE",
+      "title": "Revivez vos moments à deux.",
+      "subtitle": "Bilans mensuels et annuels avec mode sombre apaisant",
+      "headerTitle": "Notre récap",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

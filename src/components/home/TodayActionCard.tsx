@@ -1,9 +1,10 @@
 import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../constants/theme';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { PressableScale } from '../PressableScale';
 import { formatIsoShortDate } from '../../i18n/format';
 import type { SupportedLocale } from '../../i18n/locale';
 import type { Question } from '../../types';
@@ -77,7 +78,7 @@ export const TodayActionCard = React.memo(function TodayActionCard({
         ))}
       </View>
 
-      <TouchableOpacity style={styles.mainButton} activeOpacity={0.8} onPress={onPressAction}>
+      <PressableScale style={styles.mainButton} onPress={onPressAction}>
         <Ionicons
           name={!isMyCompleted ? 'play' : !isPartnerCompleted ? 'lock-closed' : 'sparkles'}
           size={18}
@@ -85,7 +86,7 @@ export const TodayActionCard = React.memo(function TodayActionCard({
         />
         <Text style={styles.mainButtonText}>{quizButtonText}</Text>
         <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
-      </TouchableOpacity>
+      </PressableScale>
 
       {isMyCompleted && isPartnerCompleted && (
         <View style={styles.nextQuestionsNoticeRow}>

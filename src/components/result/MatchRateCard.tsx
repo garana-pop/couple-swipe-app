@@ -1,9 +1,20 @@
-import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../constants/theme';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { PressableScale } from '../PressableScale';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface MatchRateCardProps {
   isPastResult: boolean;
@@ -31,6 +42,39 @@ export const MatchRateCard = React.memo(function MatchRateCard({
   const { t } = useTranslation();
   const { colors, shadows } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const reducedMotion = useReducedMotion();
+
+  // 当日の結果発表（1日1回の特別イベント）のみ控えめな入場演出を行う（過去履歴閲覧時は即時表示）
+  const shouldAnimate = !isPastResult && !reducedMotion;
+  const circleScale = useSharedValue(shouldAnimate ? 0.95 : 1);
+  const circleOpacity = useSharedValue(shouldAnimate ? 0 : 1);
+
+  useEffect(() => {
+    if (!shouldAnimate) {
+      circleScale.set(1);
+      circleOpacity.set(1);
+      return;
+    }
+    circleScale.set(
+      withTiming(1, {
+        duration: 260,
+        easing: EASE_OUT,
+        reduceMotion: ReduceMotion.System,
+      })
+    );
+    circleOpacity.set(
+      withTiming(1, {
+        duration: 240,
+        easing: EASE_OUT,
+        reduceMotion: ReduceMotion.System,
+      })
+    );
+  }, [shouldAnimate, circleScale, circleOpacity]);
+
+  const circleAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: circleOpacity.get(),
+    transform: [{ scale: circleScale.get() }],
+  }));
 
   return (
     <View style={[styles.rateCard, shadows.card]}>
@@ -39,7 +83,7 @@ export const MatchRateCard = React.memo(function MatchRateCard({
           ? t('result.rateSubtitlePast', { date: shortTargetDate })
           : t('result.rateSubtitleToday')}
       </Text>
-      <View style={styles.percentageCircle}>
+      <Animated.View style={[styles.percentageCircle, circleAnimatedStyle]}>
         <Text style={styles.percentageText}>{percentage}%</Text>
         <Text
           style={styles.matchedFractionText}
@@ -49,7 +93,7 @@ export const MatchRateCard = React.memo(function MatchRateCard({
         >
           {t('result.matchedFraction', { matched: matchedCount, total })}
         </Text>
-      </View>
+      </Animated.View>
       <Text style={styles.overallCommentText}>{overallComment}</Text>
       {isPastResult && total < detailsCount ? (
         <Text style={styles.partialNoteText}>{t('result.partialNote', { count: total })}</Text>
@@ -57,23 +101,19 @@ export const MatchRateCard = React.memo(function MatchRateCard({
 
       {total > 0 && (
         <View style={styles.shareTriggerRow}>
-          <TouchableOpacity
-            style={styles.shareTriggerBtn}
-            activeOpacity={0.8}
-            onPress={onOpenShareModal}
-          >
+          <PressableScale style={styles.shareTriggerBtn} onPress={onOpenShareModal}>
             <Ionicons name="share-social-outline" size={16} color={colors.primaryDark} />
             <Text style={styles.shareTriggerBtnText}>{t('result.shareTrigger')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </PressableScale>
+          <PressableScale
             style={styles.shareQuickIconBtn}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel={t('result.shareQuickA11y')}
+            hitSlop={6}
             onPress={onQuickShareText}
           >
             <Ionicons name="paper-plane-outline" size={15} color={colors.textMuted} />
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       )}
     </View>

@@ -560,26 +560,37 @@ foreach ($loc in $Locales) {
       }
 
       $imgUri = "file:///" + ($rawFile -replace '\\', '/')
+      $highlightBadge = if ($slide.PSObject.Properties['highlightBadge'] -and $slide.highlightBadge) { [string]$slide.highlightBadge } else { "" }
+      $darkScreen = [bool]($slide.PSObject.Properties['darkScreen'] -and $slide.darkScreen)
       $brandDisplay = if ($slide.showBrandIcon) { "block" } else { "none" }
-      $tickDisplay = if ($slide.showBrandIcon) { "none" } else { "inline-block" }
+      $tickDisplay = if ($slide.showBrandIcon -or $highlightBadge) { "none" } else { "inline-block" }
+      $badgeDisplay = if ($highlightBadge) { "inline-flex" } else { "none" }
+      $darkScreenJs = if ($darkScreen) { "true" } else { "false" }
 
-      # 実機スクショの安全な背景領域（カメラ領域・角丸黒枠を避けた位置）から背景色をサンプリング
-      $sampleBmp = [System.Drawing.Bitmap]::FromFile($rawFile)
-      try {
-        $topPx = $sampleBmp.GetPixel([int]($sampleBmp.Width * 0.35), [int]($sampleBmp.Height * 0.06))
-        $botPx = $sampleBmp.GetPixel([int]($sampleBmp.Width * 0.20), [int]($sampleBmp.Height * 0.965))
-        if ($topPx.R -lt 210 -or $topPx.G -lt 200 -or $topPx.B -lt 190) {
-          $topPx = [System.Drawing.Color]::FromArgb(245, 239, 231) # #F5EFE7
+      if ($darkScreen) {
+        $topBgHex = "#1A1614"
+        $botBgHex = "#1A1614"
+        $botBgRgba0 = "rgba(26,22,20,0)"
+        $botBgRgba92 = "rgba(26,22,20,0.92)"
+      } else {
+        # 実機スクショの安全な背景領域（カメラ領域・角丸黒枠を避けた位置）から背景色をサンプリング
+        $sampleBmp = [System.Drawing.Bitmap]::FromFile($rawFile)
+        try {
+          $topPx = $sampleBmp.GetPixel([int]($sampleBmp.Width * 0.35), [int]($sampleBmp.Height * 0.06))
+          $botPx = $sampleBmp.GetPixel([int]($sampleBmp.Width * 0.20), [int]($sampleBmp.Height * 0.965))
+          if ($topPx.R -lt 210 -or $topPx.G -lt 200 -or $topPx.B -lt 190) {
+            $topPx = [System.Drawing.Color]::FromArgb(245, 239, 231) # #F5EFE7
+          }
+          if ($botPx.R -lt 210 -or $botPx.G -lt 200 -or $botPx.B -lt 190) {
+            $botPx = $topPx
+          }
+          $topBgHex = "#{0:X2}{1:X2}{2:X2}" -f $topPx.R, $topPx.G, $topPx.B
+          $botBgHex = "#{0:X2}{1:X2}{2:X2}" -f $botPx.R, $botPx.G, $botPx.B
+          $botBgRgba0 = "rgba($($botPx.R),$($botPx.G),$($botPx.B),0)"
+          $botBgRgba92 = "rgba($($botPx.R),$($botPx.G),$($botPx.B),0.92)"
+        } finally {
+          $sampleBmp.Dispose()
         }
-        if ($botPx.R -lt 210 -or $botPx.G -lt 200 -or $botPx.B -lt 190) {
-          $botPx = $topPx
-        }
-        $topBgHex = "#{0:X2}{1:X2}{2:X2}" -f $topPx.R, $topPx.G, $topPx.B
-        $botBgHex = "#{0:X2}{1:X2}{2:X2}" -f $botPx.R, $botPx.G, $botPx.B
-        $botBgRgba0 = "rgba($($botPx.R),$($botPx.G),$($botPx.B),0)"
-        $botBgRgba92 = "rgba($($botPx.R),$($botPx.G),$($botPx.B),0.92)"
-      } finally {
-        $sampleBmp.Dispose()
       }
 
       $titleText = [string]$slide.title
@@ -599,10 +610,10 @@ foreach ($loc in $Locales) {
   .title { font-size: $effectiveTitleSize !important; line-height: $titleLH !important; }
   .subtitle { font-size: $subSize !important; }
   .phone-screen { background: $topBgHex !important; }
-  .screen-img { top: 0 !important; width: 644px !important; height: 1445px !important; object-fit: cover !important; object-position: top center !important; }
-  /* 実機スクショの本物のアプリヘッダー（Kotaeaiロゴ・進捗バー・各言語タイトル）を活かし、OSステータスバー領域のみクリーン置換 */
-  .clean-top-overlay { height: 82px !important; background: $topBgHex !important; }
-  .status-bar { height: 76px !important; padding: 14px 36px 0 !important; }
+  .screen-img { top: 0 !important; width: 644px !important; height: 1431px !important; object-fit: cover !important; object-position: top center !important; }
+  /* エミュレータ実画面の本物のアプリヘッダーを活かし、OSステータスバー領域のみクリーン置換 */
+  .clean-top-overlay { height: 54px !important; background: $topBgHex !important; }
+  .status-bar { height: 54px !important; padding: 10px 36px 0 !important; }
   .app-header, .quiz-progress-wrap { display: none !important; }
   .bottom-fade {
     height: 30px !important;
@@ -623,7 +634,13 @@ foreach ($loc in $Locales) {
   document.getElementById('brand-badge').style.display = '$brandDisplay';
   document.getElementById('tick-left').style.display = '$tickDisplay';
   document.getElementById('tick-right').style.display = '$tickDisplay';
+  document.getElementById('highlight-badge').textContent = $(ConvertTo-Json $highlightBadge);
+  document.getElementById('highlight-badge').style.display = '$badgeDisplay';
   document.getElementById('home-pair-connector').style.display = 'none';
+  const phoneScreen = document.getElementById('phone-screen');
+  if (phoneScreen && $darkScreenJs) {
+    phoneScreen.classList.add('dark-screen');
+  }
 </script>
 </body>
 "@

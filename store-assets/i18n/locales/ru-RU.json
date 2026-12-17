@@ -52,9 +52,17 @@
     "headlineLine2": "Повод для тёплой беседы.",
     "subcopyLine1": "Открывайте друг друга чуть-чуть заново каждый день.",
     "subcopyLine2": "Ответы скрыты, пока не ответят оба. Полностью без рекламы.",
-    "pills": ["Без рекламы", "Секрет до финала", "1 план на двоих"],
+    "pills": [
+      "Без рекламы",
+      "Секрет до финала",
+      "1 план на двоих"
+    ],
     "cardTag": "Q1 / 3 · Выходные",
-    "cardQuestionLines": ["Какой выходной", "вдвоём для вас", "идеальный?"],
+    "cardQuestionLines": [
+      "Какой выходной",
+      "вдвоём для вас",
+      "идеальный?"
+    ],
     "cardFooterLabel": "Оба ответили",
     "cardMatchPill": "84% Совп.",
     "choices": {
@@ -67,19 +75,20 @@
   "screenshots": [
     {
       "output": "01-home.png",
-      "raw": "01-home.jpg",
+      "raw": "01-home-v2.png",
       "eyebrow": "Kotaeai  /  01",
       "title": "3 вопроса — повод поговорить.",
-      "subtitle": "Узнавайте друг друга ближе каждый день · Без рекламы",
+      "subtitle": "Растите дерево пары и узнавайте друг друга каждый день",
       "headerTitle": "Kotaeai",
       "showBackArrow": false,
       "showMenuIcon": true,
       "showQuizProgress": false,
-      "showBrandIcon": true
+      "showBrandIcon": true,
+      "highlightBadge": "Без рекламы"
     },
     {
       "output": "02-swipe.png",
-      "raw": "02-swipe.jpg",
+      "raw": "02-swipe-v2.png",
       "eyebrow": "02  /  SWIPE",
       "title": "Удобный свайп в 4 стороны.",
       "subtitle": "Делитесь честным мнением за 30 секунд",
@@ -91,7 +100,7 @@
     },
     {
       "output": "03-waiting.png",
-      "raw": "03-waiting.jpg",
+      "raw": "03-waiting-v2.png",
       "eyebrow": "03  /  LOCK",
       "title": "Секрет, пока не ответят оба.",
       "subtitle": "Никаких подглядываний — открывается вместе",
@@ -103,7 +112,7 @@
     },
     {
       "output": "04-result.png",
-      "raw": "04-result.jpg",
+      "raw": "04-result-v2.png",
       "eyebrow": "04  /  RESULT",
       "title": "Различия — повод поговорить.",
       "subtitle": "Сравните ответы и откройте новую сторону партнёра",
@@ -115,7 +124,7 @@
     },
     {
       "output": "05-history.png",
-      "raw": "05-history.jpg",
+      "raw": "05-history-v2.png",
       "eyebrow": "05  /  HISTORY",
       "title": "Тихая летопись вашей пары.",
       "subtitle": "Календарь ответов и сравнение с прошлым",
@@ -127,7 +136,7 @@
     },
     {
       "output": "06-ai-report.png",
-      "raw": "06-ai-report.jpg",
+      "raw": "06-ai-report-v2.png",
       "eyebrow": "06  /  AI ANALYSIS",
       "title": "ИИ-анализ ваших ответов.",
       "subtitle": "Бережные подсказки для взаимопонимания",
@@ -136,6 +145,32 @@
       "showMenuIcon": false,
       "showQuizProgress": false,
       "showBrandIcon": false
+    },
+    {
+      "output": "07-custom-questions.png",
+      "raw": "07-custom-questions-v2.png",
+      "eyebrow": "07  /  СВОИ ВОПРОСЫ",
+      "highlightBadge": "Премиум",
+      "title": "Создавайте свои вопросы.",
+      "subtitle": "4 варианта ответа и выбор даты показа только для вас",
+      "headerTitle": "Наши вопросы",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false
+    },
+    {
+      "output": "08-recap-dark.png",
+      "raw": "08-recap-dark-v2.png",
+      "eyebrow": "08  /  ИТОГИ И ТЁМНАЯ ТЕМА",
+      "title": "Яркие итоги месяца и года.",
+      "subtitle": "Карточки воспоминаний и комфортная тёмная тема",
+      "headerTitle": "Наши итоги",
+      "showBackArrow": true,
+      "showMenuIcon": false,
+      "showQuizProgress": false,
+      "showBrandIcon": false,
+      "darkScreen": true
     }
   ]
 }

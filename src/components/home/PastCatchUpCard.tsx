@@ -1,9 +1,10 @@
 import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../constants/theme';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { PressableScale } from '../PressableScale';
 
 interface PastCatchUpCardProps {
   isPairPremium: boolean;
@@ -54,37 +55,33 @@ export const PastCatchUpCard = React.memo(function PastCatchUpCard({
       </Text>
 
       {isPairPremium ? (
-        <TouchableOpacity
-          style={styles.pastCatchUpSubtleBtn}
-          activeOpacity={0.78}
-          onPress={onOpenCalendar}
-        >
+        <PressableScale style={styles.pastCatchUpSubtleBtn} onPress={onOpenCalendar}>
           <Ionicons name="calendar-outline" size={14} color={colors.warningSubtext} />
           <Text style={styles.pastCatchUpSubtleBtnText}>{t('home.pastCatchUp.ctaPremium')}</Text>
           <Ionicons name="chevron-forward" size={13} color={colors.warningSubtext} />
-        </TouchableOpacity>
+        </PressableScale>
       ) : (
         <View style={styles.pastCatchUpActions}>
-          <TouchableOpacity
+          <PressableScale
+            containerStyle={styles.flexAction}
             style={styles.pastCatchUpOutlineBtn}
-            activeOpacity={0.8}
             onPress={onOpenCalendar}
           >
             <Ionicons name="calendar-outline" size={14} color={colors.warningText} />
             <Text style={styles.pastCatchUpOutlineBtnText} numberOfLines={2}>
               {t('home.pastCatchUp.ctaCalendar')}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </PressableScale>
+          <PressableScale
+            containerStyle={styles.flexAction}
             style={styles.pastCatchUpPremiumBtn}
-            activeOpacity={0.85}
             onPress={onOpenPlans}
           >
             <Ionicons name="diamond" size={14} color="#FFFFFF" />
             <Text style={styles.pastCatchUpPrimaryBtnText} numberOfLines={2}>
               {t('home.pastCatchUp.ctaUpgrade')}
             </Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       )}
     </View>
@@ -130,6 +127,9 @@ const createStyles = (colors: ThemeColors) =>
     pastCatchUpActions: {
       flexDirection: 'row',
       gap: 8,
+    },
+    flexAction: {
+      flex: 1,
     },
     pastCatchUpOutlineBtn: {
       flex: 1,
