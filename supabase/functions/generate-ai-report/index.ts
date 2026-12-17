@@ -507,6 +507,7 @@ async function syncSubscriptionFromRevenueCat(
           string,
           {
             store?: string | null;
+            is_sandbox?: boolean | null;
             expires_date?: string | null;
             unsubscribe_detected_at?: string | null;
             billing_issues_detected_at?: string | null;
@@ -540,6 +541,10 @@ async function syncSubscriptionFromRevenueCat(
     const subMeta = prodId ? subscriptions[prodId] : undefined;
     const isRefunded = Boolean(subMeta?.refunded_at);
     if (isRefunded) return false;
+
+    const rejectSandbox =
+      (Deno.env.get("REJECT_SANDBOX_WEBHOOKS") ?? "").trim().toLowerCase() === "true";
+    if (rejectSandbox && subMeta?.is_sandbox === true) return false;
 
     const inGrace = Boolean(subMeta?.billing_issues_detected_at);
     const willRenew = !subMeta?.unsubscribe_detected_at;
@@ -883,10 +888,14 @@ Deno.serve(async (req: Request) => {
   // ペア基準タイムゾーンにおける「今日」を算出（今日未完了の相手回答は後出し防止のため除外）
   const { data: pairRow } = await admin
     .from("pairs")
-    .select("timezone")
+    .select("timezone, invite_expires_at")
     .eq("id", pairId)
     .maybeSingle();
   const pairTz = (pairRow?.timezone as string | undefined) || "Asia/Tokyo";
+  const rawInviteExpiresMs = pairRow?.invite_expires_at
+    ? Date.parse(pairRow.invite_expires_at as string)
+    : NaN;
+  const pairInviteExpiresMs = Number.isNaN(rawInviteExpiresMs) ? null : rawInviteExpiresMs;
   const todayDate = new Intl.DateTimeFormat("en-CA", {
     timeZone: pairTz,
     year: "numeric",
@@ -941,18 +950,50 @@ Deno.serve(async (req: Request) => {
       }
     }
   }
-  const effectivePartnerId = connectedPartnerId ?? formerPartnerId;
+
+  // ブロック関係（いずれか一方が leave_pair_and_block 等でブロック済み）がある場合は元パートナーの回答・表示名を一切使用しない
+  const candidatePartnerId = connectedPartnerId ?? formerPartnerId;
+  let isPartnerBlocked = false;
+  if (candidatePartnerId) {
+    const { data: blockRows, error: blockErr } = await admin
+      .from("user_blocks")
+      .select("blocker_user_id")
+      .in("blocker_user_id", [uid, candidatePartnerId])
+      .in("blocked_user_id", [uid, candidatePartnerId])
+      .limit(1);
+    if (!blockErr && Array.isArray(blockRows) && blockRows.length > 0) {
+      isPartnerBlocked = true;
+    }
+  }
+  if (reportMode === "compatibility" && isPartnerBlocked) {
+    return jsonResponse({ error: "PARTNER_NOT_CONNECTED" }, 400);
+  }
+  const effectivePartnerId = isPartnerBlocked ? null : candidatePartnerId;
 
   const answerMap = new Map<string, Map<string, { direction: string; createdAtMs: number }>>();
+  let latestPartnerAnswerMs = 0;
   for (const row of allAnswers ?? []) {
     const dayKey = `${row.quiz_date}:${row.question_id}`;
     if (!answerMap.has(dayKey)) answerMap.set(dayKey, new Map());
     const parsedMs = row.created_at ? Date.parse(row.created_at as string) : 0;
+    const safeMs = Number.isNaN(parsedMs) ? 0 : parsedMs;
+    if (effectivePartnerId && row.user_id === effectivePartnerId && safeMs > latestPartnerAnswerMs) {
+      latestPartnerAnswerMs = safeMs;
+    }
     answerMap.get(dayKey)!.set(row.user_id as string, {
       direction: row.direction as string,
-      createdAtMs: Number.isNaN(parsedMs) ? 0 : parsedMs,
+      createdAtMs: safeMs,
     });
   }
+
+  // leave_pair() は離脱時刻 - 1秒を invite_expires_at に記録するため、離脱後に残存メンバーが過去日を後追い回答しても
+  // 離脱時点で未公開だった元パートナーの回答が遡及的に公開扱いにならないよう境界時刻を算出
+  const breakupCutoffMs =
+    isSoloRemaining &&
+    pairInviteExpiresMs !== null &&
+    pairInviteExpiresMs + 5_000 >= latestPartnerAnswerMs
+      ? pairInviteExpiresMs + 5_000
+      : null;
 
   // サーバー権威の同梱180問辞書 + DB extra_questions のみを使用（クライアント改ざん・プロンプト注入を完全遮断）
   const { data: extraRows } = await admin
@@ -998,7 +1039,11 @@ Deno.serve(async (req: Request) => {
   const officialEntries: QAEntry[] = [];
   let revealedDaysCount = 0;
   let pastPartialDaysCount = 0;
-  const allowPartialToday = reportMode === "breakup_reflection" && isSoloRemaining;
+  // ペア継続中の通常相性診断のみ、従来通り「過去日の片方回答（相手のみ回答含む）」を分析に使用する。
+  // 別れの振り返り（breakup_reflection）や相手離脱後（isSoloRemaining）では、
+  // 双方全問完了して生前に公開済みだった日以外の「未公開の相手回答（当日分・片方未完了の過去日分）」を一切含めない。
+  const allowPartnerUnrevealedPast = reportMode === "compatibility" && !isSoloRemaining;
+  const allowMySoloToday = reportMode === "breakup_reflection" && isSoloRemaining;
 
   for (const ds of dailySets ?? []) {
     const quizDate = ds.quiz_date as string;
@@ -1006,7 +1051,6 @@ Deno.serve(async (req: Request) => {
     if (qIds.length === 0) continue;
 
     const isPastDay = quizDate < todayDate;
-    const allowPartialThisDay = isPastDay || allowPartialToday;
     const bothDayEntries: QAEntry[] = [];
     const partialDayEntries: QAEntry[] = [];
     let allBothCompleted = true;
@@ -1017,10 +1061,15 @@ Deno.serve(async (req: Request) => {
       const partnerRec = effectivePartnerId ? (m?.get(effectivePartnerId) ?? null) : null;
       const myDir = myRec?.direction ?? null;
       const partnerDir = partnerRec?.direction ?? null;
-      const latestAnswerMs = Math.max(myRec?.createdAtMs ?? 0, partnerRec?.createdAtMs ?? 0);
       const meta = mergedCatalog[qId];
 
-      if (myDir && partnerDir) {
+      const myAnsweredBeforeBreakup =
+        !myDir ||
+        breakupCutoffMs === null ||
+        (myRec?.createdAtMs ?? 0) === 0 ||
+        (myRec?.createdAtMs ?? 0) <= breakupCutoffMs;
+
+      if (myDir && partnerDir && myAnsweredBeforeBreakup) {
         const entry: QAEntry = {
           date: quizDate,
           category: meta?.category ?? "その他",
@@ -1030,32 +1079,48 @@ Deno.serve(async (req: Request) => {
           matched: evaluateMatch(meta?.matchRule, myDir, partnerDir),
           myCreatedAtMs: myRec?.createdAtMs ?? null,
           partnerCreatedAtMs: partnerRec?.createdAtMs ?? null,
-          latestAnswerMs,
+          latestAnswerMs: Math.max(myRec?.createdAtMs ?? 0, partnerRec?.createdAtMs ?? 0),
         };
         bothDayEntries.push(entry);
-        partialDayEntries.push(entry);
       } else {
         allBothCompleted = false;
-        if (allowPartialThisDay && (myDir || partnerDir)) {
-          partialDayEntries.push({
-            date: quizDate,
-            category: meta?.category ?? "その他",
-            title: meta?.title ?? qId,
-            myChoice: myDir ? (meta?.choices?.[myDir] ?? myDir) : null,
-            partnerChoice: partnerDir ? (meta?.choices?.[partnerDir] ?? partnerDir) : null,
-            matched: null,
-            myCreatedAtMs: myRec?.createdAtMs ?? null,
-            partnerCreatedAtMs: partnerRec?.createdAtMs ?? null,
-            latestAnswerMs,
-          });
-        }
+      }
+
+      if (allowPartnerUnrevealedPast && isPastDay && (myDir || partnerDir)) {
+        partialDayEntries.push({
+          date: quizDate,
+          category: meta?.category ?? "その他",
+          title: meta?.title ?? qId,
+          myChoice: myDir ? (meta?.choices?.[myDir] ?? myDir) : null,
+          partnerChoice: partnerDir ? (meta?.choices?.[partnerDir] ?? partnerDir) : null,
+          matched:
+            myDir && partnerDir
+              ? evaluateMatch(meta?.matchRule, myDir, partnerDir)
+              : null,
+          myCreatedAtMs: myRec?.createdAtMs ?? null,
+          partnerCreatedAtMs: partnerRec?.createdAtMs ?? null,
+          latestAnswerMs: Math.max(myRec?.createdAtMs ?? 0, partnerRec?.createdAtMs ?? 0),
+        });
+      } else if (!allowPartnerUnrevealedPast && (isPastDay || allowMySoloToday) && myDir) {
+        // 未公開日（相手が未完了または自分が未完了の日）は自分自身の回答のみ採用し、相手の未公開回答は完全に除外
+        partialDayEntries.push({
+          date: quizDate,
+          category: meta?.category ?? "その他",
+          title: meta?.title ?? qId,
+          myChoice: meta?.choices?.[myDir] ?? myDir,
+          partnerChoice: null,
+          matched: null,
+          myCreatedAtMs: myRec?.createdAtMs ?? null,
+          partnerCreatedAtMs: null,
+          latestAnswerMs: myRec?.createdAtMs ?? 0,
+        });
       }
     }
 
     if (allBothCompleted && bothDayEntries.length === qIds.length) {
       revealedDaysCount++;
       officialEntries.push(...bothDayEntries);
-    } else if (allowPartialThisDay && partialDayEntries.length > 0) {
+    } else if (partialDayEntries.length > 0) {
       pastPartialDaysCount++;
       officialEntries.push(...partialDayEntries);
     }
@@ -1122,8 +1187,15 @@ Deno.serve(async (req: Request) => {
         const m = customAnsMap.get(qId);
         const myRec = m?.get(uid) ?? null;
         const partnerRec = m?.get(effectivePartnerId) ?? null;
-        // 双方回答済みのカスタム質問のみ採用（一方的な悪意質問によるAI誘導・ネタバレを完全防止）
+        // 双方回答済み（かつペア解除前の回答）のカスタム質問のみ採用（一方的な悪意質問によるAI誘導・解除後の後出しネタバレを完全防止）
         if (!myRec?.direction || !partnerRec?.direction) continue;
+        if (
+          breakupCutoffMs !== null &&
+          myRec.createdAtMs > 0 &&
+          myRec.createdAtMs > breakupCutoffMs
+        ) {
+          continue;
+        }
 
         const safeTitle = sanitizeUgcForPrompt(q.title, 50);
         const rawChoices = (q.choices ?? {}) as Record<string, unknown>;
@@ -1220,7 +1292,18 @@ Deno.serve(async (req: Request) => {
       (latestReport.report_json as { customQuestionsExcluded?: unknown } | null)
         ?.customQuestionsExcluded
     );
+    const prevHasPartnerAnswers =
+      reportMode === "breakup_reflection"
+        ? Boolean(
+            (latestReport.report_json as { hasPartnerAnswers?: unknown } | null)
+              ?.hasPartnerAnswers
+          )
+        : true;
+    const samePartnerInclusion =
+      reportMode !== "breakup_reflection" ||
+      prevHasPartnerAnswers === analyzableEntries.some((e) => Boolean(e.partnerChoice));
     const sameVolume =
+      samePartnerInclusion &&
       (latestReport.analyzed_answers === analyzableEntries.length ||
         (prevCustomExcluded && latestReport.analyzed_answers === officialEntries.length)) &&
       !hasNewerAnswer;

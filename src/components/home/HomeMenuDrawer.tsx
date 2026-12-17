@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -7,13 +7,43 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from 'react-native-gesture-handler';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  Extrapolation,
+  interpolate,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../constants/theme';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+
+const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
+
+function projectVelocity(velocity: number, decelerationRate = 0.998): number {
+  'worklet';
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+function rubberband(overshoot: number, dimension: number, constant = 0.55): number {
+  'worklet';
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+}
 
 interface HomeMenuDrawerProps {
   visible: boolean;
@@ -32,7 +62,6 @@ interface HomeMenuDrawerProps {
   onOpenAiReport: () => void;
   onOpenSettings: () => void;
   onOpenTutorial: () => void;
-  onOpenRelinkModal: () => void;
   onShareInvite: () => void;
   onOpenLeavePair: () => void;
   onDeleteAccount: () => void;
@@ -55,31 +84,170 @@ export const HomeMenuDrawer = React.memo(function HomeMenuDrawer({
   onOpenAiReport,
   onOpenSettings,
   onOpenTutorial,
-  onOpenRelinkModal,
   onShareInvite,
   onOpenLeavePair,
   onDeleteAccount,
 }: HomeMenuDrawerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const { colors, shadows } = useTheme();
   const styles = useThemedStyles(createStyles);
 
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
+  const drawerWidth = Math.min(Math.max(240, windowWidth * 0.8), 340);
+  const [modalVisible, setModalVisible] = useState(visible);
+  const translateX = useSharedValue(drawerWidth);
+  const contextX = useSharedValue(0);
+  const drawerWidthSV = useSharedValue(drawerWidth);
+  const visibleRef = useRef(visible);
+  const dragDismissedRef = useRef(false);
 
-        <View
-          style={[
-            styles.menuDrawer,
-            shadows.cardFloating,
+  useEffect(() => {
+    drawerWidthSV.set(drawerWidth);
+  }, [drawerWidth, drawerWidthSV]);
+
+  useEffect(() => {
+    visibleRef.current = visible;
+  }, [visible]);
+
+  const handleExitComplete = useCallback(() => {
+    if (!visibleRef.current) {
+      setModalVisible(false);
+    }
+  }, []);
+
+  const handleDragDismissComplete = useCallback(() => {
+    dragDismissedRef.current = true;
+    setModalVisible(false);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (visible) {
+      dragDismissedRef.current = false;
+      setModalVisible(true);
+      cancelAnimation(translateX);
+      translateX.set(drawerWidth);
+      translateX.set(
+        withTiming(0, {
+          duration: 280,
+          easing: EASE_SHEET,
+          reduceMotion: ReduceMotion.System,
+        })
+      );
+      return;
+    }
+
+    if (dragDismissedRef.current) {
+      dragDismissedRef.current = false;
+      return;
+    }
+
+    if (modalVisible) {
+      cancelAnimation(translateX);
+      translateX.set(
+        withTiming(
+          drawerWidth,
+          {
+            duration: 220,
+            easing: EASE_SHEET,
+            reduceMotion: ReduceMotion.System,
+          },
+          (finished) => {
+            'worklet';
+            if (finished) {
+              scheduleOnRN(handleExitComplete);
+            }
+          }
+        )
+      );
+    }
+  }, [visible, drawerWidth, modalVisible, translateX, handleExitComplete]);
+
+  const panGesture = usePanGesture({
+    activeOffsetX: [-12, 12],
+    onActivate: () => {
+      'worklet';
+      cancelAnimation(translateX);
+      contextX.set(translateX.get());
+    },
+    onUpdate: (e) => {
+      'worklet';
+      const width = drawerWidthSV.get();
+      const next = contextX.get() + e.translationX;
+      // 右方向へは指に1:1追従、左端を越える引っ張りはラバーバンド抵抗
+      translateX.set(next >= 0 ? Math.min(width, next) : rubberband(next, width * 0.25));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      const width = drawerWidthSV.get();
+      const projected = translateX.get() + projectVelocity(e.velocityX);
+      if (!e.canceled && projected > width * 0.35) {
+        translateX.set(
+          withSpring(
+            width,
             {
-              paddingTop: Math.max(insets.top + 14, 50),
-              paddingBottom: Math.max(insets.bottom + 16, 28),
+              duration: 260,
+              dampingRatio: 1,
+              velocity: e.velocityX,
+              overshootClamping: true,
+              reduceMotion: ReduceMotion.System,
             },
-          ]}
-        >
+            (finished) => {
+              'worklet';
+              if (finished) {
+                scheduleOnRN(handleDragDismissComplete);
+              }
+            }
+          )
+        );
+      } else {
+        translateX.set(
+          withSpring(0, {
+            duration: 300,
+            dampingRatio: 0.85,
+            velocity: e.velocityX,
+            reduceMotion: ReduceMotion.System,
+          })
+        );
+      }
+    },
+  });
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => {
+    const width = drawerWidthSV.get() > 0 ? drawerWidthSV.get() : 320;
+    return {
+      opacity: interpolate(translateX.get(), [0, width], [1, 0], Extrapolation.CLAMP),
+    };
+  });
+
+  const drawerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.get() }],
+  }));
+
+  return (
+    <Modal visible={modalVisible} transparent animationType="none" onRequestClose={onClose}>
+      <GestureHandlerRootView style={styles.modalRoot}>
+        <View style={styles.modalOverlay}>
+          <Animated.View
+            style={[StyleSheet.absoluteFill, styles.backdropLayer, backdropAnimatedStyle]}
+          >
+            <Pressable style={styles.backdrop} onPress={onClose} />
+          </Animated.View>
+
+          <GestureDetector gesture={panGesture}>
+            <Animated.View
+              style={[
+                styles.menuDrawer,
+                shadows.cardFloating,
+                {
+                  width: drawerWidth,
+                  paddingTop: Math.max(insets.top + 14, 50),
+                  paddingBottom: Math.max(insets.bottom + 16, 28),
+                },
+                drawerAnimatedStyle,
+              ]}
+            >
           <View style={styles.drawerHeader}>
             <Text style={styles.drawerTitle}>{t('home.menu.title')}</Text>
             <TouchableOpacity
@@ -180,22 +348,7 @@ export const HomeMenuDrawer = React.memo(function HomeMenuDrawer({
               <Ionicons name="chevron-forward" size={16} color={colors.textLight} />
             </TouchableOpacity>
 
-            {isPairConnected ? (
-              <TouchableOpacity
-                style={styles.menuItem}
-                activeOpacity={0.7}
-                onPress={onOpenRelinkModal}
-              >
-                <View style={styles.menuItemIconBox}>
-                  <Ionicons name="key-outline" size={20} color={colors.iconNeutral} />
-                </View>
-                <View style={styles.menuItemTextBox}>
-                  <Text style={styles.menuItemTitle}>{t('home.menu.relinkTitle')}</Text>
-                  <Text style={styles.menuItemSubtext}>{t('home.menu.relinkSub')}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={colors.textLight} />
-              </TouchableOpacity>
-            ) : pairCode ? (
+            {!isPairConnected && pairCode ? (
               <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={onShareInvite}>
                 <View style={styles.menuItemIconBox}>
                   <Ionicons name="share-social-outline" size={20} color={colors.iconNeutral} />
@@ -250,17 +403,25 @@ export const HomeMenuDrawer = React.memo(function HomeMenuDrawer({
               {t('app.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
             </Text>
           </View>
+            </Animated.View>
+          </GestureDetector>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 });
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+    modalRoot: {
+      flex: 1,
+    },
     modalOverlay: {
       flex: 1,
       flexDirection: 'row',
+      justifyContent: 'flex-end',
+    },
+    backdropLayer: {
       backgroundColor: colors.overlayBg,
     },
     backdrop: {

@@ -77,6 +77,7 @@ interface RcSubscriberPayload {
       string,
       {
         store?: string | null;
+        is_sandbox?: boolean | null;
         expires_date?: string | null;
         unsubscribe_detected_at?: string | null;
         billing_issues_detected_at?: string | null;
@@ -101,7 +102,8 @@ function extractUuids(values: unknown[]): string[] {
 async function syncUserFromRevenueCatApi(
   admin: SupabaseClient,
   rcKey: string,
-  userId: string
+  userId: string,
+  rejectSandbox: boolean
 ): Promise<{ ok: boolean; status: string }> {
   try {
     const res = await fetch(
@@ -140,8 +142,9 @@ async function syncUserFromRevenueCatApi(
       const prodId = ent.product_identifier ?? null;
       const subMeta = prodId ? subscriptions[prodId] : undefined;
       const isRefunded = Boolean(subMeta?.refunded_at);
+      const isRejectedSandbox = rejectSandbox && subMeta?.is_sandbox === true;
 
-      if (!isRefunded && (effectiveExpMs === null || effectiveExpMs > now)) {
+      if (!isRefunded && !isRejectedSandbox && (effectiveExpMs === null || effectiveExpMs > now)) {
         const inGrace = Boolean(subMeta?.billing_issues_detected_at);
         const willRenew = !subMeta?.unsubscribe_detected_at;
         const status = inGrace ? "grace_period" : "active";
@@ -254,7 +257,7 @@ Deno.serve(async (req: Request) => {
     if (rcKey && (fromIds.length > 0 || toIds.length > 0)) {
       const results: Record<string, string> = {};
       for (const uid of [...toIds, ...fromIds]) {
-        const r = await syncUserFromRevenueCatApi(admin, rcKey, uid);
+        const r = await syncUserFromRevenueCatApi(admin, rcKey, uid, rejectSandbox);
         results[uid] = r.status;
       }
       return jsonResponse({ ok: true, eventType, mode: "api_sync", results });

@@ -144,24 +144,27 @@ where created_at >= now() - interval '30 days';
 1. **Google AI Studio / GCP 予算上限**: `GEMINI_API_KEY` に紐づく請求アカウントの月間予算アラート・上限を維持。
 2. **Expo Push Enhanced Security**: 有効化済み（Supabase Secrets に `EXPO_ACCESS_TOKEN` 登録済み）。
 3. **Firebase API キー制限**: Google Cloud Console で Android パッケージ名（`com.garanapop.coupleswipeapp`）＋署名 SHA-1 制限を設定済み。
-4. **RevenueCat Sandbox Webhook 遮断**: 本番 Supabase Secrets に `REJECT_SANDBOX_WEBHOOKS=true` を設定済み。
+4. **RevenueCat Sandbox テスト購入遮断**: 本番 Supabase Secrets に `REJECT_SANDBOX_WEBHOOKS=true` を設定済み（`revenuecat-webhook` に加え、`sync-subscription` / `generate-ai-report` の REST API 直接同期でも `is_sandbox: true` を自動除外）。
 5. **Edge Functions CORS 厳格化**: `generate-ai-report` / `notify-partner-answered` / `sync-subscription` に `ALLOWED_CORS_ORIGINS`（デフォルト `https://garana-pop.github.io`）を適用済み。
 6. **Supabase Auth 匿名サインイン保護**: Redirect URLs 登録および匿名サインイン IP レート制限を設定済み。
 
 ---
 
-## 5. 定期バックアップとリストア手順
+## 5. 定期バックアップとリストア手順（非公開リポジトリ保存）
 
-Supabase 無料プランには自動日次バックアップが無いため、暗号化バックアップ用の GitHub Actions ワークフロー [.github/workflows/supabase-backup.yml](../.github/workflows/supabase-backup.yml)（毎週月曜 04:00 JST 実行・30日保持）を運用しています。
+Supabase 無料プランには自動日次バックアップが無いため、暗号化バックアップ用の GitHub Actions ワークフロー [.github/workflows/supabase-backup.yml](../.github/workflows/supabase-backup.yml)（毎週月曜 04:00 JST 実行・30日保持）を運用しています。  
+公開リポジトリの Actions Artifact からの第三者ダウンロードを防ぐため、暗号化ダンプ（`.sql.gz.gpg`）は **専用の Private リポジトリ [`garana-pop/couple-swipe-backups`](https://github.com/garana-pop/couple-swipe-backups)** の `backups/` ディレクトリへ直接保存されます（保存先が `private: true` でない場合は自動中断する安全ガード付き）。
 
-### 登録済み Secrets
+### 登録する GitHub Actions Secrets（`garana-pop/couple-swipe-app` 側）
 | Secret 名 | 値 |
 |---|---|
 | `SUPABASE_DB_URL` | Supabase ダッシュボードの **Connect > Session pooler**（IPv4 対応 URI） |
-| `BACKUP_PASSPHRASE` | AES256 暗号化パスフレーズ（公開リポジトリでも中身が読めないよう暗号化） |
+| `BACKUP_PASSPHRASE` | 機械生成した高エントロピーの AES256 暗号化パスフレーズ（例: `openssl rand -base64 36`） |
+| `BACKUP_REPO_TOKEN` | GitHub の **Settings > Developer settings > Personal access tokens > Fine-grained tokens** で対象を `garana-pop/couple-swipe-backups` **1リポジトリのみ** に絞り、`Contents: Read and write`（＋`Metadata: Read-only`）だけを付与したトークン |
+| `BACKUP_REPO`（任意） | 省略時は `garana-pop/couple-swipe-backups`。変更する場合のみ `owner/repo` 形式で指定 |
 
 ### 手動リストア手順
-GitHub Actions の Artifact から `.sql.gz.gpg` をダウンロードしたあと、ローカルで復号して復元します：
+Private リポジトリ `garana-pop/couple-swipe-backups` の `backups/` から対象の `.sql.gz.gpg` を取得したあと、ローカルで復号して復元します：
 
 ```bash
 # 1. 復号と解凍

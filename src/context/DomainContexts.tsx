@@ -40,12 +40,6 @@ export interface AuthPairContextType {
     code: string,
     displayName?: string
   ) => Promise<{ ok: boolean; relinked?: boolean; error?: string }>;
-  issuePairRelinkCode: () => Promise<{
-    ok: boolean;
-    code?: string;
-    expiresAt?: string;
-    error?: string;
-  }>;
   leavePair: () => Promise<{ ok: boolean; error?: string }>;
   leavePairAndBlock: () => Promise<{ ok: boolean; error?: string }>;
   regenerateInviteCode: () => Promise<{ ok: boolean; error?: string }>;

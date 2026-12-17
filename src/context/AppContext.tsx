@@ -49,6 +49,7 @@ import {
   syncProfileLocaleAndTimezone,
 } from './appHelpers';
 import {
+  CustomQuestionsContextType,
   AppContext,
   AppContextType,
   AppSettingsContext,
@@ -58,12 +59,15 @@ import {
   DailyQuizContext,
   DailyQuizContextType,
   HistoryContext,
+  HistoryContextType,
   useAppSettings,
   useAuthPair,
   useCustomQuestions,
   useDailyQuiz,
   useHistory,
 } from './DomainContexts';
+import { usePromoMode } from './PromoModeContext';
+import { buildPromoDemoCustomQuestions, buildPromoDemoHistory } from '../lib/promoPresets';
 import { useCustomQuestionsDomain } from './useCustomQuestionsDomain';
 import { HISTORY_FRESH_TTL_MS, useHistoryDomain } from './useHistoryDomain';
 import { useNotificationsDomain } from './useNotificationsDomain';
@@ -83,6 +87,8 @@ const PREMIUM_RECONCILE_COOLDOWN_MS = 5 * 60 * 1000;
 export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n: i18nInstance } = useTranslation();
   const locale = getCurrentLocale();
+  const promo = usePromoMode();
+  const isPromoActive = promo.isAvailable && promo.state.enabled;
 
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -1232,33 +1238,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [ensureAuthenticatedUserId, rawMyName, myName, markHistoryDirty, loadPairAndDailyData]
   );
 
-  const issuePairRelinkCode = useCallback(async (): Promise<{
-    ok: boolean;
-    code?: string;
-    expiresAt?: string;
-    error?: string;
-  }> => {
-    if (!supabase) {
-      return { ok: false, error: i18n.t('errors.supabaseNotConfigured') };
-    }
-    const auth = await ensureAuthenticatedUserId();
-    if (!auth.uid) {
-      return { ok: false, error: auth.error ?? i18n.t('errors.authNotCompleted') };
-    }
-    const { data, error } = await supabase.rpc('issue_pair_relink_code');
-    if (error || !data?.relink_code) {
-      return {
-        ok: false,
-        error: error ? formatJoinError(error.message) : i18n.t('errors.relinkIssueFailed'),
-      };
-    }
-    return {
-      ok: true,
-      code: String(data.relink_code),
-      expiresAt: typeof data.expires_at === 'string' ? data.expires_at : undefined,
-    };
-  }, [ensureAuthenticatedUserId]);
-
   const leavePairInternal = useCallback(
     async (rpcName: 'leave_pair' | 'leave_pair_and_block'): Promise<{ ok: boolean; error?: string }> => {
       if (!supabase) {
@@ -1476,7 +1455,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setPairPremium,
       createPair,
       joinPair,
-      issuePairRelinkCode,
       leavePair,
       leavePairAndBlock,
       regenerateInviteCode,
@@ -1505,7 +1483,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setPairPremium,
       createPair,
       joinPair,
-      issuePairRelinkCode,
       leavePair,
       leavePairAndBlock,
       regenerateInviteCode,
@@ -1549,28 +1526,193 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     ]
   );
 
+  const promoDemoHistory = useMemo(() => {
+    if (!isPromoActive || !promo.state.injectDemoData) return null;
+    return buildPromoDemoHistory(
+      todayDate,
+      promo.state.treeDaysOverride ?? 64,
+      promo.state.streakOverride
+    );
+  }, [
+    isPromoActive,
+    promo.state.injectDemoData,
+    todayDate,
+    promo.state.treeDaysOverride,
+    promo.state.streakOverride,
+  ]);
+
+  const promoDemoCustomQuestions = useMemo(() => {
+    if (!isPromoActive || !promo.state.injectDemoData) return null;
+    return buildPromoDemoCustomQuestions(todayDate);
+  }, [isPromoActive, promo.state.injectDemoData, todayDate]);
+
+  const effectiveAuthPairValue = useMemo<AuthPairContextType>(() => {
+    if (!isPromoActive) return authPairValue;
+    const {
+      billingMode,
+      pairConnectionOverride,
+      myNameOverride,
+      partnerNameOverride,
+    } = promo.state;
+
+    const overriddenHasPair =
+      pairConnectionOverride === 'connected' || pairConnectionOverride === 'unpaired_waiting_qr'
+        ? true
+        : hasPair;
+    const overriddenConnected =
+      pairConnectionOverride === 'connected'
+        ? true
+        : pairConnectionOverride === 'unpaired_waiting_qr'
+          ? false
+          : isPairConnected;
+    const overriddenPremium =
+      billingMode === 'free'
+        ? false
+        : billingMode === 'premium_me' || billingMode === 'premium_partner'
+          ? true
+          : isPairPremium;
+
+    return {
+      ...authPairValue,
+      isInitialized: true,
+      authError: null,
+      pairId: pairId ?? 'promo-pair-id',
+      hasPair: overriddenHasPair,
+      isPairConnected: overriddenConnected,
+      pairCode: pairCode || 'KOTA-2486',
+      myName: myNameOverride.trim() || myName,
+      partnerName: partnerNameOverride.trim() || partnerName,
+      pairStartDate: promoDemoHistory?.pairStartDate ?? pairStartDate,
+      isPairPremium: overriddenPremium,
+      refreshState: async () => {},
+    };
+  }, [
+    isPromoActive,
+    authPairValue,
+    promo.state,
+    promoDemoHistory,
+    hasPair,
+    isPairConnected,
+    isPairPremium,
+    pairId,
+    pairCode,
+    myName,
+    partnerName,
+    pairStartDate,
+  ]);
+
+  const effectiveDailyQuizValue = useMemo<DailyQuizContextType>(() => {
+    if (!isPromoActive) return dailyQuizValue;
+    const promoQuestions =
+      promo.state.questionsOverride && promo.state.questionsOverride.length > 0
+        ? promo.state.questionsOverride
+        : questions;
+    const promoMy = promo.state.myAnswersOverride;
+    const promoPartner = promo.state.partnerAnswersOverride;
+    const totalQuestions = promoQuestions.length;
+    const myAnsweredCount = promoQuestions.filter((q) => Boolean(promoMy[q.id])).length;
+    const partnerAnsweredCount = promoQuestions.filter((q) => Boolean(promoPartner[q.id])).length;
+    const promoMyCompleted =
+      promo.state.forceMyCompleted !== null
+        ? promo.state.forceMyCompleted
+        : totalQuestions > 0 && myAnsweredCount >= totalQuestions;
+    const promoPartnerCompleted =
+      promo.state.forcePartnerCompleted !== null
+        ? promo.state.forcePartnerCompleted
+        : totalQuestions > 0 && partnerAnsweredCount >= totalQuestions;
+    const promoRevealed = promoMyCompleted && promoPartnerCompleted;
+    const promoDayStatus: DayStatus = {
+      totalQuestions,
+      myAnsweredCount: promoMyCompleted ? totalQuestions : myAnsweredCount,
+      partnerAnsweredCount: promoPartnerCompleted ? totalQuestions : partnerAnsweredCount,
+      isMyCompleted: promoMyCompleted,
+      isPartnerCompleted: promoPartnerCompleted,
+      isRevealed: promoRevealed,
+    };
+    const promoMatchSummary = computeMatchSummary(promoQuestions, promoMy, promoPartner);
+
+    return {
+      ...dailyQuizValue,
+      questions: promoQuestions,
+      myAnswers: promoMy,
+      partnerAnswers: promoPartner,
+      dayStatus: promoDayStatus,
+      isMyCompleted: promoMyCompleted,
+      isPartnerCompleted: promoPartnerCompleted,
+      matchSummary: promoMatchSummary,
+      submitAnswer: async (questionId: string, direction: SwipeDirection) => {
+        promo.recordPromoAnswer(questionId, direction);
+        return { ok: true };
+      },
+      refreshDayStatus: async () => true,
+    };
+  }, [isPromoActive, dailyQuizValue, questions, promo]);
+
+  const effectiveHistoryValue = useMemo<HistoryContextType>(() => {
+    if (!isPromoActive) return historyDomain.contextValue;
+    if (promoDemoHistory) {
+      return {
+        ...historyDomain.contextValue,
+        historyDays: promoDemoHistory.historyDays,
+        calendarDays: promoDemoHistory.calendarDays,
+        isHistoryLoading: false,
+        pairStats: promoDemoHistory.pairStats,
+        fetchHistory: async () => {},
+      };
+    }
+    return {
+      ...historyDomain.contextValue,
+      pairStats: {
+        ...historyDomain.contextValue.pairStats,
+        totalRevealedDays:
+          typeof promo.state.treeDaysOverride === 'number'
+            ? promo.state.treeDaysOverride
+            : historyDomain.contextValue.pairStats.totalRevealedDays,
+        currentStreak:
+          typeof promo.state.streakOverride === 'number'
+            ? promo.state.streakOverride
+            : historyDomain.contextValue.pairStats.currentStreak,
+      },
+    };
+  }, [isPromoActive, historyDomain.contextValue, promoDemoHistory, promo.state.treeDaysOverride, promo.state.streakOverride]);
+
+  const effectiveCustomQuestionsValue = useMemo<CustomQuestionsContextType>(() => {
+    if (!isPromoActive || !promoDemoCustomQuestions) {
+      return customQuestionsDomain.contextValue;
+    }
+    const unanswered = promoDemoCustomQuestions.filter((q) => !q.myAnswer).length;
+    return {
+      ...customQuestionsDomain.contextValue,
+      customQuestions: promoDemoCustomQuestions,
+      ugcTermsAccepted: true,
+      unansweredCustomQuestionsCount: unanswered,
+      isCustomQuestionsSyncing: false,
+      syncCustomQuestions: async () => {},
+    };
+  }, [isPromoActive, promoDemoCustomQuestions, customQuestionsDomain.contextValue]);
+
   const appValue = useMemo<AppContextType>(
     () => ({
-      ...authPairValue,
-      ...dailyQuizValue,
-      ...historyDomain.contextValue,
-      ...customQuestionsDomain.contextValue,
+      ...effectiveAuthPairValue,
+      ...effectiveDailyQuizValue,
+      ...effectiveHistoryValue,
+      ...effectiveCustomQuestionsValue,
       ...notificationsDomain.contextValue,
     }),
     [
-      authPairValue,
-      dailyQuizValue,
-      historyDomain.contextValue,
-      customQuestionsDomain.contextValue,
+      effectiveAuthPairValue,
+      effectiveDailyQuizValue,
+      effectiveHistoryValue,
+      effectiveCustomQuestionsValue,
       notificationsDomain.contextValue,
     ]
   );
 
   return (
-    <AuthPairContext.Provider value={authPairValue}>
-      <DailyQuizContext.Provider value={dailyQuizValue}>
-        <HistoryContext.Provider value={historyDomain.contextValue}>
-          <CustomQuestionsContext.Provider value={customQuestionsDomain.contextValue}>
+    <AuthPairContext.Provider value={effectiveAuthPairValue}>
+      <DailyQuizContext.Provider value={effectiveDailyQuizValue}>
+        <HistoryContext.Provider value={effectiveHistoryValue}>
+          <CustomQuestionsContext.Provider value={effectiveCustomQuestionsValue}>
             <AppSettingsContext.Provider value={notificationsDomain.contextValue}>
               <AppContext.Provider value={appValue}>{children}</AppContext.Provider>
             </AppSettingsContext.Provider>

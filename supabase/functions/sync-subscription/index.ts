@@ -135,6 +135,7 @@ interface RcSubscriberResponse {
       string,
       {
         store?: string | null;
+        is_sandbox?: boolean | null;
         expires_date?: string | null;
         unsubscribe_detected_at?: string | null;
         billing_issues_detected_at?: string | null;
@@ -178,6 +179,8 @@ async function syncOneUserFromRevenueCat(
   const json = (await res.json()) as RcSubscriberResponse;
   const entitlements = json?.subscriber?.entitlements ?? {};
   const subscriptions = json?.subscriber?.subscriptions ?? {};
+  const rejectSandbox =
+    (Deno.env.get("REJECT_SANDBOX_WEBHOOKS") ?? "").trim().toLowerCase() === "true";
   const now = Date.now();
 
   let hasAutoRenewInBuffer = false;
@@ -199,12 +202,15 @@ async function syncOneUserFromRevenueCat(
     const prodId = ent.product_identifier ?? null;
     const subMeta = prodId ? subscriptions[prodId] : undefined;
     const isRefunded = Boolean(subMeta?.refunded_at);
+    const isRejectedSandbox = rejectSandbox && subMeta?.is_sandbox === true;
     const inGrace = Boolean(subMeta?.billing_issues_detected_at);
-    const willRenew = !isRefunded && !subMeta?.unsubscribe_detected_at;
+    const willRenew = !isRefunded && !isRejectedSandbox && !subMeta?.unsubscribe_detected_at;
 
-    const isStrictlyActive = !isRefunded && (effectiveExpMs === null || effectiveExpMs > now);
+    const isStrictlyActive =
+      !isRefunded && !isRejectedSandbox && (effectiveExpMs === null || effectiveExpMs > now);
     const isWithinRenewalBuffer =
       !isRefunded &&
+      !isRejectedSandbox &&
       !isStrictlyActive &&
       willRenew &&
       effectiveExpMs !== null &&

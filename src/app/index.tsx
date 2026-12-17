@@ -5,6 +5,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   RefreshControl,
   Share,
@@ -24,6 +25,7 @@ import {
   useHistory,
 } from '../context/AppContext';
 import { useAppLock } from '../context/AppLockContext';
+import { IS_PROMO_STUDIO_ENABLED, usePromoMode } from '../context/PromoModeContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { KotaeaiLogo } from '../components/KotaeaiLogo';
 import { CoupleTreeView } from '../components/CoupleTreeView';
@@ -34,7 +36,6 @@ import { CompactPairHeader } from '../components/home/CompactPairHeader';
 import { HomeMenuDrawer } from '../components/home/HomeMenuDrawer';
 import { LeavePairModal } from '../components/home/LeavePairModal';
 import { PastCatchUpCard } from '../components/home/PastCatchUpCard';
-import { RelinkCodeModal } from '../components/home/RelinkCodeModal';
 import { TodayActionCard } from '../components/home/TodayActionCard';
 import { UnpairedCard } from '../components/home/UnpairedCard';
 import { ThemeColors } from '../constants/theme';
@@ -58,6 +59,7 @@ export default function HomeScreen() {
   const { colors, shadows } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { isOverlayVisible: isAppLockOverlayVisible } = useAppLock();
+  const { openStudio: openPromoStudio } = usePromoMode();
 
   const {
     isInitialized,
@@ -75,7 +77,6 @@ export default function HomeScreen() {
     isPairPremium,
     createPair,
     joinPair,
-    issuePairRelinkCode,
     leavePair,
     leavePairAndBlock,
     regenerateInviteCode,
@@ -95,7 +96,6 @@ export default function HomeScreen() {
   const [copied, setCopied] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
-  const [isRelinkModalOpen, setIsRelinkModalOpen] = useState(false);
   const [isInviteQrModalOpen, setIsInviteQrModalOpen] = useState(false);
   const [isQrScannerOpen, setIsQrScannerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -303,11 +303,6 @@ export default function HomeScreen() {
     setIsLeaveModalOpen(true);
   }, []);
 
-  const handleOpenRelinkModal = useCallback(() => {
-    setIsMenuOpen(false);
-    setIsRelinkModalOpen(true);
-  }, []);
-
   const handleOpenReflectionBeforeLeave = useCallback(() => {
     setIsLeaveModalOpen(false);
     router.push({ pathname: '/ai-report', params: { mode: 'reflection' } });
@@ -336,7 +331,14 @@ export default function HomeScreen() {
         options={{
           title: 'Kotaeai',
           headerTitleAlign: 'left',
-          headerTitle: () => <KotaeaiLogo />,
+          headerTitle: () =>
+            IS_PROMO_STUDIO_ENABLED ? (
+              <Pressable onLongPress={openPromoStudio} delayLongPress={600}>
+                <KotaeaiLogo />
+              </Pressable>
+            ) : (
+              <KotaeaiLogo />
+            ),
           headerRight: () => (
             <TouchableOpacity
               onPress={() => setIsMenuOpen(true)}
@@ -524,7 +526,6 @@ export default function HomeScreen() {
           setIsMenuOpen(false);
           showTutorial();
         }}
-        onOpenRelinkModal={handleOpenRelinkModal}
         onShareInvite={() => {
           setIsMenuOpen(false);
           void handleShareInvite();
@@ -540,12 +541,6 @@ export default function HomeScreen() {
         onLeavePair={leavePair}
         onLeavePairAndBlock={leavePairAndBlock}
         onOpenReflection={handleOpenReflectionBeforeLeave}
-      />
-
-      <RelinkCodeModal
-        visible={isRelinkModalOpen}
-        onClose={() => setIsRelinkModalOpen(false)}
-        onIssueRelinkCode={issuePairRelinkCode}
       />
 
       <PairingQrModal
