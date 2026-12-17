@@ -2,7 +2,7 @@ name: Supabase Weekly Encrypted Backup
 
 on:
   schedule:
-    # 毎週月曜 04:00 JST (日曜 19:00 UTC) に public スキーマを暗号化バックアップ
+    # 毎週月曜 04:00 JST (日曜 19:00 UTC) に public スキーマを暗号化して非公開リポジトリへ保存
     - cron: '0 19 * * 0'
   workflow_dispatch:
 
@@ -12,37 +12,65 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Check required secrets
+      - name: Check required secrets and verify private destination repository
         id: check
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          BACKUP_REPO: ${{ secrets.BACKUP_REPO || vars.BACKUP_REPO || 'garana-pop/couple-swipe-backups' }}
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::notice::SUPABASE_DB_URL または BACKUP_PASSPHRASE が未設定のためスキップしました。docs/OPERATIONS.md を参照して Repository Secrets を設定してください。"
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ] || [ -z "$BACKUP_REPO_TOKEN" ]; then
+            echo "::warning::SUPABASE_DB_URL / BACKUP_PASSPHRASE / BACKUP_REPO_TOKEN のいずれかが未設定のためスキップしました（公開リポジトリの Actions Artifact には一切アップロードしません）。docs/OPERATIONS.md を参照して設定してください。"
             echo "configured=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          if ! [[ "$BACKUP_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::BACKUP_REPO の形式が不正です (expected owner/repo)。"
+            exit 1
+          fi
+
+          # 保存先リポジトリが確実に Private であることを API で事前検証（Public 誤設定時は即中断）
+          REPO_JSON=$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${BACKUP_REPO_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${BACKUP_REPO}")
+
+          if ! printf '%s' "$REPO_JSON" | jq -e '.private == true' >/dev/null; then
+            echo "::error::保存先リポジトリ (${BACKUP_REPO}) が Private ではありません。第三者ダウンロード防止のためバックアップを中断しました。"
+            exit 1
+          fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "target_repo=${BACKUP_REPO}" >> "$GITHUB_OUTPUT"
 
       - name: Install PostgreSQL 17 client
         if: steps.check.outputs.configured == 'true'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y postgresql-common gpg
+          sudo apt-get install -y postgresql-common gpg jq
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y postgresql-client-17
 
-      - name: Dump and encrypt public schema
+      - name: Dump, encrypt, and push to private backup repository
         if: steps.check.outputs.configured == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          TARGET_REPO: ${{ steps.check.outputs.target_repo }}
         run: |
           set -euo pipefail
           umask 077
+          WORK_DIR=$(mktemp -d)
+          trap 'rm -rf "$WORK_DIR"' EXIT
+
           TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
-          OUT_FILE="couple-swipe-public-${TIMESTAMP}.sql.gz.gpg"
+          OUT_NAME="couple-swipe-public-${TIMESTAMP}.sql.gz.gpg"
+          OUT_PATH="${WORK_DIR}/${OUT_NAME}"
 
           # パスフレーズをコマンドライン引数（/proc/cmdline）へ露出させず FD 経由で渡し、強力な S2K 鍵導出を使用
           pg_dump "$SUPABASE_DB_URL" \
@@ -54,17 +82,33 @@ jobs:
             | gpg --batch --yes --symmetric --cipher-algo AES256 \
                   --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 \
                   --passphrase-fd 3 \
-                  --output "$OUT_FILE" \
+                  --output "$OUT_PATH" \
                   3<<<"$BACKUP_PASSPHRASE"
 
-          ls -lh "$OUT_FILE"
-          echo "artifact_file=${OUT_FILE}" >> "$GITHUB_OUTPUT"
-        id: dump
+          ls -lh "$OUT_PATH"
 
-      - name: Upload encrypted backup artifact (30-day retention)
-        if: steps.check.outputs.configured == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: supabase-backup-${{ github.run_id }}
-          path: ${{ steps.dump.outputs.artifact_file }}
-          retention-days: 30
+          # トークンを URL や .git/config に残さず HTTP ExtraHeader で認証して Private リポジトリへ保存
+          BASIC_AUTH=$(printf 'x-access-token:%s' "$BACKUP_REPO_TOKEN" | base64 -w0)
+          REPO_DIR="${WORK_DIR}/repo"
+
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" \
+            clone --depth 1 "https://github.com/${TARGET_REPO}.git" "$REPO_DIR"
+
+          mkdir -p "${REPO_DIR}/backups"
+          mv "$OUT_PATH" "${REPO_DIR}/backups/${OUT_NAME}"
+
+          # 30日超の古い暗号化ダンプを自動ローテーション削除
+          find "${REPO_DIR}/backups" -maxdepth 1 -type f -name 'couple-swipe-public-*.sql.gz.gpg' -mtime +30 -delete
+
+          cd "$REPO_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A backups/
+
+          if git diff --cached --quiet; then
+            echo "変更なし"
+          else
+            git commit -m "chore(backup): encrypted snapshot ${TIMESTAMP} UTC"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" \
+              push origin HEAD
+          fi
